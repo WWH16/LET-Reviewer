@@ -22,8 +22,8 @@ export default defineConfig({
     react(),
     trimKumoCss(),
     VitePWA({
-      // 'prompt' with no prompt UI: a new version waits until the app is closed,
-      // so an update never swaps the app in the middle of a mock exam.
+      // 'prompt': a new version installs and waits; UpdateNotice offers it, and Update swaps it in.
+      // It never swaps by itself, so an update never lands in the middle of a mock exam.
       registerType: 'prompt',
       includeAssets: ['icon-180.png', 'favicon.ico', 'favicon.svg'],
       manifest: {

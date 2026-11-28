@@ -2002,6 +2002,30 @@ dialog::backdrop {
   align-items: center;
   gap: var(--space-md);
 }
+/* A new version is ready: a card at the top, clear of the status toast and the phone's tab bar below. */
+.update-notice {
+  position: fixed;
+  top: calc(var(--safe-top) + var(--space-sm));
+  left: 50%;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--space-md));
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md);
+  border-radius: var(--radius-tile);
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  box-shadow: var(--shadow-pop);
+  transform: translateX(-50%);
+}
+.update-notice > .row {
+  gap: var(--space-2xs);
+}
 .toast.is-empty {
   display: none;
 }
