@@ -244,7 +244,7 @@ h1:not(.sr-only) + p {
 .mode-name, .subject-name, .option-title {
   color: var(--color-ink);
 }
-/* A tag beside a row (a mock's form): a cream pill in small capitals. */
+/* A tag beside a row (a mock's form): a cream pill, the body face a step smaller, in sentence case. */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -252,11 +252,9 @@ h1:not(.sr-only) + p {
   border-radius: var(--radius-pill);
   background: var(--color-paper-2);
   color: var(--color-ink);
-  font-size: 0.75rem;
+  font-size: var(--text-meta);
   font-weight: var(--weight-medium);
   line-height: 1.4;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 /* A list inside a tile gives up its own surface: the tile is the card. */
 .tile .list {
@@ -2229,7 +2227,7 @@ a.back-link:hover {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin-block: -12px;
+  margin-block: calc(-1 * var(--space-sm));
 }
 .greet .week-day[aria-current] .week-dot {
   box-shadow: 0 0 0 2px var(--color-inverse), 0 0 0 4px var(--color-inverse-ink);
