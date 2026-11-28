@@ -1381,15 +1381,6 @@ textarea {
   justify-content: space-between;
   font-weight: 400;
 }
-/* Touch screens: a field under 16px makes iPhone Safari zoom the page in when it is tapped, and it stays
-   zoomed. Fields keep 16px there; buttons and the rest of the text keep the app's own sizes. */
-@media (pointer: coarse) {
-  input,
-  select,
-  textarea {
-    font-size: max(1rem, var(--text-body));
-  }
-}
 /* button.select, not .select: Kumo's trigger carries w-max, which would otherwise win and let a long
    subject name push the select past its column. min-width: 0 lets the name truncate instead. */
 button.select {
@@ -1471,11 +1462,21 @@ textarea.prose {
   textarea.choice-edit {
     min-height: 44px;
   }
-  /* A phone zooms the page when a focused field's text is under 16px. */
+  /* A phone zooms the page when a focused field's text is under 16px. Each field is named with the same
+     selector that sets its size elsewhere (input[type='text'], textarea.prose...), or that rule would win. */
   input,
+  input[type='text'],
+  input[type='number'],
+  input[type='date'],
+  input[type='search'],
+  input[type='email'],
+  input[type='password'],
   select,
   .select,
-  textarea {
+  button.select,
+  textarea,
+  textarea.prose,
+  textarea.choice-edit {
     font-size: 1rem;
   }
 }

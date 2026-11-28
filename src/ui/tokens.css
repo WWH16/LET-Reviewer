@@ -60,7 +60,8 @@
   --color-success: oklch(51.5% 0.109 160.6); --color-success-fill: oklch(62.1% 0.132 160); --color-success-tint: oklch(95% 0.024 163.1);
   --color-error: oklch(53.1% 0.172 25.2); --color-error-fill: oklch(59.7% 0.182 24.5); --color-error-tint: oklch(94.4% 0.022 17.5);
   --color-warning: oklch(46% 0.12 50); --color-warning-fill: oklch(62% 0.16 45); --color-warning-tint: oklch(95.5% 0.022 65); --color-info-tint: oklch(96% 0.04 95);
-  --color-shade: oklch(28.3% 0.062 43.5 / 0.45);
+  /* behind an open dialog in light mode: a soft, near-neutral dim, never the chocolate ink (it read as red) */
+  --color-shade: oklch(25% 0.008 80 / 0.28);
   /* the 30: the golden yellow header block, one per screen, holding its figure (the quiz bar, the Stats gauge, the score), in chocolate type */
   --color-inverse: oklch(86% 0.16 88); --color-inverse-ink: oklch(28.3% 0.062 43.5); --color-inverse-muted: oklch(40% 0.06 55); --color-inverse-tint: oklch(80% 0.15 84);
   /* deep gold for the projected rating on a white card: 4.5:1, since it is 22px on a phone */
