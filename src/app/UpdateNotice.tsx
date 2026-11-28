@@ -1,20 +1,32 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMatch } from 'react-router-dom';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { btn } from '../ui/btn';
 
 /** How often an app left open (a phone keeps it in the background for days) asks whether a new version is out. */
 const CHECK_MS = 60 * 60 * 1000;
+/** Later hides the notice this long. Kept in storage, so a reload or a reopen within it stays quiet too. */
+const SNOOZE_MS = 30 * 60 * 1000;
+const SNOOZE_KEY = 'let-update-later';
+
+const readSnooze = () => {
+  try {
+    return Number(localStorage.getItem(SNOOZE_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+};
 
 /**
  * Offline support, and how a new version reaches her. Each deploy installs the new version in the
  * background, its files saved for offline use before it can take over; it then waits, so nothing is ever
- * swapped mid-session. This notice says it is ready, and Update reloads into it. Her data lives in the
- * browser's database and her sign-in in its storage, so an update touches neither. Never shown during a
- * running mock exam: it waits until she leaves the exam.
+ * swapped mid-session. This notice says it is ready, and Update reloads into it. Later hides it for 30
+ * minutes, then it comes back. Her data lives in the browser's database and her sign-in in its storage, so
+ * an update touches neither. Never shown during a running mock exam: it waits until she leaves the exam.
  */
 export function UpdateNotice() {
-  const [later, setLater] = useState(false);
+  const [snoozedUntil, setSnoozedUntil] = useState(readSnooze);
+  const [now, setNow] = useState(() => Date.now());
   const inExam = useMatch('/mock/:id') !== null;
   const {
     needRefresh: [needRefresh],
@@ -32,7 +44,31 @@ export function UpdateNotice() {
     },
   });
 
-  if (!needRefresh || later || inExam) return null;
+  // While snoozed, wake when the 30 minutes are up. A phone pauses timers in the background, so coming back
+  // to the app also looks at the clock.
+  useEffect(() => {
+    if (now >= snoozedUntil) return;
+    const t = setTimeout(() => setNow(Date.now()), snoozedUntil - now);
+    const back = () => document.visibilityState === 'visible' && setNow(Date.now());
+    document.addEventListener('visibilitychange', back);
+    return () => {
+      clearTimeout(t);
+      document.removeEventListener('visibilitychange', back);
+    };
+  }, [now, snoozedUntil]);
+
+  const later = () => {
+    const until = Date.now() + SNOOZE_MS;
+    try {
+      localStorage.setItem(SNOOZE_KEY, String(until));
+    } catch {
+      /* storage blocked: the snooze lasts until a reload instead */
+    }
+    setSnoozedUntil(until);
+    setNow(Date.now());
+  };
+
+  if (!needRefresh || inExam || now < snoozedUntil) return null;
   return (
     <div className="update-notice" role="status">
       <p>A new version of LET Prep is ready.</p>
@@ -40,7 +76,7 @@ export function UpdateNotice() {
         <button type="button" className={btn.primary} onClick={() => updateServiceWorker(true)}>
           Update
         </button>
-        <button type="button" className={btn.quiet} onClick={() => setLater(true)}>
+        <button type="button" className={btn.quiet} onClick={later}>
           Later
         </button>
       </div>
