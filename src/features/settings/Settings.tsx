@@ -245,6 +245,10 @@ export function Settings() {
             </AsyncButton>
           </div>
         </section>
+        {/* Which deploy this device runs: after an Update, the version changes here. */}
+        <p className="meta span-3">
+          Version {__APP_VERSION__}, built {new Date(__BUILT_AT__).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}.
+        </p>
         </>
         )}
       </div>
