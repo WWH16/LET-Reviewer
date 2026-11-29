@@ -3157,6 +3157,12 @@ label.setting-row {
   box-shadow: none;
   color: var(--color-paper);
 }
+/* In a mock exam the squares only say answered or not: no result until it is submitted. */
+.qmap-cell.is-answered {
+  background: var(--color-ink);
+  box-shadow: none;
+  color: var(--color-paper);
+}
 .qmap-cell.is-wrong {
   background: var(--color-error);
   box-shadow: none;
@@ -3357,8 +3363,7 @@ dialog.command input:focus-visible {
 
 .sheet-drawer {
   transition: transform var(--dur-short) var(--ease-out);
-}
-.sheet-grab {
+}.sheet-grab {
   display: grid;
   place-items: center;
   height: 24px;

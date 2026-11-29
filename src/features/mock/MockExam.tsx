@@ -296,6 +296,25 @@ export function MockExam() {
     }
   };
 
+  // The numbered squares, as on the results page: filled when answered, a dot when flagged; each one jumps there.
+  const map = (
+    <ol className="qmap" aria-label="Jump to an item">
+      {exam.itemIds.map((_, i) => {
+        const n = i + 1;
+        const done = exam.answers[String(n)] !== undefined;
+        const flagged = exam.flags.includes(n);
+        const label = `Item ${n}, ${done ? 'answered' : 'unanswered'}${flagged ? ', flagged' : ''}`;
+        return (
+          <li key={n}>
+            <button type="button" className={`qmap-cell${done ? ' is-answered' : ''}${flagged ? ' is-flagged' : ''}`} aria-label={label} title={label} onClick={() => goTo(n)}>
+              {n}
+            </button>
+          </li>
+        );
+      })}
+    </ol>
+  );
+
   const sheet = (
     <BubbleGrid
       label="Answer sheet"
@@ -414,6 +433,7 @@ export function MockExam() {
             )}
           </div>
           {sheetOpen && <div className="row only-narrow">{jumps}</div>}
+          {map}
           {sheet}
         </aside>
       </div>
