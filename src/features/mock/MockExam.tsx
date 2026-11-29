@@ -456,7 +456,7 @@ export function MockExam() {
               <kbd>A</kbd>–<kbd>D</kbd> answer,{' '}
             </>
           )}
-          <kbd>←</kbd> <kbd>→</kbd> previous and next, <kbd>F</kbd> flag, <kbd>U</kbd> next unanswered, <kbd>S</kbd> answer sheet,{' '}
+          <kbd>←</kbd> <kbd>→</kbd> previous and next, <kbd>Enter</kbd> next (submit on the last), <kbd>F</kbd> flag, <kbd>U</kbd> next unanswered, <kbd>S</kbd> answer sheet,{' '}
           <kbd>Ctrl</kbd>+<kbd>Enter</kbd> submit.
         </p>
       )}
