@@ -148,15 +148,7 @@ export function Settings() {
             <section className="tile" aria-labelledby="set-mock">
               <h2 id="set-mock">Mock exams</h2>
               <div className="setting-list">
-                <SettingRow htmlFor="s-timer" label="Timer" hint="The time a new on-screen mock exam starts with.">
-                  <Select id="s-timer" value={s.timer} onChange={(v) => saveSettings({ timer: v as S['timer'] })}>
-                    <option value="real">Real LET time</option>
-                    <option value="1.5">1.5× time</option>
-                    <option value="2">2× time</option>
-                    <option value="off">Off</option>
-                  </Select>
-                </SettingRow>
-                <SettingRow toggle label="Strict answer sheet" hint="In on-screen mock exams, answer on the answer sheet only, as in the real LET.">
+                <SettingRow toggle label="Strict answer sheet" hint="In on-screen mock exams, answer on the answer sheet only.">
                   <span className="check">
                     <input type="checkbox" checked={s.strictSheet} onChange={(e) => saveSettings({ strictSheet: e.target.checked })} />
                   </span>
