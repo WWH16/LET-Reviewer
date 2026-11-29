@@ -25,10 +25,12 @@ export function SubjectsEditor({ s }: { s: Settings }) {
         Name the subjects in each part. Quizzes, mock exams and Stats all follow this list.
       </p>
       <MajorHint level={s.level} />
+      {/* The parts pair up on wide screens, as on Quizzes. */}
+      <div className="bento pairs">
       {partsFor(s.level).map((area) => {
         const list = subjectsOf(area, s.subjects, live);
         return (
-          <section key={area} className="tile stack-sm" aria-labelledby={`sj-${area}`}>
+          <section key={area} className="tile stack-sm span-3 align-start" aria-labelledby={`sj-${area}`}>
             <h2 id={`sj-${area}`}>
               {PARTS[area].name}
               {area === 'Major' && s.major ? `: ${s.major}` : ''}
@@ -43,6 +45,7 @@ export function SubjectsEditor({ s }: { s: Settings }) {
           </section>
         );
       })}
+      </div>
     </>
   );
 }
