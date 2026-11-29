@@ -4,7 +4,7 @@ import { Page } from '../../ui/Page';
 import { AnswerReview } from '../../ui/AnswerReview';
 import { useExam, useExams, useQuestionMap, useSettings } from '../../db/hooks';
 import { formatClock } from '../../domain/dates';
-import { LEVEL_WEIGHTS, PARTS, PART_FLOOR, paceMs } from '../../domain/let-config';
+import { LEVEL_WEIGHTS, PARTS, PART_FLOOR } from '../../domain/let-config';
 import { examItem, examScore, projectedRating } from '../../domain/scoring';
 import type { Area } from '../../domain/types';
 import { RatingCard } from '../progress/RatingCard';
@@ -80,15 +80,6 @@ export function MockResults() {
     Object.fromEntries(Object.entries(latestByPart).map(([a, v]) => [a, v!.pct])),
   );
 
-  // Pacing: the time at which k items had been answered, against the real LET pace.
-  const times = Object.values(exam.answeredAt).sort((a, b) => a - b);
-  const pace = paceMs(exam.part);
-  const checkpoints = [0.25, 0.5, 0.75, 1]
-    .map((f) => Math.max(1, Math.round(exam.itemIds.length * f)))
-    .filter((k) => k <= times.length)
-    .map((k) => ({ k, at: times[k - 1], target: k * pace }));
-
-  const hasPacing = exam.form === 'digital' && checkpoints.length > 0;
 
   // The breakdown by subject, in the part's own order.
   const tally = new Map<string, { right: number; total: number }>();
@@ -145,7 +136,7 @@ export function MockResults() {
     >
       {timeUp && <p className="notice">Time is up. Your answers were submitted.</p>}
       {/* One summary strip, as the quiz results: the score and its standing first, the next step at its end.
-          The rating, the subjects and the pacing pair up under it. */}
+          The rating and the subjects pair up under it. */}
       <section className="tile tile-inverse summary-strip" aria-labelledby="mr-score">
         <div className="stack-sm">
           <h2 id="mr-score" className="label">
@@ -252,37 +243,6 @@ export function MockResults() {
           </section>
         )}
 
-        {hasPacing && (
-          <section className="tile span-3" aria-labelledby="mr-pace">
-            <h2 id="mr-pace">Pacing</h2>
-            <p className="muted">When you reached each mark, next to the time the real LET gives for that many items.</p>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Answered</th>
-                  <th scope="col" className="num">
-                    Time
-                  </th>
-                  <th scope="col" className="num">
-                    Real LET
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {checkpoints.map((c) => (
-                  <tr key={c.k}>
-                    <th scope="row">{c.k} items</th>
-                    <td className="num">
-                      {formatClock(c.at)}
-                      {c.at > c.target ? ', behind' : ''}
-                    </td>
-                    <td className="num">{formatClock(c.target)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-        )}
       </div>
 
       <AnswerReview
