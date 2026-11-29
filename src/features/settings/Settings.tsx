@@ -22,6 +22,7 @@ import { SETTINGS_PAGES } from '../../app/nav';
 import { AsyncButton } from '../../ui/AsyncButton';
 import { Icon } from '../../ui/Icon';
 import { SignOutButton } from './SignOutButton';
+import { SettingRow } from '../../ui/SettingRow';
 
 
 export function Settings() {
@@ -113,7 +114,7 @@ export function Settings() {
   const since = lastBackup ? attempts - lastBackup.attempts : attempts;
 
   return (
-    <Page title={page.label} crumbs={[{ to: '/settings', label: 'Settings' }]}>
+    <Page title={page.label} wide crumbs={[{ to: '/settings', label: 'Settings' }]}>
       <div className="stack">
         {show('subjects') && <SubjectsEditor s={s} />}
         {show('profile') && (
@@ -123,45 +124,51 @@ export function Settings() {
         )}
 
         {show('exam') && (
-        <section className="tile span-3">
-          <div className="grid-2">
-            <div className="field">
-              <label htmlFor="s-level">Level</label>
-              <Select id="s-level" value={s.level} onChange={(v) => saveSettings({ level: v as S['level'] })}>
-                <option value="elementary">Elementary</option>
-                <option value="secondary">Secondary</option>
-              </Select>
-              <span className="meta">{s.level === 'secondary' ? 'Adds your major as a third part.' : 'Pick Secondary if you take a major.'}</span>
-            </div>
-            {s.level === 'secondary' && (
-              <div className="field">
-                <label htmlFor="s-major">Major</label>
-                <input id="s-major" type="text" placeholder="For example, Filipino" value={s.major} onChange={(e) => saveSettings({ major: e.target.value })} />
+          <>
+            <section className="tile" aria-labelledby="set-let">
+              <h2 id="set-let">Your LET</h2>
+              <div className="setting-list">
+                <SettingRow htmlFor="s-level" label="Level" hint={s.level === 'secondary' ? 'Adds your major as a third part.' : 'Pick Secondary if you take a major.'}>
+                  <Select id="s-level" value={s.level} onChange={(v) => saveSettings({ level: v as S['level'] })}>
+                    <option value="elementary">Elementary</option>
+                    <option value="secondary">Secondary</option>
+                  </Select>
+                </SettingRow>
+                {s.level === 'secondary' && (
+                  <SettingRow htmlFor="s-major" label="Major">
+                    <input id="s-major" type="text" placeholder="For example, Filipino" value={s.major} onChange={(e) => saveSettings({ major: e.target.value })} />
+                  </SettingRow>
+                )}
+                <SettingRow htmlFor="s-date" label="Target exam date" hint="Home counts the days down to it.">
+                  <DateField id="s-date" value={s.examDate} min={isoDay(new Date())} onChange={(examDate) => saveSettings({ examDate })} />
+                </SettingRow>
               </div>
-            )}
-            <div className="field">
-              <label htmlFor="s-date">Target exam date</label>
-              <DateField id="s-date" value={s.examDate} min={isoDay(new Date())} onChange={(examDate) => saveSettings({ examDate })} />
-            </div>
-            <div className="field">
-              <label htmlFor="s-timer">Mock exam timer</label>
-              <Select id="s-timer" value={s.timer} onChange={(v) => saveSettings({ timer: v as S['timer'] })}>
-                <option value="real">Real LET time</option>
-                <option value="1.5">1.5× time</option>
-                <option value="2">2× time</option>
-                <option value="off">Off</option>
-              </Select>
-            </div>
-          </div>
-          <label className="check">
-            <input type="checkbox" checked={s.strictSheet} onChange={(e) => saveSettings({ strictSheet: e.target.checked })} />
-            Strict answer sheet: in on-screen mock exams, answer on the answer sheet only, as in the real LET
-          </label>
-          <label className="check">
-            <input type="checkbox" checked={s.oneAtATime} onChange={(e) => saveSettings({ oneAtATime: e.target.checked })} />
-            One item at a time: in on-screen mock exams, show one item per screen
-          </label>
-        </section>
+            </section>
+
+            <section className="tile" aria-labelledby="set-mock">
+              <h2 id="set-mock">Mock exams</h2>
+              <div className="setting-list">
+                <SettingRow htmlFor="s-timer" label="Timer" hint="The time a new on-screen mock exam starts with.">
+                  <Select id="s-timer" value={s.timer} onChange={(v) => saveSettings({ timer: v as S['timer'] })}>
+                    <option value="real">Real LET time</option>
+                    <option value="1.5">1.5× time</option>
+                    <option value="2">2× time</option>
+                    <option value="off">Off</option>
+                  </Select>
+                </SettingRow>
+                <SettingRow toggle label="Strict answer sheet" hint="In on-screen mock exams, answer on the answer sheet only, as in the real LET.">
+                  <span className="check">
+                    <input type="checkbox" checked={s.strictSheet} onChange={(e) => saveSettings({ strictSheet: e.target.checked })} />
+                  </span>
+                </SettingRow>
+                <SettingRow toggle label="One item at a time" hint="In on-screen mock exams, show one item per screen.">
+                  <span className="check">
+                    <input type="checkbox" checked={s.oneAtATime} onChange={(e) => saveSettings({ oneAtATime: e.target.checked })} />
+                  </span>
+                </SettingRow>
+              </div>
+            </section>
+          </>
         )}
 
 
@@ -246,7 +253,7 @@ export function Settings() {
           </div>
         </section>
         {/* Which deploy this device runs: after an Update, the version changes here. */}
-        <p className="meta span-3">
+        <p className="meta">
           Version {__APP_VERSION__}, built {new Date(__BUILT_AT__).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}.
         </p>
         </>

@@ -3002,6 +3002,53 @@ kbd {
   }
 }
 
+/* Settings: one row per setting, as Windows and macOS settings lay them out: the name and what it does on
+   the left, the control on the right; on phones the control drops under the text. Rules between rows. */
+.setting-list {
+  display: flex;
+  flex-direction: column;
+}
+.setting-row {
+  display: grid;
+  gap: var(--space-xs);
+  padding-block: var(--space-sm);
+}
+.setting-row + .setting-row,
+.setting-list > [role='alert'] + .setting-row {
+  border-top: 1px solid var(--color-rule);
+}
+/* A checkbox stays at the row's end on phones too, as a phone's own settings keep their switches. */
+label.setting-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-md);
+  cursor: pointer;
+}
+.setting-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.setting-name {
+  color: var(--color-ink);
+  font-size: var(--text-name);
+  font-weight: var(--weight-strong);
+}
+.setting-control:empty {
+  display: none;
+}
+@media (min-width: 48rem) {
+  .setting-row {
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem);
+    align-items: center;
+    column-gap: var(--space-xl);
+  }
+  .setting-control > .row,
+  .setting-control > .check {
+    justify-content: flex-end;
+  }
+}
+
 /* A quiz or mock left midway (Unfinished, Home): name, progress bar and when, with Continue at the end. */
 .resume-row {
   display: grid;
