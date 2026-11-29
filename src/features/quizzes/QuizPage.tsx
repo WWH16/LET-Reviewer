@@ -37,7 +37,7 @@ export function QuizPage() {
 
   const subject = subareaName(z.subarea);
   const take = `/session?mode=quiz&quiz=${encodeURIComponent(z.id)}`;
-  // The real LET pace for these questions, rounded up to whole minutes.
+  // The default time for these questions, rounded up to whole minutes.
   const pace = Math.max(1, Math.ceil(z.questions.reduce((s, q) => s + paceMs(q.area), 0) / 60000));
   const back = `/quizzes/${z.area}/${z.subarea}`;
   const takes = data.takes.filter((t) => t.quizId === z.id);
@@ -52,7 +52,7 @@ export function QuizPage() {
           Take quiz
         </Link>
       </div>
-      {/* A timed take: she sets the minutes; the field starts at the real LET pace for these questions. */}
+      {/* A timed take: she sets the minutes; blank takes the default time for these questions. */}
       <form
         className="row timed-take"
         onSubmit={(e) => {
@@ -69,7 +69,7 @@ export function QuizPage() {
           Take with timer
         </button>
       </form>
-      <p className="meta">Every take shuffles the questions and their choices. Blank minutes use the real LET pace, {pace} for this quiz.</p>
+      <p className="meta">Every take shuffles the questions and their choices. Leave the minutes blank for {count(pace, 'minute')}.</p>
 
       {takes.length > 0 && (
         <section className="stack-sm" aria-labelledby="qp-takes">
