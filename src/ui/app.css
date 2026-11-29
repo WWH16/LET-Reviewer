@@ -3002,6 +3002,30 @@ kbd {
   }
 }
 
+/* A quiz or mock left midway (Unfinished, Home): name, progress bar and when, with Continue at the end. */
+.resume-row {
+  display: grid;
+  gap: var(--space-sm);
+}
+.list .resume-row {
+  padding-block: var(--space-sm);
+}
+.resume-name {
+  color: var(--color-ink);
+  font-size: var(--text-name);
+  font-weight: var(--weight-strong);
+}
+.resume-text .meter {
+  max-width: 24rem;
+}
+@media (min-width: 48rem) {
+  .resume-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-lg);
+  }
+}
+
 /* Past attempts (mock and quiz results): the name links, its date and details under it; the score in its tone. */
 .attempts th[scope='row'] > * {
   display: block;
