@@ -120,8 +120,10 @@ export function NewQuiz() {
   };
 
   return (
-    <Page title="New quiz" crumbs={[{ to: '/quizzes', label: 'Quizzes' }, ...(sub ? [{ to: back, label: `${sub.name} quizzes` }] : [])]}>
-      <section className="tile stack quiz-pick" aria-labelledby="nq-1">
+    <Page title="New quiz" wide crumbs={[{ to: '/quizzes', label: 'Quizzes' }, ...(sub ? [{ to: back, label: `${sub.name} quizzes` }] : [])]}>
+      {/* Steps 1 and 2 side by side on wide screens, so the prompt updates beside the choices; step 3 runs below. */}
+      <div className="bento">
+      <section className="tile stack quiz-pick span-3" aria-labelledby="nq-1">
         <h2 id="nq-1">1. Pick the subject and topic</h2>
         <MajorHint level={settings.level} />
         <div className="quiz-pick-fields">
@@ -228,7 +230,7 @@ export function NewQuiz() {
         </div>
       </section>
 
-      <section className="tile stack" aria-labelledby="nq-2">
+      <section className="tile stack span-3 prompt-tile" aria-labelledby="nq-2">
         <h2 id="nq-2">2. Ask Claude</h2>
         <div className="field">
           <label htmlFor="nq-prompt">Prompt</label>
@@ -262,6 +264,7 @@ export function NewQuiz() {
           </button>
         </div>
       </section>
+      </div>
 
       <section className="tile stack" aria-labelledby="nq-3">
         <h2 id="nq-3">3. Paste the reply</h2>
