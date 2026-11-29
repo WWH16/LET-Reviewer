@@ -367,10 +367,6 @@ h1:not(.sr-only) + p {
   font-size: var(--text-name);
   font-weight: var(--weight-strong);
 }
-/* Mock results: the score figure is the largest number on the screen. */
-.score-tile .display {
-  font-size: calc(var(--text-figure-lead) * 1.25);
-}
 /* Stats, by subject: the name and its part on the left, the figure on the right, one row at every width. */
 .list-link.subject-row {
   display: flex;
