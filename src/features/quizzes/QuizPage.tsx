@@ -11,6 +11,7 @@ import { count, lastLine, useQuizzes } from './useQuizzes';
 import { fmtDate } from '../../domain/dates';
 import { AsyncButton } from '../../ui/AsyncButton';
 import { subareaName } from '../../domain/subjects';
+import { TakeList } from './QuizHistory';
 
 /** One quiz: take it, timed or not, fix a question, or remove the whole quiz. */
 export function QuizPage() {
@@ -39,6 +40,7 @@ export function QuizPage() {
   // The real LET pace for these questions, rounded up to whole minutes.
   const pace = Math.max(1, Math.ceil(z.questions.reduce((s, q) => s + paceMs(q.area), 0) / 60000));
   const back = `/quizzes/${z.area}/${z.subarea}`;
+  const takes = data.takes.filter((t) => t.quizId === z.id);
 
   return (
     <Page title={`${subject}, ${z.name}`} crumbs={[{ to: '/quizzes', label: 'Quizzes' }, { to: back, label: `${subject} quizzes` }]}>
@@ -68,6 +70,13 @@ export function QuizPage() {
         </button>
       </form>
       <p className="meta">Every take shuffles the questions and their choices. Blank minutes use the real LET pace, {pace} for this quiz.</p>
+
+      {takes.length > 0 && (
+        <section className="stack-sm" aria-labelledby="qp-takes">
+          <h2 id="qp-takes">Past takes</h2>
+          <TakeList takes={takes} quizzes={data.quizzes} />
+        </section>
+      )}
 
       <section className="stack-sm" aria-labelledby="qp-list">
         <h2 id="qp-list">Questions</h2>

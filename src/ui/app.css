@@ -2757,10 +2757,6 @@ a.mode:focus-visible {
 .quiz-timer.is-low {
   color: var(--color-warning-fill);
 }
-/* Results: the score in the butter block, the screen's lead figure. */
-.quiz-score .display {
-  font-size: calc(var(--text-figure-lead) * 1.25);
-}
 /* A reviewed question: its status icon (green check, red cross, orange flag), then the question. */
 .review-row {
   display: grid;
@@ -2771,34 +2767,6 @@ a.mode:focus-visible {
 }
 .review-row > :not(.review-status) {
   grid-column: 2;
-}
-/* A long question shows three lines until its row is opened, so the list and the buttons stay in reach. */
-.review-stem {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-}
-details[open] > .review-row > .review-stem {
-  display: block;
-  overflow: visible;
-}
-.review-status {
-  display: grid;
-  place-items: center;
-  grid-row: span 3;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-top: var(--space-3xs);
-  border-radius: 50%;
-  color: var(--color-paper);
-}
-.review-status.is-right {
-  background: var(--color-success-fill);
-}
-.review-status.is-wrong {
-  background: var(--color-error-fill);
 }
 
 
@@ -3022,6 +2990,133 @@ kbd {
 .result-item + .result-item {
   padding-top: var(--space-md);
   background: linear-gradient(var(--color-rule) 0 0) var(--space-xs) 0 / calc(100% - 2 * var(--space-xs)) 1px no-repeat;
+}
+/* Quiz results: one strip, the score and its counts first, the next step at its end (below on phones). */
+.tile.summary-strip {
+  display: grid;
+  gap: var(--gap-tile);
+}
+.summary-strip .display {
+  font-size: calc(var(--text-figure-lead) * 1.25);
+}
+@media (min-width: 48rem) {
+  .tile.summary-strip {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+
+/* Past attempts (mock and quiz results): the name links, its date and details under it; the score in its tone. */
+.attempts th[scope='row'] > * {
+  display: block;
+}
+.attempts th[scope='row'] a {
+  color: var(--color-ink);
+  font-size: var(--text-base);
+  font-weight: var(--weight-strong);
+}
+.attempts td {
+  vertical-align: middle;
+  white-space: nowrap;
+  font-size: var(--text-base);
+}
+.attempts-pct {
+  font-weight: var(--weight-head);
+}
+.attempts-pct.is-pass {
+  color: var(--color-success);
+}
+.attempts-pct.is-mid {
+  color: var(--color-warning);
+}
+.attempts-pct.is-low {
+  color: var(--color-error);
+}
+
+/* Item by item, as Moodle's quiz review: the map of numbered squares above the items on phones, a sticky
+   column beside them from 60rem, scrolling on its own when a 150-item paper outgrows the screen. */
+.review {
+  display: grid;
+  gap: var(--gap-section);
+}
+.review-items {
+  max-width: var(--measure-app);
+}
+@media (min-width: 60rem) {
+  .review {
+    grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+    align-items: start;
+  }
+  .review-nav {
+    position: sticky;
+    top: calc(var(--sticky-offset) + var(--space-md));
+    max-height: calc(100dvh - 2 * var(--space-md));
+    overflow-y: auto;
+    padding: 2px;
+  }
+}
+.qmap {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.25rem, 1fr));
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qmap-cell {
+  position: relative;
+  width: 100%;
+  min-height: 2.25rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-paper-2);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  color: var(--color-ink-2);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-strong);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.qmap-cell.is-right {
+  background: var(--color-success);
+  box-shadow: none;
+  color: var(--color-paper);
+}
+.qmap-cell.is-wrong {
+  background: var(--color-error);
+  box-shadow: none;
+  color: var(--color-paper);
+}
+/* A flagged item keeps its result colour and gains a corner mark, as the exam banks show it. */
+.qmap-cell.is-flagged::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-warning-fill);
+  box-shadow: 0 0 0 1.5px var(--color-paper);
+}
+.qmap-cell:hover {
+  filter: brightness(0.95);
+}
+.qmap-cell:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .qmap {
+    grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  }
+  .qmap-cell {
+    min-height: 2.75rem;
+  }
+}
+/* The item's heading takes focus from its square; the scroll stops short of the heading's top edge. */
+.result-item > h3 {
+  scroll-margin-top: var(--space-lg);
 }
 /* Back to top on the long results page, clear of the phone tab bar. */
 .to-top {

@@ -108,3 +108,6 @@ export function monthWeeks(year: number, month: number): (string | null)[][] {
 
 /** A date for reading, e.g. "27 Nov 2026". */
 export const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+/** "Nov 29, 2026, 12:29 PM": for lists where several attempts can share a day. */
+export const fmtDateTime = (iso: string) =>
+  new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });

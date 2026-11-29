@@ -29,6 +29,8 @@ const MockEntry = lazy(() => import('../features/mock/MockEntry').then((m) => ({
 const Quizzes = lazy(() => import('../features/quizzes/Quizzes').then((m) => ({ default: m.Quizzes })));
 const Subject = lazy(() => import('../features/quizzes/Subject').then((m) => ({ default: m.Subject })));
 const QuizPage = lazy(() => import('../features/quizzes/QuizPage').then((m) => ({ default: m.QuizPage })));
+const QuizHistory = lazy(() => import('../features/quizzes/QuizHistory').then((m) => ({ default: m.QuizHistory })));
+const PastTakeResults = lazy(() => import('../features/quizzes/QuizHistory').then((m) => ({ default: m.PastTakeResults })));
 const NewQuiz = lazy(() => import('../features/quizzes/NewQuiz').then((m) => ({ default: m.NewQuiz })));
 const Unfinished = lazy(() => import('../features/practice/Unfinished').then((m) => ({ default: m.Unfinished })));
 import { Empty } from '../ui/Empty';
@@ -173,6 +175,8 @@ export function App() {
           <Route path="/mock/:id/results" element={<MockResults />} />
           <Route path="/quizzes" element={<Quizzes />} />
           <Route path="/quizzes/new" element={<NewQuiz />} />
+          <Route path="/quizzes/results" element={<QuizHistory />} />
+          <Route path="/quizzes/results/:takeId" element={<PastTakeResults />} />
           <Route path="/quizzes/:area/:sub" element={<Subject />} />
           <Route path="/quiz/:id" element={<QuizPage />} />
           <Route path="/question/:id" element={<EditQuestion />} />

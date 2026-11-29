@@ -35,10 +35,15 @@ export function Quizzes() {
 
   return (
     <Page title="Quizzes" wide>
-      <div>
+      <div className="row">
         <Link className={btn.primary} to="/quizzes/new">
           New quiz
         </Link>
+        {data.takes.length > 0 && (
+          <Link className={btn.secondary} to="/quizzes/results">
+            Past results
+          </Link>
+        )}
       </div>
       <div className="bento pairs">
         {parts.map(({ area, subjects }) => (

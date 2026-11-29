@@ -49,6 +49,8 @@ export interface Attempt {
   mode: Mode;
   at: string;
   examId?: string;
+  /** The quiz take this answer was given in, so a past take's results can be shown again. */
+  takeId?: string;
 }
 
 /** One answer in a quiz take: the letter she picked as shown, and whether it was right. */

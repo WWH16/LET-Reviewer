@@ -1,0 +1,134 @@
+import { Link, useParams } from 'react-router-dom';
+import { Page } from '../../ui/Page';
+import { Empty } from '../../ui/Empty';
+import { AttemptTable } from '../../ui/AttemptTable';
+import { btn } from '../../ui/btn';
+import { fmtDate } from '../../domain/dates';
+import { subareaName } from '../../domain/subjects';
+import type { PastTake } from '../../domain/scoring';
+import type { Quiz } from '../../domain/quiz';
+import { TakeResults } from './TakeResults';
+import { useQuizzes } from './useQuizzes';
+
+const pct = (t: PastTake) => (t.total ? (t.correct / t.total) * 100 : 0);
+const quizName = (quizzes: Quiz[], id: string) => {
+  const z = quizzes.find((x) => x.id === id);
+  return z ? `${subareaName(z.subarea)}, ${z.name}` : 'Removed quiz';
+};
+
+/** Past takes as an attempts table, each opening that take's results. `showQuiz` names the quiz on each row. */
+export function TakeList({ takes, quizzes, showQuiz }: { takes: PastTake[]; quizzes: Quiz[]; showQuiz?: boolean }) {
+  return (
+    <AttemptTable
+      nameHead={showQuiz ? 'Quiz' : 'Take'}
+      rows={takes.map((t, i) => ({
+        key: t.id,
+        to: `/quizzes/results/${encodeURIComponent(t.id)}`,
+        name: showQuiz ? quizName(quizzes, t.quizId) : `Take ${takes.length - i}`,
+        at: t.at,
+        correct: t.correct,
+        total: t.total,
+        pct: pct(t),
+      }))}
+    />
+  );
+}
+
+/** Every quiz take, newest first, with the totals across them. */
+export function QuizHistory() {
+  const data = useQuizzes();
+  if (!data) return <Page title="Quiz results">{null}</Page>;
+  const { takes, quizzes } = data;
+  if (!takes.length)
+    return (
+      <Page title="Quiz results" crumbs={[{ to: '/quizzes', label: 'Quizzes' }]}>
+        <Empty icon="practice" title="No quiz takes yet" text="Each quiz you finish or end shows here with its score.">
+          <Link className={btn.primary} to="/quizzes">
+            Pick a quiz
+          </Link>
+        </Empty>
+      </Page>
+    );
+
+  const avg = takes.reduce((s, t) => s + pct(t), 0) / takes.length;
+  return (
+    <Page title="Quiz results" wide crumbs={[{ to: '/quizzes', label: 'Quizzes' }]}>
+      <div className="bento">
+        <section className="tile tile-inverse" aria-label="All quiz takes">
+          <dl className="stat-row">
+            <div>
+              <dt>Takes</dt>
+              <dd className="num">{takes.length}</dd>
+            </div>
+            <div>
+              <dt>Average</dt>
+              <dd className="num">{Math.round(avg)}%</dd>
+            </div>
+            <div>
+              <dt>Best</dt>
+              <dd className="num">{Math.round(Math.max(...takes.map(pct)))}%</dd>
+            </div>
+          </dl>
+        </section>
+        <section className="tile" aria-labelledby="qh-list">
+          <h2 id="qh-list">Every take, newest first</h2>
+          <TakeList takes={takes} quizzes={quizzes} showQuiz />
+        </section>
+      </div>
+    </Page>
+  );
+}
+
+/** One past take's results, read back from its answers. Choices show in their original order. */
+export function PastTakeResults() {
+  const { takeId = '' } = useParams();
+  const data = useQuizzes();
+  if (!data) return <Page title="Quiz results">{null}</Page>;
+  const t = data.takes.find((x) => x.id === takeId);
+  const crumbs = [
+    { to: '/quizzes', label: 'Quizzes' },
+    { to: '/quizzes/results', label: 'Quiz results' },
+  ];
+  if (!t)
+    return (
+      <Page title="Take not found" crumbs={crumbs}>
+        <Empty icon="practice" title="This take is not on this device" text="Its answers may not have synced yet.">
+          <Link className={btn.primary} to="/quizzes/results">
+            All quiz results
+          </Link>
+        </Empty>
+      </Page>
+    );
+
+  // The answers in the order given. Choices show in their original order: a take's shuffle is not kept.
+  const items = [...t.attempts]
+    .sort((a, b) => (a.at < b.at ? -1 : 1))
+    .flatMap((a) => {
+      const q = data.qmap.get(a.questionId);
+      return q && q.answer !== null ? [{ q, chosen: a.chosen }] : [];
+    });
+  const quizLive = data.quizzes.some((z) => z.id === t.quizId);
+  return (
+    <Page title={quizName(data.quizzes, t.quizId)} wide crumbs={crumbs}>
+      <TakeResults
+        heading={`Taken ${fmtDate(t.at)}`}
+        items={items}
+        timeMs={t.attempts.reduce((s, a) => s + (a.ms ?? 0), 0)}
+        actions={
+          quizLive ? (
+            <>
+              <Link className={btn.primary} to={`/session?mode=quiz&quiz=${encodeURIComponent(t.quizId)}`}>
+                Retake, shuffled
+              </Link>
+              <Link className={btn.secondary} to={`/quiz/${encodeURIComponent(t.quizId)}`}>
+                Back to the quiz
+              </Link>
+            </>
+          ) : (
+            <p className="meta">This quiz was removed.</p>
+          )
+        }
+      />
+    </Page>
+  );
+}

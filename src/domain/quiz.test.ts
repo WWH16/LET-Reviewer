@@ -50,3 +50,20 @@ describe('groupQuizzes', () => {
     expect(list.map((z) => z.name)).toEqual(['Quiz 1', 'Quiz 2: Subject-verb agreement']);
   });
 });
+
+describe('past quiz takes', () => {
+  it('groups answers by take, scores them, newest first, and leaves untagged answers out', async () => {
+    const { pastTakes } = await import('./scoring');
+    const q = (id: string) => [id, { id, quizId: 'quiz-a', answer: 'A' } as Question] as const;
+    const qmap = new Map([q('1'), q('2')]);
+    const a = (id: string, questionId: string, chosen: 'A' | 'B', at: string, takeId?: string) => ({ id, questionId, chosen, ms: null, mode: 'quiz' as const, at, takeId });
+    const takes = pastTakes(
+      [a('x', '1', 'A', '2026-11-01', 't1'), a('y', '2', 'B', '2026-11-02', 't1'), a('z', '1', 'A', '2026-11-03', 't2'), a('w', '1', 'A', '2026-11-04')],
+      qmap,
+    );
+    expect(takes.map((t) => [t.id, t.quizId, t.correct, t.total, t.at])).toEqual([
+      ['t2', 'quiz-a', 1, 1, '2026-11-03'],
+      ['t1', 'quiz-a', 1, 2, '2026-11-02'],
+    ]);
+  });
+});

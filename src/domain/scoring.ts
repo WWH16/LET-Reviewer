@@ -25,6 +25,34 @@ export function isCorrect(a: Attempt, q: Question | undefined): boolean | null {
   return a.chosen === q.answer;
 }
 
+/** One finished or ended quiz take, rebuilt from its answers. */
+export interface PastTake {
+  id: string;
+  quizId: string;
+  /** When its last answer was given. */
+  at: string;
+  correct: number;
+  /** Questions answered in it; ones not reached left no answer. */
+  total: number;
+  attempts: Attempt[];
+}
+
+/** Every quiz take with answers, newest first. Answers from before takes were recorded have no take and stay out. */
+export function pastTakes(attempts: readonly Attempt[], questions: ReadonlyMap<string, Question>): PastTake[] {
+  const byTake = new Map<string, Attempt[]>();
+  for (const a of attempts) if (a.takeId) byTake.set(a.takeId, [...(byTake.get(a.takeId) ?? []), a]);
+  return [...byTake]
+    .map(([id, list]) => ({
+      id,
+      quizId: questions.get(list[0].questionId)?.quizId ?? '',
+      at: list.reduce((m, a) => (a.at > m ? a.at : m), list[0].at),
+      correct: list.filter((a) => isCorrect(a, questions.get(a.questionId))).length,
+      total: list.length,
+      attempts: list,
+    }))
+    .sort((a, b) => (a.at < b.at ? 1 : -1));
+}
+
 export interface Tally {
   correct: number;
   total: number;

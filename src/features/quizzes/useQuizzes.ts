@@ -1,15 +1,15 @@
 import { useMemo } from 'react';
 import { useAttempts, useQuestionMap } from '../../db/hooks';
 import { groupQuizzes } from '../../domain/quiz';
-import { lastResults } from '../../domain/scoring';
+import { lastResults, pastTakes } from '../../domain/scoring';
 
-/** Every quiz, plus each question's latest result, for the Quizzes screens. `undefined` while loading. */
+/** Every quiz, each question's latest result, and every past take, for the Quizzes screens. `undefined` while loading. */
 export function useQuizzes() {
   const qmap = useQuestionMap();
   const attempts = useAttempts();
   return useMemo(() => {
     if (!qmap || !attempts) return undefined;
-    return { quizzes: groupQuizzes(qmap.values()), last: lastResults(attempts, qmap), qmap };
+    return { quizzes: groupQuizzes(qmap.values()), last: lastResults(attempts, qmap), takes: pastTakes(attempts, qmap), qmap };
   }, [qmap, attempts]);
 }
 

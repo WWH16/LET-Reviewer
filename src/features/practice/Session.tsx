@@ -17,6 +17,7 @@ import { Empty } from '../../ui/Empty';
 import { Dialog } from '../../ui/Dialog';
 import { requestSync } from '../../sync/trigger';
 import { subareaName } from '../../domain/subjects';
+import { TakeResults } from '../quizzes/TakeResults';
 
 const title = 'Quiz';
 /** mm:ss for the timed quiz's clock. */
@@ -170,58 +171,28 @@ export function Session() {
   };
 
   if (done) {
-    const correct = results.filter((r) => r.correct).length;
-    const wrong = results.filter((r) => !r.correct);
+    const chosenBy = new Map(results.map((r) => [r.id, r.chosen]));
+    const quizLink = `/quiz/${encodeURIComponent(quizId)}`;
+    const subject = subareaName(qmap.get(items[0])!.subarea);
     return (
-      <Page title={`${title} results`}>
-        {/* The score is the screen's yellow block, as on a quiz app's results screen. */}
-        <section className="tile tile-inverse quiz-score" aria-labelledby="res-score">
-          <h2 id="res-score" className="label">
-            {timeUp ? 'Time is up' : `${title} done`}
-          </h2>
-          <p ref={resHeading} tabIndex={-1} className="score">
-            <span className="display">{results.length ? Math.round((correct / results.length) * 100) : 0}%</span>
-            <span className="display-unit">
-              {correct} of {results.length} correct
-              {results.length < items.length ? `, ${items.length - results.length} not reached` : ''}
-            </span>
-          </p>
-        </section>
-        {wrong.length > 0 && (
-          <section className="stack-sm" aria-labelledby="res-wrong">
-            <h2 id="res-wrong">Questions you missed</h2>
-            <ul className="list review-list">
-              {wrong.map((r) => {
-                const q = shown(qmap.get(r.id)!, orders.get(r.id));
-                return (
-                  <li key={r.id} lang={q.lang}>
-                    <details>
-                      <summary className="review-row">
-                        <span className="review-status is-wrong">
-                          <Icon name="cross" size={14} />
-                          <span className="sr-only">Incorrect: </span>
-                        </span>
-                        <span className="review-stem">{q.stem}</span>
-                        <span className="meta">
-                          You chose {r.chosen}. The answer is {q.answer}.
-                        </span>
-                      </summary>
-                      <p style={{ marginTop: 'var(--space-xs)' }}>{q.explanation || 'No explanation saved.'}</p>
-                    </details>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
-        <div className="row">
-          <button type="button" className={btn.primary} onClick={restart}>
-            Retake, shuffled
-          </button>
-          <Link className={btn.secondary} to={`/quiz/${encodeURIComponent(quizId)}`}>
-            Back to the quiz
-          </Link>
-        </div>
+      <Page title={`${title} results`} wide crumbs={[{ to: '/quizzes', label: 'Quizzes' }, { to: quizLink, label: `${subject} quiz` }]}>
+        <TakeResults
+          heading={timeUp ? 'Time is up' : subject}
+          items={items.map((id) => ({ q: shown(qmap.get(id)!, orders.get(id)), chosen: chosenBy.get(id) ?? null }))}
+          timeMs={take.spentMs}
+          limitMs={timed ? limitMs : undefined}
+          scoreRef={resHeading}
+          actions={
+            <>
+              <button type="button" className={btn.primary} onClick={restart}>
+                Retake, shuffled
+              </button>
+              <Link className={btn.secondary} to={quizLink}>
+                Back to the quiz
+              </Link>
+            </>
+          }
+        />
       </Page>
     );
   }
@@ -235,7 +206,7 @@ export function Session() {
     setChecked(true);
     const saved = { ...take, results: [...results, { id: q.id, chosen, correct: chosen === q.answer }], spentMs: Date.now() - startedAt };
     setTake(saved);
-    await recordAttempt({ questionId: q.id, chosen: originalKey(orders.get(q.id), chosen), ms: Date.now() - shownAt.current, mode: 'quiz' });
+    await recordAttempt({ questionId: q.id, chosen: originalKey(orders.get(q.id), chosen), ms: Date.now() - shownAt.current, mode: 'quiz', takeId: take.id });
     await saveTake(saved);
   };
   const next = () => {
