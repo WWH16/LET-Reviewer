@@ -3363,7 +3363,20 @@ dialog.command input:focus-visible {
 
 .sheet-drawer {
   transition: transform var(--dur-short) var(--ease-out);
-}.sheet-grab {
+}
+/* Wide screens: the answer sheet opens as a panel at the right edge, over the items map. */
+@media (min-width: 60rem) {
+  .exam .sheet.sheet-drawer {
+    inset: var(--space-md) var(--space-md) var(--space-md) auto;
+    width: min(26rem, calc(100vw - 2 * var(--space-md)));
+    max-height: none;
+    border-radius: var(--radius-card);
+  }
+  .exam .sheet-drawer .sheet-grab {
+    display: none;
+  }
+}
+.sheet-grab {
   display: grid;
   place-items: center;
   height: 24px;

@@ -342,7 +342,7 @@ export function MockExam() {
 
   return (
     <Page title={`${exam.label}, ${PARTS[exam.part].name}`} wide>
-      {/* One row on a phone: time, the answer sheet (with the count), Submit. Jumps live in the sheet there. */}
+      {/* One row: time, the answer sheet (with the count on a phone), Submit. Jumps live in the sheet on a phone. */}
       <div className="exam-bar no-print">
         <Clock exam={exam} elapsed={elapsed as MutableRefObject<number>} onTimeUp={onTimeUp} />
         <span className="label only-wide">
@@ -351,16 +351,17 @@ export function MockExam() {
         <button
           ref={sheetToggle}
           type="button"
-          className={`${btn.secondary} only-narrow`}
+          className={btn.secondary}
           aria-expanded={sheetOpen}
           aria-controls="answer-sheet"
           aria-label={`Answer sheet, ${answered} of ${total} answered`}
           onClick={() => setSheetOpen((o) => !o)}
         >
           <Icon name="mock" />
-          <span className="num">
+          <span className="num only-narrow">
             {answered}/{total}
           </span>
+          <span className="only-wide">Answer sheet</span>
         </button>
         <span className="exam-bar-actions">
           <span className="row only-wide">{jumps}</span>
@@ -425,7 +426,7 @@ export function MockExam() {
         >
           {sheetOpen && <div className="sheet-grab" aria-hidden="true" {...grab} />}
           <div className="spread">
-            <span className="label">Answer sheet</span>
+            <span className="label">{sheetOpen ? 'Answer sheet' : 'Items'}</span>
             {sheetOpen && (
               <button type="button" className={btn.quiet} onClick={closeSheet}>
                 Close
@@ -433,8 +434,10 @@ export function MockExam() {
             )}
           </div>
           {sheetOpen && <div className="row only-narrow">{jumps}</div>}
-          {map}
-          {sheet}
+          {/* Open on a wide screen, the panel holds the bubbles only; a phone has no column, so its sheet keeps the map. */}
+          {sheetOpen ? <div className="only-narrow">{map}</div> : map}
+          {/* The bubbles open on their own (Answer sheet in the bar), so the items map has the column to itself. */}
+          {sheetOpen && sheet}
         </aside>
       </div>
 
