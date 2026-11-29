@@ -2,7 +2,10 @@ import { Link } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { useAnnounce } from '../../ui/Status';
 import { LEVEL_WEIGHTS, PARTS, partsFor } from '../../domain/let-config';
-import { pct, recentByArea, weakestSubjects } from '../../domain/scoring';
+import { examScore, pct, recentByArea, weakestSubjects } from '../../domain/scoring';
+import { useExams } from '../../db/hooks';
+import { useQuizzes } from '../quizzes/useQuizzes';
+import { AttemptTable, type AttemptRow } from '../../ui/AttemptTable';
 import { useStats } from './useStats';
 import { RatingCard } from './RatingCard';
 import { btn } from '../../ui/btn';
@@ -16,8 +19,10 @@ const fmt = (p: number | null) => (p === null ? 'No answers' : `${Math.round(p)}
 
 export function Progress() {
   const stats = useStats();
+  const exams = useExams();
+  const quizData = useQuizzes();
   const announce = useAnnounce();
-  if (!stats) return <Page title="Stats">{null}</Page>;
+  if (!stats || !exams || !quizData) return <Page title="Stats">{null}</Page>;
   const { attempts, qmap, settings, rating, parts, days } = stats;
 
   if (!attempts.length)
@@ -44,6 +49,32 @@ export function Progress() {
   const recent = levelParts.map((a) => parts[a]).filter((v) => v !== undefined);
   const answered = recent.reduce((s, v) => s + v!.total, 0);
   const right = Math.round(recent.reduce((s, v) => s + (v!.pct * v!.total) / 100, 0));
+
+  // Recent activity, as Pocket Prep's Stats keeps its study activity: the latest quiz takes and mocks together.
+  const quizName = (id: string) => {
+    const z = quizData.quizzes.find((x) => x.id === id);
+    return z ? `${subareaName(z.subarea)}, ${z.name}` : 'Removed quiz';
+  };
+  const recentRows: AttemptRow[] = [
+    ...quizData.takes.map((t) => ({
+      key: t.id,
+      to: `/quizzes/results/${encodeURIComponent(t.id)}`,
+      name: quizName(t.quizId),
+      note: 'quiz',
+      at: t.at,
+      correct: t.correct,
+      total: t.total,
+      pct: t.total ? (t.correct / t.total) * 100 : 0,
+    })),
+    ...exams
+      .filter((e) => e.status === 'graded')
+      .map((e) => {
+        const sc = examScore(e, qmap);
+        return { key: e.id, to: `/mock/${e.id}/results`, name: e.label, note: `mock exam, ${PARTS[e.part].name}`, at: e.submittedAt ?? e.updatedAt, correct: sc.correct, total: sc.total, pct: sc.pct };
+      }),
+  ]
+    .sort((a, b) => (a.at < b.at ? 1 : -1))
+    .slice(0, 5);
 
   return (
     <Page title="Stats" wide>
@@ -127,6 +158,18 @@ export function Progress() {
           )}
         </section>
 
+        {recentRows.length > 0 && (
+          <section className="tile" aria-labelledby="pr-recent">
+            <div className="spread">
+              <h2 id="pr-recent">Recent activity</h2>
+              <span className="row">
+                {quizData.takes.length > 0 && <Link to="/quizzes/results">All quiz results</Link>}
+                {exams.some((e) => e.status === 'graded') && <Link to="/mock/results">All mock results</Link>}
+              </span>
+            </div>
+            <AttemptTable nameHead="Quiz or exam" rows={recentRows} />
+          </section>
+        )}
       </div>
     </Page>
   );
