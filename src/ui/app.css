@@ -3223,6 +3223,24 @@ label.setting-row {
 .item-nav {
   padding-top: var(--space-md);
 }
+/* The item the keys act on: its number in a filled circle, the same ring on its square. */
+.booklet .item.is-current h2 {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding-inline: var(--space-2xs);
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.qmap-cell.is-current {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.exam-keys kbd {
+  font-family: var(--font-num);
+}
 .booklet .plain-choices {
   margin: var(--space-sm) 0 0;
   padding: 0;

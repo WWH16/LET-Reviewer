@@ -11,7 +11,7 @@ import { useExam, useExamQuestions, useSettings } from '../../db/hooks';
 import { answerExam, gradeExam, saveSettings, toggleExamFlag, updateExam } from '../../db/repo';
 import { formatClock } from '../../domain/dates';
 import { PARTS } from '../../domain/let-config';
-import type { Key, MockExam as Exam, Question } from '../../domain/types';
+import { KEYS, type Key, type MockExam as Exam, type Question } from '../../domain/types';
 import { btn } from '../../ui/btn';
 import { Empty } from '../../ui/Empty';
 import { requestSync } from '../../sync/trigger';
@@ -98,6 +98,7 @@ const Item = memo(function Item({
   value,
   flagged,
   strict,
+  current,
   onAnswer,
   onFlag,
 }: {
@@ -106,11 +107,13 @@ const Item = memo(function Item({
   value: Key | null;
   flagged: boolean;
   strict: boolean;
+  /** The item the keyboard acts on: A to D answer it, F flags it. */
+  current: boolean;
   onAnswer: (n: number, k: Key) => void;
   onFlag: (n: number) => void;
 }) {
   return (
-    <section className="item stack-sm" id={`item-${n}`} aria-labelledby={`item-h-${n}`}>
+    <section className={`item stack-sm${current ? ' is-current' : ''}`} id={`item-${n}`} aria-labelledby={`item-h-${n}`} aria-current={current || undefined}>
       <div className="spread">
         <h2 id={`item-h-${n}`} tabIndex={-1}>
           <span className="sr-only">Item </span>
@@ -160,6 +163,15 @@ export function MockExam() {
   const navigate = useNavigate();
   const elapsed = useRef<number | null>(null);
   const cursor = useRef(0);
+  // The item the keys act on: the one she last moved to, answered or flagged. Null until she does.
+  const [current, setCurrent] = useState<number | null>(null);
+  // Keys listen on the window, so they work wherever focus is; each render sets the handler with fresh values.
+  const keyHandler = useRef<((e: KeyboardEvent) => void) | null>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => keyHandler.current?.(e);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const [confirm, setConfirm] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const sheetToggle = useRef<HTMLButtonElement>(null);
@@ -233,6 +245,7 @@ export function MockExam() {
   const onAnswer = useCallback(
     (n: number, k: Key | null) => {
       cursor.current = n;
+      setCurrent(n);
       if (id) answerExam(id, n, k, Math.round(elapsed.current ?? 0));
     },
     [id],
@@ -240,6 +253,7 @@ export function MockExam() {
   const onFlag = useCallback(
     (n: number) => {
       cursor.current = n;
+      setCurrent(n);
       if (id) toggleExamFlag(id, n);
     },
     [id],
@@ -280,9 +294,12 @@ export function MockExam() {
   const one = settings.oneAtATime;
   const firstOpen = exam.itemIds.findIndex((_, i) => !(String(i + 1) in exam.answers));
   const at = Math.min(total, picked ?? (firstOpen === -1 ? total : firstOpen + 1));
+  // One at a time shows `at`; the booklet's current item is the one she last moved to, else the first unanswered.
+  const cur = one ? at : Math.min(total, current ?? at);
   const goTo = (n: number) => {
     setSheetOpen(false);
     cursor.current = n;
+    setCurrent(n);
     // The item must be on the page before it can take focus.
     if (one) flushSync(() => setAt(n));
     const h = document.getElementById(`item-h-${n}`);
@@ -306,7 +323,7 @@ export function MockExam() {
         const label = `Item ${n}, ${done ? 'answered' : 'unanswered'}${flagged ? ', flagged' : ''}`;
         return (
           <li key={n}>
-            <button type="button" className={`qmap-cell${done ? ' is-answered' : ''}${flagged ? ' is-flagged' : ''}`} aria-label={label} title={label} onClick={() => goTo(n)}>
+            <button type="button" className={`qmap-cell${done ? ' is-answered' : ''}${flagged ? ' is-flagged' : ''}${n === cur ? ' is-current' : ''}`} aria-label={label} title={label} onClick={() => goTo(n)}>
               {n}
             </button>
           </li>
@@ -326,12 +343,63 @@ export function MockExam() {
     />
   );
 
+  const nextUnanswered = () => nextWhere((n) => exam.answers[String(n)] === undefined);
+  const nextFlagged = () => nextWhere((n) => exam.flags.includes(n));
+  // A key that changes an item first brings it into view, so nothing is answered or flagged out of sight.
+  const onScreen = (n: number) => {
+    const r = document.getElementById(`item-${n}`)?.getBoundingClientRect();
+    return !!r && r.bottom > 0 && r.top < window.innerHeight;
+  };
+  const onCurrent = (f: () => void) => () => (onScreen(cur) ? f() : goTo(cur));
+  keyHandler.current = (e: KeyboardEvent) => {
+    if (!settings.shortcuts || e.altKey || document.querySelector('dialog[open]')) return;
+    // Ctrl or Cmd with Enter asks to submit; the dialog still confirms.
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      setConfirm(true);
+      return;
+    }
+    if (e.ctrlKey || e.metaKey) return;
+    const t = e.target instanceof HTMLElement ? e.target : document.body;
+    // Typing fields keep their keys; so does the answer sheet, whose arrows move between bubbles.
+    if (t.closest('input:not([type=radio]), textarea, select, [contenteditable], .bubbles')) return;
+    const k = e.key.toUpperCase();
+    const pick = (KEYS as readonly string[]).includes(k) ? (k as Key) : '1234'.includes(k) && k !== '' ? KEYS[Number(k) - 1] : null;
+    // Enter goes on to the next item; on the last one it asks to submit. A focused button keeps its own Enter.
+    if (e.key === 'Enter' && !t.closest('button, a')) {
+      e.preventDefault();
+      if (cur >= total) setConfirm(true);
+      else goTo(cur + 1);
+      return;
+    }
+    const act: (() => void) | null =
+      pick && !settings.strictSheet
+        ? onCurrent(() => onAnswer(cur, pick))
+        : e.key === 'ArrowRight' || k === 'N'
+          ? () => goTo(Math.min(total, cur + 1))
+          : e.key === 'ArrowLeft' || k === 'P'
+            ? () => goTo(Math.max(1, cur - 1))
+            : k === 'F' && e.shiftKey
+              ? nextFlagged
+              : k === 'F'
+                ? onCurrent(() => onFlag(cur))
+                : k === 'U'
+                  ? nextUnanswered
+                  : k === 'S'
+                    ? () => (sheetOpen ? closeSheet() : setSheetOpen(true))
+                    : null;
+    // Arrows on a choice move between its options, as radio buttons do; the item keys wait for the heading.
+    if (!act || (t.matches('input[type=radio]') && e.key.startsWith('Arrow'))) return;
+    e.preventDefault();
+    act();
+  };
+
   const jumps = (
     <>
-      <button type="button" className={btn.secondary} onClick={() => nextWhere((n) => exam.answers[String(n)] === undefined)} disabled={!unanswered}>
+      <button type="button" className={btn.secondary} onClick={nextUnanswered} disabled={!unanswered} aria-keyshortcuts={settings.shortcuts ? 'U' : undefined}>
         Next unanswered
       </button>
-      <button type="button" className={btn.secondary} onClick={() => nextWhere((n) => exam.flags.includes(n))} disabled={!exam.flags.length}>
+      <button type="button" className={btn.secondary} onClick={nextFlagged} disabled={!exam.flags.length} aria-keyshortcuts={settings.shortcuts ? 'Shift+F' : undefined}>
         Next flagged
       </button>
       <button type="button" className={btn.secondary} aria-pressed={one} onClick={() => saveSettings({ oneAtATime: !one })}>
@@ -354,6 +422,7 @@ export function MockExam() {
           className={btn.secondary}
           aria-expanded={sheetOpen}
           aria-controls="answer-sheet"
+          aria-keyshortcuts={settings.shortcuts ? 'S' : undefined}
           aria-label={`Answer sheet, ${answered} of ${total} answered`}
           onClick={() => setSheetOpen((o) => !o)}
         >
@@ -365,7 +434,7 @@ export function MockExam() {
         </button>
         <span className="exam-bar-actions">
           <span className="row only-wide">{jumps}</span>
-          <button type="button" className={btn.primary} onClick={() => setConfirm(true)}>
+          <button type="button" className={btn.primary} onClick={() => setConfirm(true)} aria-keyshortcuts={settings.shortcuts ? 'Control+Enter' : undefined}>
             Submit
           </button>
         </span>
@@ -380,6 +449,17 @@ export function MockExam() {
         </p>
       )}
       {settings.strictSheet && <p className="muted">Strict answer sheet is on: pick your answers on the answer sheet.</p>}
+      {settings.shortcuts && (
+        <p className="kbd-hint label exam-keys">
+          {!settings.strictSheet && (
+            <>
+              <kbd>A</kbd>–<kbd>D</kbd> answer,{' '}
+            </>
+          )}
+          <kbd>←</kbd> <kbd>→</kbd> previous and next, <kbd>F</kbd> flag, <kbd>U</kbd> next unanswered, <kbd>S</kbd> answer sheet,{' '}
+          <kbd>Ctrl</kbd>+<kbd>Enter</kbd> submit.
+        </p>
+      )}
 
       <div className="exam">
         <div className="booklet">
@@ -394,6 +474,7 @@ export function MockExam() {
                 value={exam.answers[String(n)] ?? null}
                 flagged={exam.flags.includes(n)}
                 strict={settings.strictSheet}
+                current={n === cur}
                 onAnswer={onAnswer}
                 onFlag={onFlag}
               />
@@ -453,7 +534,17 @@ export function MockExam() {
       >
         {!unanswered && !exam.flags.length && <p>All {total} items are answered and none are flagged.</p>}
         <p className="muted">After submitting, answers are graded and can no longer change.</p>
-        <div className="row">
+        {/* Left and right arrows move between the two buttons; Enter presses the one in focus. */}
+        <div
+          className="row"
+          onKeyDown={(e) => {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            const bs = [...e.currentTarget.querySelectorAll('button')];
+            const i = bs.indexOf(document.activeElement as HTMLButtonElement);
+            e.preventDefault();
+            bs[(i + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length]?.focus();
+          }}
+        >
           <button type="button" className={btn.primary} data-autofocus onClick={() => setConfirm(false)}>
             Keep answering
           </button>
