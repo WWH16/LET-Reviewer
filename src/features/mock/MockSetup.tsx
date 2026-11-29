@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Page } from '../../ui/Page';
-import { Chip } from '../../ui/Chip';
 import { useExams, useQuestionMap, useSettings } from '../../db/hooks';
 import { saveExam } from '../../db/repo';
 import { PARTS, partsFor, timeLimit } from '../../domain/let-config';
@@ -12,7 +11,8 @@ import type { Area, MockExam, PaperSize } from '../../domain/types';
 import { examLink, newExam } from './newExam';
 import { btn } from '../../ui/btn';
 import { Select } from '../../ui/Select';
-import { scoreTone } from '../../ui/Gauge';
+import { AttemptTable } from '../../ui/AttemptTable';
+import { ResumeRow, useUnfinished } from '../practice/resume';
 import { examScore } from '../../domain/scoring';
 
 type Length = 'full' | 'half' | 'short';
@@ -20,13 +20,12 @@ const SHORT = 25;
 
 const lengthOf = (area: Area, l: Length) => (l === 'full' ? PARTS[area].items : l === 'half' ? Math.round(PARTS[area].items / 2) : SHORT);
 
-const STATUS_TEXT: Record<MockExam['status'], string> = { 'in-progress': 'In progress', printed: 'Printed, not graded', graded: 'Graded' };
-
 
 export function MockSetup() {
   const qmap = useQuestionMap();
   const exams = useExams();
   const settings = useSettings();
+  const unfinished = useUnfinished();
   const [form, setForm] = useState<'digital' | 'printed'>('digital');
   const [picked, setPart] = useState<Area | null>(null);
   // Null until she changes them: then every subject with questions is in.
@@ -37,7 +36,7 @@ export function MockSetup() {
   const [paper, setPaper] = useState<NonNullable<MockExam['paper']>>({ size: 'folio', columns: 2, large: false, answerKey: true });
   const navigate = useNavigate();
 
-  if (!qmap || !exams || !settings) return <Page title="Mock exams">{null}</Page>;
+  if (!qmap || !exams || !settings || !unfinished) return <Page title="Mock exams">{null}</Page>;
 
   const part = picked ?? partsFor(settings.level)[0];
   const pool = [...qmap.values()].filter((q) => counts(q) && q.area === part);
@@ -65,46 +64,26 @@ export function MockSetup() {
     navigate(examLink(exam));
   };
 
-  const open = exams.filter((e) => e.status !== 'graded');
+  const open = unfinished.filter((x) => x.kind === 'Mock exam');
   const done = exams.filter((e) => e.status === 'graded').slice(0, 10);
 
   return (
     <Page title="Mock exams" wide={open.length > 0 || done.length > 0}>
-      <div className="mock-layout">
-        {open.length > 0 && (
-          <section className="stack-sm" aria-labelledby="mk-open">
-            <h2 id="mk-open">Unfinished</h2>
-            <ul className="list">
-              {open.map((e) => (
-                <li key={e.id} className="spread">
-                  <span className="stack-sm">
-                    <span className="mono">{e.label}</span>
-                    <span className="meta">
-                      {PARTS[e.part].name}, {e.itemIds.length} items. {STATUS_TEXT[e.status]}
-                    </span>
-                  </span>
-                  <span className="row">
-                    {e.form === 'printed' ? (
-                      <>
-                        <Link className={btn.secondary} to={`/mock/${e.id}/print`}>
-                          Print
-                        </Link>
-                        <Link className={btn.secondary} to={`/mock/${e.id}/entry`}>
-                          Enter answers
-                        </Link>
-                      </>
-                    ) : (
-                      <Link className={btn.secondary} to={`/mock/${e.id}`}>
-                        Continue
-                      </Link>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+      {/* An exam left midway comes first, as on Home and Unfinished: one tap back to where she stopped. */}
+      {open.length > 0 && (
+        <section className="tile" aria-labelledby="mk-open">
+          <h2 id="mk-open">Continue where you left off</h2>
+          <ul className="list">
+            {open.map((x, i) => (
+              <li key={x.key}>
+                <ResumeRow item={x} primary={i === 0} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
+      <div className="mock-layout">
         <form
           className="tile"
           onSubmit={(e) => {
@@ -261,28 +240,18 @@ export function MockSetup() {
         </form>
 
         {done.length > 0 && (
-          <section className="stack-sm" aria-labelledby="mk-done">
-            <h2 id="mk-done">Past exams</h2>
-            <ul className="list">
-              {done.map((e) => {
-                const p = examScore(e, qmap).pct;
-                return (
-                  <li key={e.id}>
-                    <Link className="list-link subject-row" to={`/mock/${e.id}/results`}>
-                      <span className="stack-sm">
-                        <span className="mono">{e.label}</span>
-                        <span className="row">
-                          <Chip>{e.form === 'digital' ? 'Digital' : 'Printed'}</Chip>
-                          <span className="meta">{PARTS[e.part].name}</span>
-                        </span>
-                      </span>
-                      <span className={`subject-pct num ${scoreTone(p)}`}>{Math.round(p)}%</span>
-                    </Link>
-                  </li>
-                );
+          <section className="tile" aria-labelledby="mk-done">
+            <div className="spread">
+              <h2 id="mk-done">Past exams</h2>
+              <Link to="/mock/results">All results</Link>
+            </div>
+            <AttemptTable
+              nameHead="Exam"
+              rows={done.map((e) => {
+                const sc = examScore(e, qmap);
+                return { key: e.id, to: `/mock/${e.id}/results`, name: e.label, at: e.submittedAt ?? e.updatedAt, correct: sc.correct, total: sc.total, pct: sc.pct };
               })}
-            </ul>
-            <Link to="/mock/results">See all mock results</Link>
+            />
           </section>
         )}
       </div>
