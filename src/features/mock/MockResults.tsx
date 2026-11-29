@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { AnswerReview } from '../../ui/AnswerReview';
 import { useExam, useExams, useQuestionMap, useSettings } from '../../db/hooks';
 import { formatClock } from '../../domain/dates';
 import { LEVEL_WEIGHTS, PARTS, PART_FLOOR } from '../../domain/let-config';
-import { examItem, examScore, projectedRating } from '../../domain/scoring';
+import { examItem, examScore } from '../../domain/scoring';
 import type { Area } from '../../domain/types';
-import { RatingCard } from '../progress/RatingCard';
 import { counts } from '../../domain/quiz';
 import { subjectsOf } from '../../domain/subjects';
 import { shuffle } from '../../domain/examDraw';
@@ -48,12 +47,6 @@ export function MockResults() {
   const toTop = () =>
     window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 
-  const latestByPart = useMemo(() => {
-    if (!exams || !qmap) return {};
-    const out: Partial<Record<Area, { pct: number; label: string }>> = {};
-    for (const e of exams) if (e.status === 'graded' && !out[e.part]) out[e.part] = { pct: examScore(e, qmap).pct, label: e.label };
-    return out;
-  }, [exams, qmap]);
 
   if (!exam || !qmap || !settings || !exams) return <Page title="Exam results">{null}</Page>;
   if (exam.deleted)
@@ -75,10 +68,6 @@ export function MockResults() {
 
   const s = examScore(exam, qmap);
   const weight = LEVEL_WEIGHTS[settings.level][exam.part];
-  const rating = projectedRating(
-    settings.level,
-    Object.fromEntries(Object.entries(latestByPart).map(([a, v]) => [a, v!.pct])),
-  );
 
 
   // The breakdown by subject, in the part's own order.
@@ -136,7 +125,7 @@ export function MockResults() {
     >
       {timeUp && <p className="notice">Time is up. Your answers were submitted.</p>}
       {/* One summary strip, as the quiz results: the score and its standing first, the next step at its end.
-          The rating and the subjects pair up under it. */}
+          The subjects sit under it. */}
       <section className="tile tile-inverse summary-strip" aria-labelledby="mr-score">
         <div className="stack-sm">
           <h2 id="mr-score" className="label">
@@ -172,18 +161,8 @@ export function MockResults() {
         </div>
       </section>
 
-      <div className="bento pairs">
-        <RatingCard rating={rating} warned={s.pct < PART_FLOOR ? exam.part : undefined} fromMocks className="span-3">
-          <p className="meta">
-            Projected from your latest mock in each part:{' '}
-            {Object.entries(latestByPart)
-              .map(([a, v]) => `${PARTS[a as Area].name} ${v!.pct.toFixed(0)}% (${v!.label})`)
-              .join(', ')}
-            .
-          </p>
-        </RatingCard>
-
-        <section className="tile span-3" aria-labelledby="mr-subjects">
+      <div className="bento">
+        <section className="tile" aria-labelledby="mr-subjects">
           <h2 id="mr-subjects">By subject</h2>
           <table>
             <thead>
@@ -219,7 +198,7 @@ export function MockResults() {
 
         {/* One subject has nothing to pick, so the strip's Retake covers it. */}
         {bySubject.length > 1 && (
-          <section className="tile span-3" aria-labelledby="mr-retake">
+          <section className="tile" aria-labelledby="mr-retake">
             <h2 id="mr-retake">Retake some subjects</h2>
             <p className="meta">The picked subjects' questions in a new order, with the choices shuffled again.</p>
             <fieldset className="stack-sm">
