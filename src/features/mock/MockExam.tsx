@@ -441,7 +441,17 @@ export function MockExam() {
         </aside>
       </div>
 
-      <Dialog open={confirm} onClose={() => setConfirm(false)} title={`Submit exam? ${unanswered} unanswered, ${exam.flags.length} flagged`}>
+      {/* The title names only what is left: nothing, unanswered items, flagged items, or both. */}
+      <Dialog
+        open={confirm}
+        onClose={() => setConfirm(false)}
+        title={
+          !unanswered && !exam.flags.length
+            ? 'Submit exam?'
+            : `Submit exam? ${[unanswered && `${unanswered} unanswered`, exam.flags.length && `${exam.flags.length} flagged`].filter(Boolean).join(', ')}`
+        }
+      >
+        {!unanswered && !exam.flags.length && <p>All {total} items are answered and none are flagged.</p>}
         <p className="muted">After submitting, answers are graded and can no longer change.</p>
         <div className="row">
           <button type="button" className={btn.primary} data-autofocus onClick={() => setConfirm(false)}>
