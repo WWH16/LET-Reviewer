@@ -13,14 +13,6 @@ export function useQuizzes() {
   }, [qmap, attempts]);
 }
 
-/** "9 of 15 right last time", from each question's latest answer. Empty before the first take. */
-export function lastLine(ids: readonly string[], last: ReadonlyMap<string, boolean>): string {
-  const answered = ids.filter((id) => last.has(id));
-  if (!answered.length) return 'Not taken yet';
-  const right = answered.filter((id) => last.get(id)).length;
-  return `${right} of ${ids.length} right on your last answers`;
-}
-
 /** "1 question", "3 questions". */
 export const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : word.endsWith('z') ? 'zes' : 's'}`;
 

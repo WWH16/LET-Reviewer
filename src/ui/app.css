@@ -3619,10 +3619,36 @@ dialog.command input:focus-visible {
   color: var(--color-muted);
 }
 
-/* A quiz's timed take: the minutes field and its button on one line, the button level with the field. */
-.timed-take {
-  align-items: end;
+/* A quiz's page: Take and the timed take stacked at the strip's end, Take as wide as the row below it. */
+.summary-actions.stack-sm {
+  align-items: stretch;
 }
-.timed-take .field {
-  width: 12rem;
+.summary-actions.stack-sm > a {
+  width: auto;
+  justify-content: center;
+}
+@media (min-width: 48rem) {
+  .bento > .quiz-takes {
+    order: 2;
+  }
+}
+/* Its questions: the number in a narrow column of its own, each question two lines until it is opened. */
+.questions-table td:first-child,
+.questions-table th:first-child {
+  width: 2.5rem;
+  padding-right: var(--space-sm);
+  padding-left: 0;
+  text-align: left;
+}
+.questions-table th[scope='row'] > .clamp-2 {
+  display: -webkit-box;
+}
+/* A quiz's timed take, in its summary strip: a short minutes field and its button on one line. */
+.timed-take {
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+.timed-take input {
+  flex: 1;
+  min-width: 0;
 }

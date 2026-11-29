@@ -7,7 +7,7 @@ import { useAnnounce } from '../../ui/Status';
 import { removeQuiz, restoreQuestions } from '../../db/repo';
 import { paceMs } from '../../domain/let-config';
 import { btn } from '../../ui/btn';
-import { count, lastLine, useQuizzes } from './useQuizzes';
+import { accuracy, count, useQuizzes } from './useQuizzes';
 import { fmtDate } from '../../domain/dates';
 import { AsyncButton } from '../../ui/AsyncButton';
 import { subareaName } from '../../domain/subjects';
@@ -42,59 +42,98 @@ export function QuizPage() {
   const back = `/quizzes/${z.area}/${z.subarea}`;
   const takes = data.takes.filter((t) => t.quizId === z.id);
 
+  const ids = z.questions.map((q) => q.id);
+  const acc = accuracy(ids, data.last);
+
   return (
-    <Page title={`${subject}, ${z.name}`} crumbs={[{ to: '/quizzes', label: 'Quizzes' }, { to: back, label: `${subject} quizzes` }]}>
-      <p className="muted">
-        {count(z.questions.length, 'question')}, made {fmtDate(z.createdAt)}. {lastLine(z.questions.map((q) => q.id), data.last)}.
-      </p>
-      <div className="row">
-        <Link className={btn.primary} to={take}>
-          Take quiz
-        </Link>
-      </div>
-      {/* A timed take: she sets the minutes; blank takes the default time for these questions. */}
-      <form
-        className="row timed-take"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const min = Math.max(1, Math.round(Number(minutes)) || pace);
-          navigate(`${take}&timed=1&min=${min}`);
-        }}
-      >
-        <div className="field">
-          <label htmlFor="qp-min">Minutes for a timed quiz</label>
-          <input id="qp-min" type="number" inputMode="numeric" min={1} placeholder={String(pace)} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+    <Page title={`${subject}, ${z.name}`} wide crumbs={[{ to: '/quizzes', label: 'Quizzes' }, { to: back, label: `${subject} quizzes` }]}>
+      {/* One strip, as on the subject page: the quiz's figures, then Take and the timed take at its end. */}
+      <section className="tile tile-inverse summary-strip" aria-labelledby="qp-sum">
+        <div className="stack-sm">
+          <h2 id="qp-sum" className="label">
+            Made {fmtDate(z.createdAt)}
+          </h2>
+          <dl className="stat-row">
+            <div>
+              <dt>Questions</dt>
+              <dd className="num">{ids.length}</dd>
+            </div>
+            <div>
+              <dt>Takes</dt>
+              <dd className="num">{takes.length}</dd>
+            </div>
+            <div>
+              <dt>Accuracy</dt>
+              <dd className="num">{acc.pct === null ? 'None yet' : `${Math.round(acc.pct)}%`}</dd>
+            </div>
+          </dl>
+          <p className="meta">Every take shuffles the questions and their choices.</p>
         </div>
-        <button type="submit" className={btn.secondary}>
-          Take with timer
-        </button>
-      </form>
-      <p className="meta">Every take shuffles the questions and their choices. Leave the minutes blank for {count(pace, 'minute')}.</p>
-
-      {takes.length > 0 && (
-        <section className="stack-sm" aria-labelledby="qp-takes">
-          <h2 id="qp-takes">Past takes</h2>
-          <TakeList takes={takes} quizzes={data.quizzes} />
-        </section>
-      )}
-
-      <section className="stack-sm" aria-labelledby="qp-list">
-        <h2 id="qp-list">Questions</h2>
-        <p className="meta">Open one to edit or remove it.</p>
-        <ul className="list">
-          {z.questions.map((q, i) => (
-            <li key={q.id}>
-              <Link className="list-link review-row" to={`/question/${encodeURIComponent(q.id)}`}>
-                <span className="num meta">{i + 1}</span>
-                <span className="meta">Answer {q.answer}</span>
-                <span className="clamp-2" lang={q.lang}>
-                  {q.stem}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="stack-sm summary-actions">
+          <Link className={btn.primary} to={take}>
+            Take quiz
+          </Link>
+          {/* A timed take: she sets the minutes; blank takes the default time for these questions. */}
+          <form
+            className="row timed-take"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const min = Math.max(1, Math.round(Number(minutes)) || pace);
+              navigate(`${take}&timed=1&min=${min}`);
+            }}
+          >
+            <label htmlFor="qp-min" className="sr-only">
+              Minutes for a timed take
+            </label>
+            <input id="qp-min" type="number" inputMode="numeric" min={1} placeholder={`${pace} min`} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+            <button type="submit" className={btn.secondary}>
+              Take with timer
+            </button>
+          </form>
+        </div>
       </section>
+
+      {/* Past takes come first on phones, above the long list of questions; wide screens set them beside it. */}
+      <div className="bento">
+        {takes.length > 0 && (
+          <section className="tile span-2 align-start quiz-takes" aria-labelledby="qp-takes">
+            <div className="spread">
+              <h2 id="qp-takes">Past takes</h2>
+              <Link to="/quizzes/results">All results</Link>
+            </div>
+            <TakeList takes={takes} quizzes={data.quizzes} />
+          </section>
+        )}
+        <section className={`tile align-start ${takes.length ? 'span-4' : ''}`} aria-labelledby="qp-list">
+          <div className="spread">
+            <h2 id="qp-list">Questions</h2>
+            <span className="meta">Open one to edit or remove it.</span>
+          </div>
+          <table className="attempts questions-table">
+            <thead>
+              <tr>
+                <th scope="col" className="num">
+                  #
+                </th>
+                <th scope="col">Question</th>
+              </tr>
+            </thead>
+            <tbody>
+              {z.questions.map((q, i) => (
+                <tr key={q.id}>
+                  <td className="num meta">{i + 1}</td>
+                  <th scope="row">
+                    <Link className="clamp-2" to={`/question/${encodeURIComponent(q.id)}`} lang={q.lang}>
+                      {q.stem}
+                    </Link>
+                  </th>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+      </div>
 
       <div>
         <button type="button" className={btn.secondary} onClick={() => setConfirm(true)}>
