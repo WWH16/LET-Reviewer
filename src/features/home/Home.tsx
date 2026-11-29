@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Page } from '../../ui/Page';
-import { useExams, useUnfinishedCount } from '../../db/hooks';
+import { useExams } from '../../db/hooks';
+import { ResumeRow, useUnfinished } from '../practice/resume';
 import { daysBetween } from '../../domain/dates';
 import { useStats } from '../progress/useStats';
 import { examScore } from '../../domain/scoring';
@@ -21,9 +22,9 @@ type Mode = { name: string; line: string; icon: IconName; to?: string; count?: n
 export function Home() {
   const stats = useStats();
   const exams = useExams();
-  const unfinished = useUnfinishedCount();
+  const pending = useUnfinished();
 
-  if (!stats || !exams || unfinished === undefined) return <Page title="Home" titleHidden>{null}</Page>;
+  if (!stats || !exams || !pending) return <Page title="Home" titleHidden>{null}</Page>;
   if (!stats.hasQuestions)
     return (
       <Page title="Home">
@@ -31,6 +32,7 @@ export function Home() {
       </Page>
     );
 
+  const unfinished = pending.length;
   const { days, today, settings, qmap, todayAttempts, todayCorrect } = stats;
   const toExam = settings.examDate ? daysBetween(today, settings.examDate) : null;
   const name = settings.name.trim();
@@ -105,8 +107,20 @@ export function Home() {
           <WeekStrip days={days} today={today} />
         </section>
 
+        {/* The one thing most likely next: the quiz or mock she left last, one tap from where she stopped,
+            as Coursera, YouTube and Pocket Prep put "continue" first. */}
+        {pending[0] && (
+          <section className="tile" aria-labelledby="resume-title">
+            <div className="spread">
+              <h2 id="resume-title">Continue where you left off</h2>
+              {unfinished > 1 && <Link to="/unfinished">All {unfinished} unfinished</Link>}
+            </div>
+            <ResumeRow item={pending[0]} primary />
+          </section>
+        )}
+
         <section className="stack-sm" aria-labelledby="modes-title">
-          <h2 id="modes-title">Home</h2>
+          <h2 id="modes-title">Study</h2>
           <ul className="modes">
             {modes.map((m) => {
               const body = (
