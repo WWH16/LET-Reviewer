@@ -3007,9 +3007,6 @@ kbd {
   display: grid;
   gap: var(--space-sm);
 }
-.list .resume-row {
-  padding-block: var(--space-sm);
-}
 .resume-name {
   color: var(--color-ink);
   font-size: var(--text-name);

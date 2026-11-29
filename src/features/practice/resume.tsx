@@ -93,6 +93,12 @@ export function ResumeRow({ item, primary }: { item: UnfinishedItem; primary?: b
         </span>
       </div>
       <div className="row">
+        {/* A printed mock may need its sheet again before the answers can be entered. */}
+        {item.printed && (
+          <Link className={btn.secondary} to={`/mock/${item.key}/print`} aria-label={`Print ${item.name}`}>
+            Print
+          </Link>
+        )}
         <Link className={primary ? btn.primary : btn.secondary} to={item.to} aria-label={`${cta} ${item.name}`}>
           {cta}
         </Link>
