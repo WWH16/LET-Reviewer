@@ -3043,6 +3043,9 @@ kbd {
 .attempts-pct {
   font-weight: var(--weight-head);
 }
+.attempts td .meta {
+  font-weight: 400;
+}
 .attempts-pct.is-pass {
   color: var(--color-success);
 }

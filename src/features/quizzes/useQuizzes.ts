@@ -24,3 +24,10 @@ export function lastLine(ids: readonly string[], last: ReadonlyMap<string, boole
 /** "1 question", "3 questions". */
 export const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : word.endsWith('z') ? 'zes' : 's'}`;
 
+
+/** How often her latest answers to these questions were right. `pct` null before any is answered. */
+export function accuracy(ids: readonly string[], last: ReadonlyMap<string, boolean>) {
+  const answered = ids.filter((id) => last.has(id));
+  const right = answered.filter((id) => last.get(id)).length;
+  return { answered: answered.length, right, pct: answered.length ? (right / answered.length) * 100 : null };
+}
