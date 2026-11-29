@@ -62,8 +62,33 @@ describe('past quiz takes', () => {
       qmap,
     );
     expect(takes.map((t) => [t.id, t.quizId, t.correct, t.total, t.at])).toEqual([
+      ['legacy-w', 'quiz-a', 1, 1, '2026-11-04'],
       ['t2', 'quiz-a', 1, 1, '2026-11-03'],
       ['t1', 'quiz-a', 1, 2, '2026-11-02'],
+    ]);
+  });
+  it('groups answers from before take ids by run: a new quiz, a 30-minute gap or a repeated question starts a take', async () => {
+    const { pastTakes } = await import('./scoring');
+    const q = (id: string, quizId: string) => [id, { id, quizId, answer: 'A' } as Question] as const;
+    const qmap = new Map([q('1', 'quiz-a'), q('2', 'quiz-a'), q('3', 'quiz-b')]);
+    const a = (id: string, questionId: string, at: string, mode: 'quiz' | 'review' = 'quiz') => ({ id, questionId, chosen: 'A' as const, ms: null, mode, at });
+    const takes = pastTakes(
+      [
+        a('a1', '1', '2026-11-01T08:00:00Z'),
+        a('a2', '2', '2026-11-01T08:01:00Z'),
+        a('a3', '1', '2026-11-01T08:02:00Z'), // repeats question 1: a retake
+        a('a4', '3', '2026-11-01T08:03:00Z'), // another quiz
+        a('a5', '3', '2026-11-01T09:00:00Z'), // an hour later
+        a('r1', '2', '2026-11-01T08:01:30Z', 'review'),
+        a('demo-x', '1', '2026-11-01T07:00:00Z'),
+      ],
+      qmap,
+    );
+    expect(takes.map((t) => [t.id, t.attempts.map((x) => x.id).join(' ')])).toEqual([
+      ['legacy-a5', 'a5'],
+      ['legacy-a4', 'a4'],
+      ['legacy-a3', 'a3'],
+      ['legacy-a1', 'a1 a2'],
     ]);
   });
 });

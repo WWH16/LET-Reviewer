@@ -2,6 +2,7 @@
 
 import { LEVEL_WEIGHTS, PART_FLOOR, PASSING_AVERAGE } from './let-config';
 import { shown } from './choices';
+import { DEMO_PREFIX } from './demo';
 import type { Area, Attempt, Level, MockExam, Question } from './types';
 
 /** Item i of an exam as it was shown, with the exam's choice order. */
@@ -37,10 +38,34 @@ export interface PastTake {
   attempts: Attempt[];
 }
 
-/** Every quiz take with answers, newest first. Answers from before takes were recorded have no take and stay out. */
+/** Answers further apart than this, in a quiz answered before takes were recorded, belong to two takes. */
+const LEGACY_GAP_MS = 30 * 60 * 1000;
+
+/**
+ * Every quiz take with answers, newest first. Quiz answers from before takes were recorded are grouped the
+ * way they were given: one run of answers in one quiz is one take, until the quiz changes, 30 minutes pass,
+ * or a question comes up again (a take asks each question once). Sample answers stay out.
+ */
 export function pastTakes(attempts: readonly Attempt[], questions: ReadonlyMap<string, Question>): PastTake[] {
   const byTake = new Map<string, Attempt[]>();
   for (const a of attempts) if (a.takeId) byTake.set(a.takeId, [...(byTake.get(a.takeId) ?? []), a]);
+
+  // ponytail: a heuristic for old answers only; two takes of one quiz within 30 minutes that never repeat a
+  // question read as one. New answers carry their take id, so this stops mattering as history grows.
+  const legacy = attempts.filter((a) => !a.takeId && a.mode === 'quiz' && !a.id.startsWith(DEMO_PREFIX)).sort((a, b) => (a.at < b.at ? -1 : 1));
+  let run: Attempt[] = [];
+  const close = () => run.length && byTake.set(`legacy-${run[0].id}`, run);
+  for (const a of legacy) {
+    const prev = run[run.length - 1];
+    const quiz = questions.get(a.questionId)?.quizId;
+    if (prev && (quiz !== questions.get(prev.questionId)?.quizId || Date.parse(a.at) - Date.parse(prev.at) > LEGACY_GAP_MS || run.some((x) => x.questionId === a.questionId))) {
+      close();
+      run = [];
+    }
+    run.push(a);
+  }
+  close();
+
   return [...byTake]
     .map(([id, list]) => ({
       id,
