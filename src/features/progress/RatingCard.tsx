@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { Icon } from '../../ui/Icon';
 import { PARTS, PASSING_AVERAGE, PART_FLOOR } from '../../domain/let-config';
 import type { Rating } from '../../domain/scoring';
@@ -10,12 +11,15 @@ import type { Rating } from '../../domain/scoring';
 export function RatingCard({
   rating,
   warned,
+  fromMocks,
   inverse,
   className = '',
   children,
 }: {
   rating: Rating;
   warned?: string;
+  /** The rating comes from her latest mock in each part (Mock results), so a missing part needs a mock, not answers. */
+  fromMocks?: boolean;
   /** The screen's one dark mass (Progress), when the rating is what the screen is for. */
   inverse?: boolean;
   /** Bento placement from the screen. */
@@ -32,7 +36,13 @@ export function RatingCard({
           Projected LET rating
         </h2>
         {rating.rating === null ? (
-          <p>Answer at least 20 questions in {names(rating.missing)} to see it.</p>
+          fromMocks ? (
+            <p>
+              <Link to="/mock">Take a mock exam</Link> in {names(rating.missing)} to see it.
+            </p>
+          ) : (
+            <p>Answer at least 20 questions in {names(rating.missing)} to see it.</p>
+          )
         ) : (
           <>
             <p className="display num">{rating.rating.toFixed(1)}%</p>

@@ -182,7 +182,7 @@ export function MockResults() {
       </section>
 
       <div className="bento pairs">
-        <RatingCard rating={rating} warned={s.pct < PART_FLOOR ? exam.part : undefined} className="span-3">
+        <RatingCard rating={rating} warned={s.pct < PART_FLOOR ? exam.part : undefined} fromMocks className="span-3">
           <p className="meta">
             Projected from your latest mock in each part:{' '}
             {Object.entries(latestByPart)
