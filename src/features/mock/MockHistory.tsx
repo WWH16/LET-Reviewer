@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { Empty } from '../../ui/Empty';
-import { scoreTone } from '../../ui/Gauge';
+import { AttemptTable } from '../../ui/AttemptTable';
 import { btn } from '../../ui/btn';
 import { useExams, useQuestionMap } from '../../db/hooks';
 import { PARTS, PART_FLOOR } from '../../domain/let-config';
 import { examScore } from '../../domain/scoring';
-import { fmtDate } from '../../domain/dates';
 
 /** Every graded mock exam, newest first, with the totals across them. Each row opens that exam's results. */
 export function MockHistory() {
@@ -51,22 +50,19 @@ export function MockHistory() {
 
         <section className="tile" aria-labelledby="mh-list">
           <h2 id="mh-list">Every exam, newest first</h2>
-          <ul className="list">
-            {graded.map(({ e, s }) => (
-              <li key={e.id}>
-                <Link className="list-link subject-row" to={`/mock/${e.id}/results`}>
-                  <span className="stack-sm">
-                    <span className="mono">{e.label}</span>
-                    <span className="meta">
-                      {PARTS[e.part].name}, {e.form}, {fmtDate(e.submittedAt ?? e.updatedAt)}. {s.correct} of {s.total} right
-                      {s.pct < PART_FLOOR ? `, below the ${PART_FLOOR}% minimum` : ''}.
-                    </span>
-                  </span>
-                  <span className={`subject-pct num ${scoreTone(s.pct)}`}>{Math.round(s.pct)}%</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <AttemptTable
+            nameHead="Exam"
+            rows={graded.map(({ e, s }) => ({
+              key: e.id,
+              to: `/mock/${e.id}/results`,
+              name: e.label,
+              note: `${PARTS[e.part].name}, ${e.form}${s.pct < PART_FLOOR ? `, below the ${PART_FLOOR}% minimum` : ''}`,
+              at: e.submittedAt ?? e.updatedAt,
+              correct: s.correct,
+              total: s.total,
+              pct: s.pct,
+            }))}
+          />
         </section>
       </div>
     </Page>
