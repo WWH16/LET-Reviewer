@@ -31,7 +31,7 @@ export function MockSetup() {
   // Null until she changes them: then every subject with questions is in.
   const [pickedSubjects, setSubjects] = useState<string[] | null>(null);
   const [length, setLength] = useState<Length>('short');
-  // Minutes she sets for this mock, as typed. Empty follows the default: real LET time for its length (Settings, Exam).
+  // Minutes she sets for this mock, as typed. Empty follows the default time for its length.
   const [minutes, setMinutes] = useState('');
   const [paper, setPaper] = useState<NonNullable<MockExam['paper']>>({ size: 'folio', columns: 2, large: false, answerKey: true });
   const navigate = useNavigate();
@@ -48,7 +48,7 @@ export function MockSetup() {
   const need = quotas(subjects.length, n);
   const short = subjects.map((id, i) => ({ id, have: have.get(id) ?? 0, need: need[i] })).filter((x) => x.have < x.need);
   const ready = subjects.length > 0 && short.length === 0;
-  const defaultLimit = timeLimit(part, settings.timer, n);
+  const defaultLimit = timeLimit(part, 'real', n);
   // 0 turns the timer off; a blank field takes the default.
   const typed = minutes.trim() === '' ? null : Math.max(0, Math.round(Number(minutes)) || 0);
   const limit = typed === null ? defaultLimit : typed === 0 ? null : typed;
@@ -92,7 +92,7 @@ export function MockSetup() {
           }}
         >
           <h2>New exam</h2>
-          <p className="muted">Answers are graded only after you submit, like the paper LET.</p>
+          <p className="muted">Answers are graded only after you submit.</p>
 
           <fieldset className="stack-sm">
             <legend className="label">How you take it</legend>
@@ -150,7 +150,7 @@ export function MockSetup() {
                   onChange={(e) => setMinutes(e.target.value)}
                 />
                 <span className="meta">
-                  {defaultLimit === null ? 'Blank for no timer.' : `Blank for the real LET time, ${defaultLimit} minutes.`} 0 turns the timer off.
+                  {defaultLimit === null ? 'Leave it blank for no timer.' : `Leave it blank for ${defaultLimit} minutes.`} 0 turns the timer off.
                 </span>
               </div>
             )}
