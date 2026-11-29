@@ -137,24 +137,35 @@ export function Progress() {
           {bySubject.length === 0 ? (
             <p className="muted">Subjects appear here after 3 or more answers each.</p>
           ) : (
-            <ul className="list">
-              {bySubject.map((w) => {
-                const p = pct(w.tally)!;
-                return (
-                  <li key={`${w.area}-${w.subarea}`}>
-                    <Link className="list-link subject-row" to={`/quizzes/${w.area}/${w.subarea}`}>
-                      <span className="stack-sm">
-                        <span className="subject-name">{subareaName(w.subarea)}</span>
-                        <span className="meta">
-                          {PARTS[w.area].name}, {w.tally.total} answers
-                        </span>
-                      </span>
-                      <span className={`subject-pct num ${scoreTone(p)}`}>{fmt(p)}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            <table className="attempts">
+              <thead>
+                <tr>
+                  <th scope="col">Subject</th>
+                  <th scope="col" className="num">
+                    Answers
+                  </th>
+                  <th scope="col" className="num">
+                    Accuracy
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {/* Each row opens that subject's quizzes. */}
+                {bySubject.map((w) => {
+                  const p = pct(w.tally)!;
+                  return (
+                    <tr key={`${w.area}-${w.subarea}`}>
+                      <th scope="row">
+                        <Link to={`/quizzes/${w.area}/${w.subarea}`}>{subareaName(w.subarea)}</Link>
+                        <span className="meta">{PARTS[w.area].name}</span>
+                      </th>
+                      <td className="num">{w.tally.total}</td>
+                      <td className={`num attempts-pct ${scoreTone(p)}`}>{fmt(p)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           )}
         </section>
 
