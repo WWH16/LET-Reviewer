@@ -176,80 +176,88 @@ export function Settings() {
 
         {show('data') && (
         <>
-        <section className="tile span-3" aria-labelledby="set-backup">
+        <section className="tile" aria-labelledby="set-backup">
           <h2 id="set-backup">Backup</h2>
-          <p className="muted">
-            {lastBackup
-              ? `Last backup ${fmtDate(lastBackup.at)}. ${since} answer${since === 1 ? '' : 's'} since then.`
-              : sync?.signedIn
-                ? 'No backup file yet. Your account keeps a copy online; a file is a second one.'
-                : 'No backup yet. Your progress lives only on this device.'}
-          </p>
-          <div className="row">
-            <button id="s-export" type="button" className={btn.primary} onClick={doExport}>
-              Export backup
-            </button>
-            <button type="button" className={btn.secondary} onClick={() => restoreInput.current?.click()}>
-              Restore backup
-            </button>
-            <input ref={restoreInput} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1} onChange={pickRestore} aria-label="Backup file" />
-          </div>
-          {restoreMsg && (
-            <p role="alert">
-              {restoreMsg.text} {restoreMsg.questions && <Link to="/quizzes/new">Make a quiz from it instead.</Link>}
-            </p>
-          )}
-          <div className="spread">
-            <p className="meta">
-              <span className="label">
-                Storage: {protectedStore === null ? 'checking…' : protectedStore ? 'protected' : 'not protected'}
-              </span>
-              . The browser {protectedStore ? 'will not' : 'may'} clear it when space runs low.
-            </p>
-            {protectedStore === false && (
-              <AsyncButton className={btn.secondary} onClick={async () => setProtected(await protectStorage())}>
-                Protect storage
-              </AsyncButton>
+          <div className="setting-list">
+            <SettingRow
+              label="Backup file"
+              hint={
+                lastBackup
+                  ? `Last backup ${fmtDate(lastBackup.at)}. ${since} answer${since === 1 ? '' : 's'} since then.`
+                  : sync?.signedIn
+                    ? 'No backup file yet. Your account keeps a copy online; a file is a second one.'
+                    : 'No backup yet. Your progress lives only on this device.'
+              }
+            >
+              <div className="row">
+                <button id="s-export" type="button" className={btn.primary} onClick={doExport}>
+                  Export backup
+                </button>
+                <button type="button" className={btn.secondary} onClick={() => restoreInput.current?.click()}>
+                  Restore backup
+                </button>
+                <input ref={restoreInput} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1} onChange={pickRestore} aria-label="Backup file" />
+              </div>
+            </SettingRow>
+            {restoreMsg && (
+              <p role="alert">
+                {restoreMsg.text} {restoreMsg.questions && <Link to="/quizzes/new">Make a quiz from it instead.</Link>}
+              </p>
             )}
+            <SettingRow
+              label="Storage"
+              hint={`${protectedStore === null ? 'Checking…' : protectedStore ? 'Protected.' : 'Not protected.'} The browser ${protectedStore ? 'will not' : 'may'} clear it when space runs low.`}
+            >
+              {protectedStore === false && (
+                <div className="row">
+                  <AsyncButton className={btn.secondary} onClick={async () => setProtected(await protectStorage())}>
+                    Protect storage
+                  </AsyncButton>
+                </div>
+              )}
+            </SettingRow>
           </div>
         </section>
 
-        <section className="tile span-3" aria-labelledby="set-demo">
-          <h2 id="set-demo">Sample data</h2>
-          <p className="muted">
-            {demo
-              ? `${demo} sample answers are mixed into your stats. Remove them before you study for real.`
-              : 'Six weeks of made-up answers, to preview Stats and the streak. Your own answers are not touched.'}
-          </p>
-          <div className="row">
-            {demo ? (
-              <AsyncButton
-                className={btn.secondary}
-                onClick={async () => {
-                  await clearDemoData();
-                  announce('Sample answers removed');
-                }}
-              >
-                Remove sample answers
-              </AsyncButton>
-            ) : (
-              <AsyncButton className={btn.secondary} onClick={async () => announce(`Added ${await loadDemoData()} sample answers`)}>
-                Add sample answers
-              </AsyncButton>
-            )}
-          </div>
-        </section>
-
-        <section className="tile span-3" aria-labelledby="set-erase">
-          <h2 id="set-erase">Erase this device</h2>
-          <p className="muted">
-            Removes every quiz, answer, mock exam, subject and setting on this device. Your name, avatar, level and major stay
-            {sync?.signedIn ? ', and so does your sign-in' : ''}. Export a backup first if you might want them back.
-          </p>
-          <div>
-            <AsyncButton className={btn.secondary} onClick={async () => setErase(await deviceCounts())}>
-              Erase everything on this device
-            </AsyncButton>
+        <section className="tile" aria-labelledby="set-device">
+          <h2 id="set-device">This device</h2>
+          <div className="setting-list">
+            <SettingRow
+              label="Sample answers"
+              hint={
+                demo
+                  ? `${demo} sample answers are mixed into your stats. Remove them before you study for real.`
+                  : 'Six weeks of made-up answers, to preview Stats and the streak. Your own answers are not touched.'
+              }
+            >
+              <div className="row">
+                {demo ? (
+                  <AsyncButton
+                    className={btn.secondary}
+                    onClick={async () => {
+                      await clearDemoData();
+                      announce('Sample answers removed');
+                    }}
+                  >
+                    Remove sample answers
+                  </AsyncButton>
+                ) : (
+                  <AsyncButton className={btn.secondary} onClick={async () => announce(`Added ${await loadDemoData()} sample answers`)}>
+                    Add sample answers
+                  </AsyncButton>
+                )}
+              </div>
+            </SettingRow>
+            <SettingRow
+              label="Erase this device"
+              hint={`Removes every quiz, answer, mock exam, subject and setting on this device. Your name, avatar, level and major stay${sync?.signedIn ? ', and so does your sign-in' : ''}. Export a backup first if you might want them back.`}
+            >
+              <div className="row">
+                <AsyncButton className={btn.secondary} onClick={async () => setErase(await deviceCounts())}>
+                  Erase everything
+                </AsyncButton>
+              </div>
+            </SettingRow>
           </div>
         </section>
         {/* Which deploy this device runs: after an Update, the version changes here. */}
