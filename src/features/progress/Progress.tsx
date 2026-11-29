@@ -7,7 +7,6 @@ import { useExams } from '../../db/hooks';
 import { useQuizzes } from '../quizzes/useQuizzes';
 import { AttemptTable, type AttemptRow } from '../../ui/AttemptTable';
 import { useStats } from './useStats';
-import { RatingCard } from './RatingCard';
 import { btn } from '../../ui/btn';
 import { Gauge, scoreTone } from '../../ui/Gauge';
 import { Empty } from '../../ui/Empty';
@@ -23,7 +22,7 @@ export function Progress() {
   const quizData = useQuizzes();
   const announce = useAnnounce();
   if (!stats || !exams || !quizData) return <Page title="Stats">{null}</Page>;
-  const { attempts, qmap, settings, rating, parts, days } = stats;
+  const { attempts, qmap, settings, parts, days } = stats;
 
   if (!attempts.length)
     return (
@@ -80,7 +79,7 @@ export function Progress() {
     <Page title="Stats" wide>
       <div className="bento">
         {/* The screen's yellow block: one ring for how often you are right, as on a phone exam-prep app. */}
-        <section className="tile tile-inverse stats-hero span-4" aria-label="Your score">
+        <section className="tile tile-inverse stats-hero" aria-label="Your score">
           <Gauge pct={answered ? (right / answered) * 100 : null} label="correct" />
           <div className="stats-side">
             <div>
@@ -101,8 +100,6 @@ export function Progress() {
             </dl>
           </div>
         </section>
-
-        <RatingCard rating={rating} className="span-2" />
 
         {/* Two tiles that read as one table: each part's figure on the left, every subject behind it on the
             right, weakest first, each row opening that subject's quizzes. Both top-align, so the shorter parts

@@ -307,13 +307,6 @@ h1:not(.sr-only) + p {
     grid-row: span 2;
   }
 }
-/* Tablets only: the Stats score tile holds a ring and its figures side by side, too much for half a tablet,
-   so it takes the row; the rating and the parts pair up below it. */
-@media (min-width: 48rem) and (max-width: 59.99rem) {
-  .bento > .stats-hero {
-    grid-column: 1 / -1;
-  }
-}
 @media (min-width: 60rem) {
   .bento {
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -2058,20 +2051,6 @@ dialog::backdrop {
   }
 }
 
-.rating-warn {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-xs);
-  padding: var(--space-xs) var(--space-sm);
-  border-radius: var(--radius-control);
-  background: var(--color-paper-2);
-  font-size: var(--text-meta);
-}
-.rating-warn svg {
-  margin-top: var(--space-3xs);
-  color: var(--color-muted);
-}
-
 /* The way up from a screen reached through a tab: a chevron pointing back and the tab's name. */
 /* Breadcrumb trail: each screen above this one, a chevron after each pointing down to the title. */
 .back {
@@ -2629,7 +2608,7 @@ a.mode:focus-visible {
   justify-items: center;
   gap: var(--space-3xs);
 }
-/* The ring's figure is Stats' lead figure: larger than the rating and the streak beside it. */
+/* The ring's figure is Stats' lead figure. */
 .gauge-figure {
   font-family: var(--font-display);
   font-size: var(--text-figure-lead);
@@ -2680,10 +2659,6 @@ a.mode:focus-visible {
 }
 .subject-pct.is-low {
   color: var(--color-error);
-}
-/* The projected rating's figure in deep gold, on a white card only (4.5:1: it is 22px on a phone). */
-.rating:not(.tile-inverse) .display {
-  color: var(--color-gold);
 }
 
 /* ---------- Quiz: the butter bar, its segments, the close button, the count and the clock ---------- */

@@ -64,8 +64,6 @@
   --color-shade: oklch(25% 0.008 80 / 0.28);
   /* the 30: the golden yellow header block, one per screen, holding its figure (the quiz bar, the Stats gauge, the score), in chocolate type */
   --color-inverse: oklch(86% 0.16 88); --color-inverse-ink: oklch(28.3% 0.062 43.5); --color-inverse-muted: oklch(40% 0.06 55); --color-inverse-tint: oklch(80% 0.15 84);
-  /* deep gold for the projected rating on a white card: 4.5:1, since it is 22px on a phone */
-  --color-gold: oklch(54% 0.115 72);
   /* the primary button: chocolate with a white label, a step darker when pressed */
   --color-button: oklch(28.3% 0.062 43.5); --color-button-deep: oklch(20% 0.045 43); --color-button-ink: oklch(99.7% 0.005 85);
   /* Fixed colours for the golden block, which stays golden with chocolate on it in both themes: its ink, its
@@ -114,7 +112,6 @@
   --color-error: oklch(78% 0.12 25); --color-error-tint: oklch(28% 0.05 25);
   --color-warning: oklch(82% 0.11 65); --color-warning-tint: oklch(29% 0.045 60); --color-info-tint: oklch(29% 0.04 85);
   --color-shade: oklch(5% 0 0 / 0.6);
-  --color-gold: oklch(84% 0.13 85);
   --color-button: oklch(86% 0.16 88); --color-button-deep: oklch(80% 0.15 84); --color-button-ink: oklch(28.3% 0.062 43.5);
   /* the activity grid deepens in colour rather than lightness, so cream day numbers keep 4.5:1 */
   --heat-1: oklch(31% 0.04 70); --heat-2: oklch(35% 0.07 72); --heat-3: oklch(39% 0.1 75); --heat-4: oklch(43% 0.12 78);
