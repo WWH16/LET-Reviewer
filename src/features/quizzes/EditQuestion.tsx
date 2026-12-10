@@ -13,7 +13,7 @@ import { Select } from '../../ui/Select';
 import { AsyncButton } from '../../ui/AsyncButton';
 import { subareaName } from '../../domain/subjects';
 import { FieldError, describedBy } from '../../ui/FieldError';
-import { clearDraft, readDraft, writeDraft } from '../../ui/draft';
+import { clearDraft, readDraft, writeDraft } from '../../db/draft';
 import { useLeaveGuard } from '../../ui/LeaveGuard';
 
 const EMPTY_STEM = 'Type the question.';

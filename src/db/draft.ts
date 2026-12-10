@@ -21,6 +21,15 @@ export function writeDraft(key: string, value: unknown) {
   }
 }
 
+/** Every draft on this device: when its data is replaced or erased, so the next person never gets them back. */
+export function clearAllDrafts() {
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith('draft:')) localStorage.removeItem(k);
+  } catch {
+    // Storage blocked: there are no drafts to clear.
+  }
+}
+
 export function clearDraft(key: string) {
   try {
     localStorage.removeItem(name(key));

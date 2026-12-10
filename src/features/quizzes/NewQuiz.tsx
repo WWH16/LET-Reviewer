@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { useAnnounce } from '../../ui/Status';
 import { FieldError, describedBy } from '../../ui/FieldError';
-import { clearDraft, readDraft, writeDraft } from '../../ui/draft';
+import { clearDraft, readDraft, writeDraft } from '../../db/draft';
 import { useLeaveGuard } from '../../ui/LeaveGuard';
 import { copyText } from '../../ui/clipboard';
 import { useQuestionMap, useSettings } from '../../db/hooks';

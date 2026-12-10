@@ -2,6 +2,7 @@
 
 import { db } from './db';
 import { getSettings, nowIso, setMeta } from './repo';
+import { clearAllDrafts } from './draft';
 import { SCHEMA_VERSION, settingsAfterErase, type Backup } from '../domain/types';
 import { upgradeQuestion } from '../domain/quiz';
 
@@ -56,6 +57,7 @@ export function checkBackup(v: Record<string, unknown>): { ok: true; backup: Bac
 }
 
 export async function restoreBackup(b: Backup) {
+  clearAllDrafts();
   await db.transaction('rw', [db.questions, db.attempts, db.mockExams, db.settings], async () => {
     await Promise.all([db.questions.clear(), db.attempts.clear(), db.mockExams.clear(), db.settings.clear()]);
     await db.questions.bulkAdd(b.questions);
@@ -73,6 +75,7 @@ export async function restoreBackup(b: Backup) {
  */
 export async function eraseDevice() {
   const before = await getSettings();
+  clearAllDrafts();
   await db.transaction('rw', [db.questions, db.attempts, db.mockExams, db.settings, db.meta], async () => {
     await Promise.all([db.questions.clear(), db.attempts.clear(), db.mockExams.clear(), db.meta.where('key').notEqual('sync').delete()]);
     await db.settings.put(settingsAfterErase(before));

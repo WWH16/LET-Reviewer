@@ -15,7 +15,7 @@ import { AttemptTable } from '../../ui/AttemptTable';
 import { ResumeRow, useUnfinished } from '../practice/resume';
 import { examScore } from '../../domain/scoring';
 import { Empty } from '../../ui/Empty';
-import { readDraft, writeDraft } from '../../ui/draft';
+import { readDraft, writeDraft } from '../../db/draft';
 
 type Length = 'full' | 'half' | 'short';
 const SHORT = 25;

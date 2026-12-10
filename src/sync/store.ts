@@ -2,6 +2,7 @@
 
 import { db } from '../db/db';
 import { getMeta, setMeta } from '../db/repo';
+import { clearAllDrafts } from '../db/draft';
 import type { Settings } from '../domain/types';
 import { upgradeQuestion } from '../domain/quiz';
 import type { Store } from './run';
@@ -48,6 +49,7 @@ export const dexieStore: Store = {
     return { questions, mockExams, settings: settings ?? null, attempts };
   },
   clear: async () => {
+    clearAllDrafts();
     await db.transaction('rw', [db.questions, db.mockExams, db.attempts, db.settings], () =>
       Promise.all([db.questions.clear(), db.mockExams.clear(), db.attempts.clear(), db.settings.clear()]),
     );
