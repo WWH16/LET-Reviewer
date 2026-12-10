@@ -705,6 +705,12 @@ a.brand {
   overflow: clip;
   color: var(--color-ink);
 }
+.auth-theme {
+  position: absolute;
+  top: max(var(--space-md), var(--safe-top));
+  right: max(var(--space-md), var(--safe-right));
+  z-index: 2;
+}
 .auth-col {
   position: relative;
   z-index: 1;
@@ -3457,6 +3463,8 @@ dialog.command input:focus-visible {
   display: none;
   align-items: center;
   gap: var(--space-xs);
+  /* Its own width, not what is left right of where it was last placed, so it never wraps near an edge. */
+  width: max-content;
   max-width: min(20rem, calc(100vw - 16px));
   padding: var(--space-2xs) var(--space-xs);
   border: 1px solid var(--color-border-l1);

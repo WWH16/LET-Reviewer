@@ -98,7 +98,8 @@ export function TooltipLayer() {
     const gap = 8;
     const { offsetWidth: w, offsetHeight: h } = el;
     const top = r.bottom + gap + h > window.innerHeight - gap ? r.top - gap - h : r.bottom + gap;
-    const left = Math.min(Math.max(gap, r.left + r.width / 2 - w / 2), window.innerWidth - gap - w);
+    // The page's width without the scrollbar, so a tooltip at the right edge never slips under it.
+    const left = Math.min(Math.max(gap, r.left + r.width / 2 - w / 2), document.documentElement.clientWidth - gap - w);
     el.style.left = `${Math.round(left)}px`;
     el.style.top = `${Math.round(top)}px`;
   }, [tip]);

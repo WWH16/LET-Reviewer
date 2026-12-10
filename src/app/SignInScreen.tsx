@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { AccountSection } from '../features/settings/AccountSection';
 import { Avatar } from '../ui/Avatar';
+import { ThemeToggle } from '../ui/ThemeToggle';
 import type { Settings } from '../domain/types';
 
 type Who = Pick<Settings, 'avatarBase' | 'avatarParts'>;
@@ -37,6 +38,10 @@ const MIDDLE = ROW.indexOf(CROWD[0]);
 export function SignInScreen() {
   return (
     <main id="main" className="auth">
+      {/* The same toggle as beside the app's name, so the theme can be set before signing in. */}
+      <div className="auth-theme">
+        <ThemeToggle />
+      </div>
       <div className="auth-party" aria-hidden="true">
         <div className="auth-rise" />
         <div className="auth-crowd">
