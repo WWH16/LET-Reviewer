@@ -4,19 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#FAF9F5" />
-    <script>
-      // The theme goes on before the first paint, so the page never flashes the other one (theme.ts keeps it after).
-      // A saved Light or Dark wins; otherwise the device's own setting.
-      (function () {
-        var p = null;
-        try {
-          p = localStorage.getItem('let-theme');
-        } catch (e) {}
-        var dark = p === 'dark' || (p !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#1C1512' : '#FAF9F5');
-      })();
-    </script>
+    <script src="/boot.js"></script>
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
@@ -38,12 +26,6 @@
     <meta name="twitter:title" content="LET Prep" />
     <meta name="twitter:description" content="Offline-first practice for the Philippine Licensure Examination for Teachers: quizzes, mock exams and your projected rating." />
     <meta name="twitter:image" content="https://let-prep.vercel.app/og-image.png" />
-    <script>
-      // Text size is always the default now that Display is gone: drop a size saved by an older version.
-      try {
-        localStorage.removeItem('let-display');
-      } catch (e) {}
-    </script>
   </head>
   <body>
     <div id="root" class="isolate"></div>

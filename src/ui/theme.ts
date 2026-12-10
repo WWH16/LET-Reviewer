@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 /**
  * Light or dark, per device: until she picks one with the toggle (System) the page follows the phone or computer;
- * a pick is kept. index.html sets the theme before the first paint (the same rules as below), so the page never
+ * a pick is kept. public/boot.js sets the theme before the first paint (the same rules as below), so the page never
  * flashes the other one.
  */
 export type ThemePref = 'system' | 'light' | 'dark';
