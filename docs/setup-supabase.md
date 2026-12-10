@@ -26,6 +26,8 @@ Under **Authentication → Sign In / Providers**:
 - **Email OTP length**: 6. The app's code field accepts exactly six digits.
 - **Allow anonymous sign-ins**: off.
 
+Under **Authentication → Rate Limits**, keep the defaults, or lower them. Supabase's answer to a sign-up shows whether the email already has an account, whatever the app says about it, so these limits are what stop someone from checking a long list of emails. If that ever happens, turn on **Authentication → Attack Protection → CAPTCHA**.
+
 Under **Authentication → Emails → Templates**, change two templates so they show a code and no link. The app has no page for a link to open. The code sits alone in a large box, the way GitHub's verification emails show it. Gmail recognises an email like this as a verification code and puts its own **Copy code** button above it; an email cannot carry a working copy button of its own, since email clients do not run scripts.
 
 Set each template's subject too: `Your LET Prep code` for both.
