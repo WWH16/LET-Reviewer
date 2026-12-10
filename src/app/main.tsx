@@ -9,12 +9,33 @@ import { App } from './App';
 import { StatusProvider } from '../ui/Status';
 import { UpdateNotice } from './UpdateNotice';
 import { TooltipLayer } from '../ui/Tooltip';
+import { Empty } from '../ui/Empty';
+import { btn } from '../ui/btn';
+
+/** A screen that throws lands here, with a way out, instead of on the router's raw error. */
+function Crashed() {
+  return (
+    <main id="main">
+      <div className="stack-lg">
+        <Empty icon="study" title="Something went wrong" text="This screen could not open. Reload the app, or go back to Home.">
+          <button type="button" className={btn.primary} onClick={() => location.reload()}>
+            Reload
+          </button>
+          <a className={btn.secondary} href="#/">
+            Back to Home
+          </a>
+        </Empty>
+      </div>
+    </main>
+  );
+}
 
 // A data router (one catch-all route around the app's own <Routes>), so a form can warn before she leaves it
 // with unsaved changes (useBlocker, ui/LeaveGuard.tsx). URLs stay hash-based, as before.
 const router = createHashRouter([
   {
     path: '*',
+    errorElement: <Crashed />,
     element: (
       <StatusProvider>
         <App />
