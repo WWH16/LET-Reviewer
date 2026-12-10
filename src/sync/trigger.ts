@@ -19,6 +19,8 @@ export interface SyncState {
 }
 
 export const EPOCH = '1970-01-01T00:00:00.000Z';
+/** The server's refusal once an account holds 100 MB (supabase/migrations/20261210000000_limits.sql). */
+export const ACCOUNT_FULL = 'This account is full.';
 export const EMPTY_STATE: SyncState = { userId: null, signedIn: false, pulledAt: EPOCH, pulledId: '', pushedAt: EPOCH, lastSyncAt: null, lastError: null };
 
 /**

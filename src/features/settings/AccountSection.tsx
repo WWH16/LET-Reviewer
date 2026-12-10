@@ -4,7 +4,7 @@ import { useAnnounce } from '../../ui/Status';
 import { useMeta } from '../../db/hooks';
 import { btn } from '../../ui/btn';
 import { Icon } from '../../ui/Icon';
-import { EMPTY_STATE, type SyncState } from '../../sync/trigger';
+import { ACCOUNT_FULL, EMPTY_STATE, type SyncState } from '../../sync/trigger';
 import { checkAccountFields, type Field } from '../../domain/account';
 import { AsyncButton } from '../../ui/AsyncButton';
 import { SignOutButton } from './SignOutButton';
@@ -177,11 +177,13 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
             <h2 id="acc-title">Signed in</h2>
             <p className="auth-email">{signedInAs ?? 'Your account'}</p>
             <p className="meta" role="status">
-              {sync.lastError
-                ? 'Could not sync. It will try again later.'
-                : sync.lastSyncAt
-                  ? `Last synced ${when(sync.lastSyncAt)}.`
-                  : 'Syncing for the first time.'}
+              {sync.lastError === ACCOUNT_FULL
+                ? 'Your account is full, so this device has stopped syncing. What is on it is safe here.'
+                : sync.lastError
+                  ? 'Could not sync. It will try again later.'
+                  : sync.lastSyncAt
+                    ? `Last synced ${when(sync.lastSyncAt)}.`
+                    : 'Syncing for the first time.'}
             </p>
           </div>
           <div className="row auth-actions">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyPulled, toPush, type LocalIndex, type Records, type Row } from './merge';
+import { applyPulled, MAX_ROW_CHARS, toPush, type LocalIndex, type Records, type Row } from './merge';
 import { DEFAULT_SETTINGS, type Attempt, type MockExam, type Question } from '../domain/types';
 
 const T = (h: string) => `2026-11-17T${h}:00.000Z`;
@@ -75,6 +75,10 @@ describe('toPush', () => {
       ['questions', true],
       ['mockExams', false],
     ]);
+  });
+  it('keeps a record too big for the server on this device', () => {
+    const all = records({ questions: [question('huge', T('11:00'), { stem: 'x'.repeat(MAX_ROW_CHARS) }), question('fine', T('11:00'))] });
+    expect(toPush(all, T('10:00')).map((r) => r.id)).toEqual(['fine']);
   });
   it('settings push under id "settings"', () => {
     const settings = { ...DEFAULT_SETTINGS, updatedAt: T('11:00') };

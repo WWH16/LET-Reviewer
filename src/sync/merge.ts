@@ -67,10 +67,17 @@ export function applyPulled(rows: readonly Row[], local: LocalIndex): Records {
 }
 
 /** Local records changed after `since`, as rows. Sample answers stay on the device. */
+/**
+ * The server refuses a row over 64 KB (supabase/migrations/20261210000000_limits.sql), and one refused row fails its
+ * whole batch, so such a record stays on this device instead. The app's largest, a 150-item mock exam, is about 15 KB.
+ * Measured as JSON text, with room left for the server counting a little differently.
+ */
+export const MAX_ROW_CHARS = 48_000;
+
 export function toPush(all: Records, since: string): PushRow[] {
   const changed = <T extends { id: string; updatedAt: string; deleted: boolean }>(collection: Collection, list: readonly T[]): PushRow[] =>
     list.filter((r) => r.updatedAt > since).map((r) => ({ collection, id: r.id, data: r, deleted: r.deleted }));
-  return [
+  const rows = [
     ...changed('questions', all.questions),
     ...changed('mockExams', all.mockExams),
     ...(all.settings ? changed('settings', [all.settings]) : []),
@@ -78,4 +85,5 @@ export function toPush(all: Records, since: string): PushRow[] {
       .filter((a) => a.at > since && !a.id.startsWith(DEMO_PREFIX))
       .map((a): PushRow => ({ collection: 'attempts', id: a.id, data: a, deleted: false })),
   ];
+  return rows.filter((r) => JSON.stringify(r.data).length <= MAX_ROW_CHARS);
 }
