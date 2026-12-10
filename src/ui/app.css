@@ -1,11 +1,11 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: exam-prep light, after the Pocket Prep apps (by request: their structure, flows and look; our own name, mark and palette) on Kumo components 2.18.1, the Dose faces kept · redesign: polish (quizzes rework, 2026-11-24, brand kept)
- * nav: a side menu at 60rem and up (Study, Quizzes, Mock exams, Missed questions, Stats, then the Settings pages) and a five-tab bottom bar on phones (Study, Quizzes, Mock, Stats, Settings) · screen: a six-column bento from 60rem (Study: the golden greeting, the ways to study as tiles, then the streak across with New quiz large on butter; Quizzes: one tile per part listing the subjects with quizzes; Stats: the ring beside the rating, the parts beside the subjects, weakest first; Mock setup: the form beside the open and past exams; mock results: the score beside the rating, the subject breakdown and the retake), one column below · signature: the butter greeting on Study holding the countdown and the week; one butter block per screen holding its figure (the greeting, the quiz bar, the Stats ring, the score) · answers: a chocolate ring on butter when chosen, green with a check when right, red with a cross when wrong · states: loading, empty, full
+ * nav: a side menu at 48rem and up (Study, Quizzes, Mock exams, Missed questions, Stats, then the Settings pages) and a five-tab bottom bar on phones (Study, Quizzes, Mock, Stats, Settings) · screen: a six-column bento from 60rem (Study: the golden greeting, the ways to study as tiles, then the streak across with New quiz large on butter; Quizzes: one tile per part listing the subjects with quizzes; Stats: the ring beside the rating, the parts beside the subjects, weakest first; Mock setup: the form beside the open and past exams; mock results: the score beside the rating, the subject breakdown and the retake), one column below · signature: the butter greeting on Study holding the countdown and the week; one butter block per screen holding its figure (the greeting, the quiz bar, the Stats ring, the score) · answers: a chocolate ring on butter when chosen, green with a check when right, red with a cross when wrong · states: loading, empty, full
  * axes: light/grotesk-titles/60 white, 30 golden yellow (#FDCA3A), 10 chocolate (primary button, focus, rings, ink), no cool blue, with green, red and orange for state · posture: friendly-quiet · contrast: pass · modes: light · v2.0.0 */
 /* Hallmark · waive 7b · surface: absolute on --print-ink and --print-paper only, used inside .paper and @media print · the printed booklet and answer sheet need pure black toner on white bond, and the corner markers must scan */
 /* Hallmark · dismissed 41 · the state fills (green, red, orange) carry icons in --color-card, never text in ink; every text pair is in contrast.test.ts */
 /* Hallmark · answered F4 · buttons are Kumo's own classes (src/ui/btn.ts): one primary per screen, secondary for the rest, ghost for quiet links; aria-pressed is a toggle on the secondary */
-/* Hallmark · answered F7 · surfaces follow one ladder: white cards in the clay look (a 2px chocolate outline, a solid chocolate shadow) on the Claude app's #faf9f5 ground, flat wells inside them, one butter block per screen; tiles in a bento row share its height; choices and feedback keep Kumo's 12px card; inputs share Kumo's one input recipe because they are one role */
-/* Hallmark · waive 24b · 10px and 6px only, on dense rows (.option, .choice, .list > li, th, the quiz bar) and small gaps (.field, .week-streak, .subject) · these rows sit between Kumo's 8 and 12 steps; on the 4px scale the list rows and answer cards read either cramped or loose */
+/* Hallmark · answered F7 · surfaces follow one ladder: white cards with a 1px hairline and a soft shadow (tokens.css) on the Claude app's #faf9f5 ground, flat wells inside them, one butter block per screen; tiles in a bento row share its height; choices and feedback keep Kumo's 12px card; inputs share Kumo's one input recipe because they are one role */
+/* Spacing is on the 8px grid, 4px for micro gaps. Optical exceptions only: a.back-link's -6px pulls its chevron to the text edge, .choice-text's 1px top sets its first line on the radio, and 1px gaps draw hairline grids. */
 /* Hallmark · dismissed 49 · "Replace data on this device" is a dialog's destructive choice; it wraps inside the dialog's row by design rather than clipping */
 /* Hallmark · dismissed 70 · "New code sent" follows a real request: run() in AccountSection awaits the resendCode request and announces only when it succeeds */
 /* Hallmark · finish-review: in-thread · audit after the quizzes rework (reviews/hallmark-audit-quizzes.md) · 16 findings · all resolved · gap: none */
@@ -31,7 +31,7 @@
   white-space: nowrap;
 }
 .label {
-  font-size: var(--text-meta);
+  font-size: var(--text-secondary);
   font-weight: var(--weight-strong);
   line-height: 1.4;
   color: var(--color-ink);
@@ -40,7 +40,7 @@ h2.label,
 summary.label {
   max-width: none;
   font-family: var(--font-body);
-  font-size: var(--text-meta);
+  font-size: var(--text-secondary);
   font-weight: var(--weight-strong);
   letter-spacing: 0;
 }
@@ -49,12 +49,12 @@ summary.label {
   line-height: 1.4;
   color: var(--color-muted);
 }
-/* Helper text sits a step below the reading size, level with labels. */
+/* Helper text sits a step below the reading size, level with labels: secondary, never caption size. */
 p.muted,
 form [role='status'],
 form [role='status'] p {
-  font-size: var(--text-meta);
-  line-height: 1.45;
+  font-size: var(--text-secondary);
+  line-height: 1.5;
 }
 /* The measure holds the line, not the box: a status well still spans its card. */
 p.muted,
@@ -88,7 +88,7 @@ h1:not(.sr-only) + p {
   font-size: var(--text-figure);
   font-weight: var(--weight-figure);
   letter-spacing: var(--tracking-display);
-  line-height: 1;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 .display-unit {
@@ -277,7 +277,7 @@ h1:not(.sr-only) + p {
 }
 
 /* ---------- Bento: each screen's tiles on one grid ----------
-   Phones and tablets: one column, in reading order. 60rem and up: six columns. A tile spans two (a third),
+   Phones and tablets: one column, in reading order. 48rem and up: pairs. 80rem and up: six columns. A tile spans two (a third),
    three (a half), four (two thirds) or, with no class, all six. Tiles in a row share its height. */
 .bento {
   display: grid;
@@ -307,7 +307,7 @@ h1:not(.sr-only) + p {
     grid-row: span 2;
   }
 }
-@media (min-width: 60rem) {
+@media (min-width: 80rem) {
   .bento {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
@@ -340,7 +340,7 @@ h1:not(.sr-only) + p {
   display: flex;
   flex-direction: column;
   gap: var(--space-3xs);
-  padding: 10px var(--space-sm);
+  padding: var(--space-sm);
   border-radius: var(--radius-control);
   background: var(--color-paper-2);
   cursor: pointer;
@@ -353,7 +353,7 @@ h1:not(.sr-only) + p {
 }
 @media (prefers-reduced-motion: no-preference) {
   .option {
-    transition: scale var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    transition: scale var(--dur-micro) var(--ease-out);
   }
 }
 .option:has(input:checked) {
@@ -376,7 +376,7 @@ h1:not(.sr-only) + p {
   gap: var(--space-sm);
 }
 .subject-row > .stack-sm {
-  gap: 1px;
+  gap: var(--space-2xs);
   min-width: 0;
 }
 .subject-row > .subject-pct {
@@ -389,7 +389,7 @@ h1:not(.sr-only) + p {
 }
 /* Kumo's info banner */
 .notice {
-  padding: 10px var(--pad-card);
+  padding: var(--space-sm) var(--pad-card);
   border-radius: var(--radius-tile);
   background: var(--color-info-tint);
   box-shadow: inset 0 0 0 1px var(--color-line);
@@ -417,6 +417,9 @@ h1:not(.sr-only) + p {
   left: var(--space-xs);
   top: -100px;
   z-index: var(--z-toast);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: var(--space-xs) var(--space-md);
   border-radius: var(--radius-control);
   background: var(--color-card);
@@ -467,7 +470,6 @@ a.brand {
   font-weight: 500;
   color: var(--color-ink);
   white-space: nowrap;
-  transition: background-color var(--dur-micro) var(--ease-out);
 }
 .nav a {
   text-decoration: none;
@@ -504,12 +506,11 @@ a.brand {
   color: var(--color-accent-text);
 }
 /* Wide screens: the current place is a chocolate pill with butter type. */
-@media (min-width: 60rem) {
+@media (min-width: 48rem) {
   .nav a[aria-current='page'] {
     background: var(--color-accent);
     color: var(--color-accent-ink);
     font-weight: var(--weight-strong);
-    box-shadow: 0 2px 0 var(--color-accent-deep);
   }
   .nav a[aria-current='page'] svg {
     color: var(--color-accent-ink);
@@ -668,8 +669,8 @@ a.brand {
 .swatch {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   cursor: pointer;
 }
 .swatch > span {
@@ -716,9 +717,8 @@ a.brand {
 .auth-card {
   gap: var(--space-md);
   padding: var(--space-lg);
-  border: 2px solid var(--color-edge);
   border-radius: 24px;
-  box-shadow: 0 6px 0 var(--color-edge-drop);
+  box-shadow: var(--shadow-raised);
 }
 .auth-card :is(h1, h2) {
   font-family: var(--font-display);
@@ -760,7 +760,7 @@ a.brand {
   justify-content: center;
   min-height: 40px;
 }
-@media (min-width: 60rem) {
+@media (min-width: 48rem) {
   .auth-card {
     padding: var(--space-xl);
   }
@@ -813,7 +813,7 @@ a.brand {
 }
 @media (prefers-reduced-motion: no-preference) {
   .auth-fan > .avatar {
-    transition: translate 320ms var(--ease-out);
+    transition: translate var(--dur-short) var(--ease-out);
   }
   .auth-fan:hover > .avatar {
     translate: 0 -10%;
@@ -838,7 +838,7 @@ a.brand {
   width: calc(50% - var(--space-2xs));
   border-radius: var(--radius-pill);
   background: var(--color-inverse);
-  box-shadow: inset 0 0 0 2px var(--chocolate), 0 2px 0 var(--color-edge-drop);
+  box-shadow: inset 0 0 0 2px var(--chocolate);
   transition: transform var(--dur-short) var(--ease-out);
 }
 .seg:has(> button:last-child[aria-pressed='true'])::before {
@@ -854,7 +854,6 @@ a.brand {
   font-size: var(--text-meta);
   font-weight: var(--weight-medium);
   cursor: pointer;
-  transition: color var(--dur-short) var(--ease-out);
 }
 .seg > button:hover:not(:disabled):not([aria-pressed='true']) {
   color: var(--color-ink);
@@ -888,13 +887,18 @@ a.brand {
   inset-inline-end: 4px;
   display: grid;
   place-items: center;
-  width: 40px;
+  width: 44px;
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
   color: var(--color-ink);
   cursor: pointer;
-  transition: background-color var(--dur-micro) var(--ease-out);
+}
+/* Its look stays inside the field's edge; its target reaches the field's full 44px height. */
+.pw-toggle::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
 }
 .pw-toggle:hover {
   background: var(--color-paper-2);
@@ -941,6 +945,34 @@ a.brand {
 }
 .field input[aria-invalid='true']:focus-visible {
   outline-color: var(--color-error);
+}
+/* A field and its Add (and Cancel) on one line: the field takes the room, the buttons keep their size. */
+.add-row {
+  flex-wrap: nowrap;
+}
+.add-row > input {
+  flex: 1;
+  min-width: 0;
+}
+.add-row > .btn {
+  flex: none;
+}
+/* A form's Save and Cancel stay on screen while a long form scrolls: pinned to the bottom of the view (over the
+   phone's tab bar) on the card's colour, a hairline above, until the form's own end comes up. */
+.form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-raised);
+  margin: 0 calc(-1 * var(--pad-card)) calc(-1 * var(--pad-card));
+  padding: var(--space-sm) var(--pad-card);
+  border-top: 1px solid var(--color-rule);
+  border-radius: 0 0 var(--radius-tile) var(--radius-tile);
+  background: var(--color-card);
+}
+@media (max-width: 47.99rem) {
+  .form-actions {
+    bottom: calc(var(--tabbar-h) + var(--safe-bottom));
+  }
 }
 /* The code: six boxes, one digit each, like the code in the email. The real input lies over them, see-through,
    so a tap anywhere on the row focuses it; the next box to fill shows the focus. */
@@ -1010,7 +1042,7 @@ a.brand {
   list-style: none;
 }
 
-@media (min-width: 60rem) {
+@media (min-width: 48rem) {
   #root {
     padding-left: var(--sidebar-w);
   }
@@ -1060,8 +1092,8 @@ a.brand {
     align-items: center;
     gap: var(--space-xs);
     width: 100%;
-    min-height: 34px;
-    margin-top: var(--space-3xs);
+    min-height: 44px;
+    margin-top: var(--space-2xs);
     padding-inline: var(--space-sm);
     border: 0;
     border-radius: var(--radius-control);
@@ -1071,7 +1103,6 @@ a.brand {
     font-size: var(--text-meta);
     font-weight: 500;
     cursor: pointer;
-    transition: background-color var(--dur-micro) var(--ease-out);
   }
   .nav-signout svg {
     color: var(--color-muted);
@@ -1086,10 +1117,10 @@ a.brand {
     outline: 2px solid var(--color-focus);
     outline-offset: -2px;
   }
-  /* Compact like Cloudflare's dashboard: 14px labels, 18px icons, 34px rows, no group headings. */
+  /* Like Cloudflare's dashboard: 14px labels, 18px icons, no group headings; rows are 44px targets. */
   .nav a,
   .nav-group > summary {
-    min-height: 34px;
+    min-height: 44px;
     padding-inline: var(--space-sm);
     font-size: var(--text-meta);
   }
@@ -1133,7 +1164,7 @@ a.brand {
     color: var(--color-ink-2);
   }
 }
-@media (max-width: 59.99rem) {
+@media (max-width: 47.99rem) {
   .nav {
     position: fixed;
     inset: auto 0 0;
@@ -1172,7 +1203,7 @@ a.brand {
 /* During a timed mock, and while a quiz's questions are on screen (its bar is up), the phone's tab bar goes,
    so one stray tap cannot leave. The top bar keeps the brand link; the quiz bar keeps its close button and the
    exam's bar keeps Submit. The quiz's results bring the tabs back. */
-@media (max-width: 59.99rem) {
+@media (max-width: 47.99rem) {
   .in-exam .nav,
   #root:has(.quiz-bar) .nav {
     display: none;
@@ -1189,7 +1220,20 @@ main {
 main:not(.wide) > .stack-lg {
   max-width: var(--measure-app);
 }
-@media (max-width: 59.99rem) {
+/* A form screen keeps one column of fields, about 640px, still flush left. */
+main.form > .stack-lg {
+  max-width: 40rem;
+}
+/* A results list's Search and its one filter: side by side from 768px, the search taking the room. */
+@media (min-width: 48rem) {
+  .history-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--space-md);
+    align-items: start;
+  }
+}
+@media (max-width: 47.99rem) {
   main {
     padding: var(--pad-page-top) max(var(--space-md), var(--safe-right)) calc(var(--tabbar-h) + var(--space-xl) + var(--safe-bottom)) max(var(--space-md), var(--safe-left));
   }
@@ -1217,7 +1261,7 @@ main:not(.wide) > .stack-lg {
 @media (prefers-reduced-motion: no-preference) {
   .btn,
   .bubble {
-    transition: scale var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    transition: scale var(--dur-micro) var(--ease-out);
   }
 }
 .btn:active:not(:disabled),
@@ -1251,6 +1295,42 @@ main:not(.wide) > .stack-lg {
   box-shadow: none;
   cursor: not-allowed;
 }
+/* A removal dialog's confirm (btn.danger): red with the primary's label colour. Not ready, it greys like the
+   primary; working, it stays red with its turning ring. */
+.btn-danger {
+  --text-color-kumo-default: var(--color-button-ink);
+  background: var(--color-error);
+}
+/* Hover leans toward the ink, away from the label in both themes. */
+.btn-danger:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--color-error) 85%, var(--color-ink));
+}
+.btn-danger:disabled {
+  background: var(--color-paper-3);
+}
+.btn-danger[aria-busy='true']:disabled {
+  --text-color-kumo-subtle: var(--color-button-ink);
+  background: var(--color-error);
+  cursor: progress;
+}
+/* What opens a removal dialog, in a danger zone: red words and a red edge, plain until hovered. */
+.btn-danger-outline {
+  --text-color-kumo-default: var(--color-error);
+  box-shadow: inset 0 0 0 2px var(--color-error);
+}
+@media (hover: hover) {
+  .btn-danger-outline:hover:not(:disabled) {
+    background: var(--color-error-tint);
+  }
+}
+/* Settings' last section: what cannot be undone, set apart, its edge and heading in the error red. */
+.danger-zone {
+  margin-top: var(--space-lg);
+  box-shadow: 0 0 0 1px var(--color-error);
+}
+.danger-zone > h2 {
+  color: var(--color-error);
+}
 /* Secondary buttons get the inputs' 2px edge in place of Kumo's hairline ring (quiet buttons have no ring). */
 .btn.ring:not(.btn-primary):not([aria-pressed='true']) {
   box-shadow: inset 0 0 0 2px var(--color-control);
@@ -1263,7 +1343,7 @@ main:not(.wide) > .stack-lg {
   background: var(--color-inverse);
   color: var(--color-inverse-ink);
   --text-color-kumo-default: var(--color-inverse-ink);
-  box-shadow: inset 0 0 0 2px var(--chocolate), 0 2px 0 var(--color-edge-drop);
+  box-shadow: inset 0 0 0 2px var(--chocolate);
 }
 .btn[aria-busy='true'] {
   cursor: progress;
@@ -1313,12 +1393,12 @@ main:not(.wide) > .stack-lg {
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-xs);
 }
 .field > label,
 .field > .label,
 .field-head > label {
-  font-size: var(--text-meta);
+  font-size: var(--text-secondary);
   font-weight: var(--weight-strong);
   color: var(--color-ink);
 }
@@ -1329,7 +1409,7 @@ main:not(.wide) > .stack-lg {
   justify-content: space-between;
   gap: var(--space-xs);
 }
-/* A button that reads as a link: meta size, underlined, with a 40px tall hit area, the same as the buttons. */
+/* A button that reads as a link: meta size, underlined, with a 44px tall hit area, the same as the buttons. */
 .text-btn {
   position: relative;
   padding: 0;
@@ -1338,6 +1418,7 @@ main:not(.wide) > .stack-lg {
   font: inherit;
   font-size: var(--text-meta);
   font-weight: var(--weight-strong);
+  line-height: 1.5rem;
   color: var(--color-accent-text);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -1346,7 +1427,7 @@ main:not(.wide) > .stack-lg {
 .text-btn::after {
   content: '';
   position: absolute;
-  inset: -12px -8px -6px; /* only into the gaps: never over the inputs above and below */
+  inset: -12px -8px -8px; /* 44px tall, only into the gaps: never over the inputs above and below */
 }
 .text-btn:disabled {
   cursor: not-allowed;
@@ -1370,7 +1451,6 @@ textarea {
   color: var(--color-ink);
   font: inherit;
   font-size: var(--text-body);
-  transition: border-color var(--dur-micro) var(--ease-out);
 }
 .date-trigger {
   justify-content: space-between;
@@ -1437,7 +1517,7 @@ textarea.choice-edit {
   resize: none;
   font-family: var(--font-body);
   font-size: var(--text-body);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 textarea.prose {
   min-height: 6rem;
@@ -1529,9 +1609,6 @@ textarea.prose {
   opacity: 0.5;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .check input[type='checkbox'] {
-    transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
-  }
   .check input[type='checkbox']::after {
     transition: transform var(--dur-short) var(--ease-out);
   }
@@ -1573,13 +1650,12 @@ legend {
   display: flex;
   align-items: flex-start;
   gap: var(--space-sm);
-  min-height: 46px;
-  padding: 10px var(--pad-card);
+  min-height: 48px;
+  padding: var(--space-sm) var(--pad-card);
   border-radius: var(--radius-card);
   background: var(--color-card);
   box-shadow: var(--shadow-card);
   cursor: pointer;
-  transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
 }
 .choice input {
   position: absolute;
@@ -1680,9 +1756,10 @@ legend {
 }
 .eliminate {
   flex: none;
+  align-self: center;
   justify-content: center;
   width: 44px;
-  height: auto;
+  height: 44px;
   padding: 0;
   color: var(--color-muted);
 }
@@ -1691,7 +1768,7 @@ legend {
    as body copy at a book measure. The last paragraph is the question itself and carries the weight. */
 .stem {
   max-width: 65ch;
-  font-size: clamp(0.9375rem, 0.9167rem + 0.0926vw, 1rem); /* 15px at 360, 16px at 1440 */
+  font-size: var(--text-body);
   line-height: 1.55;
   white-space: pre-wrap;
 }
@@ -1699,7 +1776,7 @@ legend {
   margin-top: 0.75em;
 }
 .stem > p:last-child {
-  font-weight: 550;
+  font-weight: 500;
 }
 .kbd-hint {
   color: var(--color-muted);
@@ -1795,7 +1872,7 @@ table {
 }
 th,
 td {
-  padding: 6px var(--space-sm) 6px 0;
+  padding: var(--space-xs) var(--space-sm) var(--space-xs) 0;
   border-bottom: 1px solid var(--color-rule);
   text-align: left;
   vertical-align: top;
@@ -1819,6 +1896,17 @@ th[scope='row'] {
   color: var(--color-ink);
   white-space: normal;
 }
+/* A row whose name links (Quizzes, Stats, past attempts): the name's whole cell is the target, 44px tall at
+   least, not only its words. */
+tbody th[scope='row'] {
+  position: relative;
+  height: 44px;
+}
+tbody th[scope='row'] > a:first-child::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
 th[scope='rowgroup'] {
   padding-top: var(--space-lg);
   color: var(--color-ink);
@@ -1831,7 +1919,7 @@ th.num {
   text-align: right;
 }
 /* Narrow screens and large text: column heads may wrap and number columns sit closer, so no column is cut off. */
-@media (max-width: 40rem) {
+@media (max-width: 47.99rem) {
   th {
     white-space: normal;
   }
@@ -1859,23 +1947,23 @@ th.num {
   box-shadow: var(--shadow-card);
 }
 .list > li {
-  padding: 10px 0;
+  padding: var(--space-sm) 0;
   border-bottom: 1px solid var(--color-rule);
 }
 .list .clamp-2 {
   font-size: var(--text-body);
   font-weight: 500;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 .list > li:last-child {
   border-bottom: 0;
 }
+/* The row's link fills the row: 44px and up, the hover tint edge to edge. */
 .list-link {
   display: block;
-  margin: calc(-1 * var(--space-xs)) calc(-1 * var(--space-sm));
-  padding: var(--space-xs) var(--space-sm);
+  margin: calc(-1 * var(--space-sm));
+  padding: var(--space-sm);
   border-radius: var(--radius-control);
-  transition: background-color var(--dur-micro) var(--ease-out);
 }
 a.list-link {
   text-decoration: none;
@@ -1925,15 +2013,9 @@ a.list-link {
 }
 /* Every disclosure is a full-height target, not just its line of text. */
 details > summary {
-  min-block-size: 36px;
+  min-block-size: 44px;
   cursor: pointer;
   border-radius: var(--radius-control);
-}
-/* Touch screens: a 44px target, as the checkbox rows get. */
-@media (pointer: coarse) {
-  details > summary {
-    min-block-size: 44px;
-  }
 }
 summary.label {
   display: flex;
@@ -1966,7 +2048,7 @@ dialog {
   width: calc(100% - 2 * var(--space-md));
   max-width: 28rem;
   margin: auto;
-  padding: 20px;
+  padding: var(--space-lg);
   border: 0;
   border-radius: var(--radius-tile);
   background: var(--color-card);
@@ -2045,7 +2127,7 @@ dialog::backdrop {
 .toast-action:active {
   background: var(--color-paper-3);
 }
-@media (max-width: 59.99rem) {
+@media (max-width: 47.99rem) {
   .toast {
     bottom: calc(var(--tabbar-h) + var(--space-md) + var(--safe-bottom));
   }
@@ -2073,11 +2155,18 @@ dialog::backdrop {
   margin-right: var(--space-2xs);
 }
 .back a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   color: var(--color-accent-text);
   text-decoration: none;
+}
+/* A short crumb (Quiz) still gets a 44px wide target, reaching over the chevrons, never the next crumb. */
+.back a::after {
+  content: '';
+  position: absolute;
+  inset: 0 -9px;
 }
 .back a:hover {
   text-decoration: underline;
@@ -2113,8 +2202,8 @@ dialog::backdrop {
   display: grid;
   flex: none;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: var(--radius-control);
@@ -2129,14 +2218,8 @@ dialog::backdrop {
 .theme-toggle-icon {
   display: grid;
 }
-@media (pointer: coarse) {
-  .theme-toggle {
-    width: 44px;
-    height: 44px;
-  }
-}
 /* The phone's top bar is a row: the name's row fills it, so the toggle sits at its far end. */
-@media (max-width: 59.99rem) {
+@media (max-width: 47.99rem) {
   .top-row {
     flex: 1;
   }
@@ -2162,7 +2245,7 @@ dialog::backdrop {
 /* A switch the device makes, or any switch under reduced motion: a short cross-fade, colour only, no movement. */
 :root.theme-fade::view-transition-old(root),
 :root.theme-fade::view-transition-new(root) {
-  animation-duration: 240ms;
+  animation-duration: var(--dur-micro);
   animation-timing-function: var(--ease-out);
 }
 @keyframes icon-turn {
@@ -2310,7 +2393,7 @@ a.back-link:hover {
 .week-streak {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-xs);
   font-size: var(--text-meta);
 }
 .week-streak svg {
@@ -2385,7 +2468,7 @@ a.mode:focus-visible {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 1px;
+  gap: var(--space-2xs);
   min-width: 0;
 }
 .mode-name {
@@ -2410,7 +2493,7 @@ a.mode:focus-visible {
   opacity: 0.55;
 }
 /* 48rem and up the list becomes tiles on the bento's gap. Tablets: Quick 10 across the top on the butter
-   tint, then the other six in pairs. 60rem and up: Quick 10 two rows tall, four thirds beside it, then the
+   tint, then the other six in pairs. 80rem and up: Quick 10 two rows tall, four thirds beside it, then the
    two modes you set up (Build your own, Mock exam) as halves. Seven tiles, no empty cell at either size. */
 @media (min-width: 48rem) {
   .modes {
@@ -2475,7 +2558,7 @@ a.mode:focus-visible {
     color: var(--color-ink-2);
   }
 }
-@media (min-width: 60rem) {
+@media (min-width: 80rem) {
   .modes {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
@@ -2545,7 +2628,7 @@ a.mode:focus-visible {
 }
 /* Narrow phones: the ring and the headline share the top row; the three figures take the full width below,
    so their labels stay on one line. */
-@media (max-width: 29.99rem) {
+@media (max-width: 47.99rem) {
   .stats-hero {
     flex-wrap: wrap;
   }
@@ -2579,7 +2662,7 @@ a.mode:focus-visible {
   width: clamp(6.25rem, 30vw, 8rem);
   aspect-ratio: 1;
 }
-@media (min-width: 60rem) {
+@media (min-width: 48rem) {
   .gauge {
     width: 10rem;
   }
@@ -2614,7 +2697,7 @@ a.mode:focus-visible {
   font-size: var(--text-figure-lead);
   font-weight: var(--weight-figure);
   letter-spacing: var(--tracking-display);
-  line-height: 1;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 .gauge-label {
@@ -2635,7 +2718,7 @@ a.mode:focus-visible {
 }
 .subject {
   display: grid;
-  gap: 6px;
+  gap: var(--space-xs);
 }
 .subject-head {
   display: flex;
@@ -2666,7 +2749,7 @@ a.mode:focus-visible {
 .quiz-bar {
   display: grid;
   gap: var(--space-sm);
-  padding: 10px var(--pad-card) var(--space-2xs);
+  padding: var(--space-sm) var(--pad-card) var(--space-2xs);
   border-radius: var(--radius-tile);
   background: var(--color-inverse);
   color: var(--color-inverse-ink);
@@ -2837,8 +2920,8 @@ a.mode:focus-visible {
   font-weight: 600;
 }
 .bubble {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   margin: var(--space-3xs);
   padding: 0;
   border: 0;
@@ -2849,13 +2932,6 @@ a.mode:focus-visible {
   font-weight: 600;
   cursor: pointer;
   box-shadow: inset 0 0 0 1px var(--color-control);
-  transition: background-color var(--dur-micro) var(--ease-out);
-}
-@media (pointer: coarse) {
-  .bubbles .bubble {
-    width: 40px;
-    height: 40px;
-  }
 }
 .bubble:hover {
   background: var(--color-paper-2);
@@ -2923,8 +2999,11 @@ kbd {
   gap: var(--space-xs);
   margin-left: auto;
 }
-/* At 320px the bar keeps one row by dropping the clock icon. */
-@media (max-width: 22rem) {
+/* At 320px the bar keeps one row by dropping the clock icon: a query on the bar's own width. */
+.exam-bar {
+  container-type: inline-size;
+}
+@container (max-width: 22rem) {
   .timer svg {
     display: none;
   }
@@ -2943,8 +3022,12 @@ kbd {
   font-size: var(--text-base);
   font-variant-numeric: tabular-nums;
 }
+/* One column held to the screen. An item skipped by content-visibility keeps its last width (the browser
+   adds `auto` to its intrinsic size), so after a wide-to-narrow resize or a phone turned upright an auto
+   column would stay at the wide width and cut off the stems and the Flag button. Same for .review. */
 .exam {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-lg);
 }
 /* content-visibility clips paint at the item's edge, so the item is 0.5rem wider on each side to leave
@@ -3009,7 +3092,7 @@ label.setting-row {
 }
 .setting-text {
   display: grid;
-  gap: 2px;
+  gap: var(--space-2xs);
   min-width: 0;
 }
 .setting-name {
@@ -3084,15 +3167,16 @@ label.setting-row {
 }
 
 /* Item by item, as Moodle's quiz review: the map of numbered squares above the items on phones, a sticky
-   column beside them from 60rem, scrolling on its own when a 150-item paper outgrows the screen. */
+   column beside them from 80rem, scrolling on its own when a 150-item paper outgrows the screen. */
 .review {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--gap-section);
 }
 .review-items {
   max-width: var(--measure-app);
 }
-@media (min-width: 60rem) {
+@media (min-width: 80rem) {
   .review {
     grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
     align-items: start;
@@ -3102,12 +3186,12 @@ label.setting-row {
     top: calc(var(--sticky-offset) + var(--space-md));
     max-height: calc(100dvh - 2 * var(--space-md));
     overflow-y: auto;
-    padding: 2px;
+    padding: var(--space-2xs);
   }
 }
 .qmap {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(2.25rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
   gap: var(--space-2xs);
   margin: 0;
   padding: 0;
@@ -3116,7 +3200,7 @@ label.setting-row {
 .qmap-cell {
   position: relative;
   width: 100%;
-  min-height: 2.25rem;
+  min-height: 2.75rem;
   border: 0;
   border-radius: var(--radius-control);
   background: var(--color-paper-2);
@@ -3162,14 +3246,6 @@ label.setting-row {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
-@media (pointer: coarse) {
-  .qmap {
-    grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
-  }
-  .qmap-cell {
-    min-height: 2.75rem;
-  }
-}
 /* The item's heading takes focus from its square; the scroll stops short of the heading's top edge. */
 .result-item > h3 {
   scroll-margin-top: var(--space-lg);
@@ -3184,7 +3260,7 @@ label.setting-row {
   width: 44px;
   padding: 0;
 }
-@media (max-width: 59.99rem) {
+@media (max-width: 47.99rem) {
   .to-top {
     bottom: calc(var(--tabbar-h) + var(--space-md) + var(--safe-bottom));
   }
@@ -3236,7 +3312,7 @@ label.setting-row {
   border-radius: var(--radius-card) var(--radius-card) 0 0;
   box-shadow: var(--shadow-pop);
 }
-@media (min-width: 60rem) {
+@media (min-width: 80rem) {
   .exam {
     grid-template-columns: minmax(0, 1fr) 19rem;
     align-items: start;
@@ -3250,11 +3326,22 @@ label.setting-row {
   .exam .bubbles {
     grid-template-columns: 1fr;
   }
+  /* The exam has its items column from 80rem: the drawer then holds the bubbles only. */
+  .exam-narrow {
+    display: none !important;
+  }
+}
+@media (max-width: 79.99rem) {
+  .exam-wide {
+    display: none !important;
+  }
+}
+@media (min-width: 48rem) {
   .only-narrow {
     display: none !important;
   }
 }
-@media (max-width: 59.99rem) {
+@media (max-width: 47.99rem) {
   .only-wide {
     display: none !important;
   }
@@ -3298,7 +3385,7 @@ label.setting-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 32px;
+  min-height: 44px;
   padding-inline: var(--space-sm);
   border: 0;
   border-radius: var(--radius-control);
@@ -3352,13 +3439,56 @@ dialog.command input:focus-visible {
   color: var(--color-muted);
 }
 
+.command-label {
+  display: block;
+  padding: var(--space-2xs) var(--space-sm) 0;
+  color: var(--color-muted);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-medium);
+}
+
+/* ---------- Tooltip (src/ui/Tooltip.tsx): one, in the top layer, for icon buttons ----------
+   The popover's own placement is reset; the script sets left and top. It fades in over 100ms. */
+
+.tooltip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  display: none;
+  align-items: center;
+  gap: var(--space-xs);
+  max-width: min(20rem, calc(100vw - 16px));
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--color-border-l1);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-ink);
+  font-size: var(--text-meta);
+  line-height: 1.4;
+  pointer-events: none;
+  transition: opacity var(--dur-micro) var(--ease-out);
+}
+.tooltip.is-on {
+  display: flex;
+}
+@starting-style {
+  .tooltip.is-on {
+    opacity: 0;
+  }
+}
+.tooltip-keys {
+  display: inline-flex;
+  gap: var(--space-2xs);
+}
+
 /* ---------- Phone answer sheet: grab handle for swipe-to-dismiss ---------- */
 
 .sheet-drawer {
   transition: transform var(--dur-short) var(--ease-out);
 }
 /* Wide screens: the answer sheet opens as a panel at the right edge, over the items map. */
-@media (min-width: 60rem) {
+@media (min-width: 48rem) {
   .exam .sheet.sheet-drawer {
     inset: var(--space-md) var(--space-md) var(--space-md) auto;
     width: min(26rem, calc(100vw - 2 * var(--space-md)));
@@ -3475,6 +3605,13 @@ dialog.command input:focus-visible {
   position: absolute;
   transform: translate(-50%, -50%);
 }
+/* On screen the sheet keeps its millimetre size, so on a phone it scrolls sideways inside its page
+   instead of running off the screen. */
+@media screen {
+  .paper .page {
+    overflow-x: auto;
+  }
+}
 .paper .p-num {
   font-size: 2.6mm;
 }
@@ -3489,7 +3626,7 @@ dialog.command input:focus-visible {
   /* Grey letter: readable, but far lighter than a pencil mark. */
   color: color-mix(in srgb, var(--print-ink) 40%, var(--print-paper));
   font-size: 2mm;
-  line-height: 1;
+  line-height: 1.1;
 }
 .paper .p-mark {
   width: 5mm;
@@ -3550,13 +3687,20 @@ dialog.command input:focus-visible {
 }
 
 /* ---------- Settings, Subjects: a subject's name field grows; its count and Remove stay on its line ---------- */
-@media (min-width: 30rem) {
+/* The row and its rename form share one grid cell, so renaming keeps the row's height. */
+.name-cell {
+  display: grid;
+}
+.name-cell > * {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+.name-cell > [inert] {
+  visibility: hidden;
+}
+@media (min-width: 48rem) {
   .name-row {
     flex-wrap: nowrap;
-  }
-  .name-row > input {
-    flex: 1 1 auto;
-    min-width: 0;
   }
   .name-row > .row {
     flex: none;
@@ -3564,6 +3708,17 @@ dialog.command input:focus-visible {
   .name-row > .stack-sm {
     min-width: 0;
   }
+}
+/* The rename form keeps its field, Save and Cancel on one line at every width, so it fits the row it covers. */
+form.name-row {
+  flex-wrap: nowrap;
+}
+form.name-row > input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+form.name-row > .row {
+  flex: none;
 }
 
 /* ---------- Streak, Month: a calendar with each day's date on its shade ----------

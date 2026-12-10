@@ -77,15 +77,19 @@ export function CommandMenu() {
         onClose={() => opener.current?.focus()}
         onClick={(e) => e.target === ref.current && ref.current?.close()}
       >
+        {/* A visible name over the search, as a search field on a wide screen needs. */}
+        <label htmlFor={`${id}-q`} className="command-label">
+          Go to a screen
+        </label>
         <input
+          id={`${id}-q`}
           type="text"
           role="combobox"
-          aria-label="Go to"
           aria-expanded="true"
           aria-controls={`${id}-list`}
           aria-activedescendant={items[current] ? `${id}-${current}` : undefined}
           aria-autocomplete="list"
-          placeholder="Search screens, like Quizzes or Settings"
+          placeholder="Quizzes"
           autoComplete="off"
           value={query}
           onChange={(e) => {

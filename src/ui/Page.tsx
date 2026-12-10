@@ -14,12 +14,15 @@ import { Skeleton } from './Skeleton';
 export function Page({
   title,
   wide,
+  form,
   titleHidden,
   crumbs,
   children,
 }: {
   title: string;
   wide?: boolean;
+  /** A form screen: one column of fields, about 640px. */
+  form?: boolean;
   titleHidden?: boolean;
   crumbs?: { to: string; label: string }[];
   children: ReactNode;
@@ -30,7 +33,7 @@ export function Page({
     heading.current?.focus();
   }, [title]);
   return (
-    <main id="main" className={wide ? 'wide' : undefined}>
+    <main id="main" className={wide ? 'wide' : form ? 'form' : undefined}>
       <div className="stack-lg">
         {crumbs && (
           <>

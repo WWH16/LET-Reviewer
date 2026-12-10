@@ -323,7 +323,7 @@ export function MockExam() {
         const label = `Item ${n}, ${done ? 'answered' : 'unanswered'}${flagged ? ', flagged' : ''}`;
         return (
           <li key={n}>
-            <button type="button" className={`qmap-cell${done ? ' is-answered' : ''}${flagged ? ' is-flagged' : ''}${n === cur ? ' is-current' : ''}`} aria-label={label} title={label} onClick={() => goTo(n)}>
+            <button type="button" className={`qmap-cell${done ? ' is-answered' : ''}${flagged ? ' is-flagged' : ''}${n === cur ? ' is-current' : ''}`} aria-label={label} data-tip={label} onClick={() => goTo(n)}>
               {n}
             </button>
           </li>
@@ -410,10 +410,11 @@ export function MockExam() {
 
   return (
     <Page title={`${exam.label}, ${PARTS[exam.part].name}`} wide>
-      {/* One row: time, the answer sheet (with the count on a phone), Submit. Jumps live in the sheet on a phone. */}
+      {/* One row: time, the answer sheet (with the count until the items column shows, at 80rem), Submit. Jumps live in
+        the sheet until then. */}
       <div className="exam-bar no-print">
         <Clock exam={exam} elapsed={elapsed as MutableRefObject<number>} onTimeUp={onTimeUp} />
-        <span className="label only-wide">
+        <span className="label exam-wide">
           <span className="num">{answered}</span>/<span className="num">{total}</span> answered
         </span>
         <button
@@ -427,13 +428,13 @@ export function MockExam() {
           onClick={() => setSheetOpen((o) => !o)}
         >
           <Icon name="mock" />
-          <span className="num only-narrow">
+          <span className="num exam-narrow">
             {answered}/{total}
           </span>
-          <span className="only-wide">Answer sheet</span>
+          <span className="exam-wide">Answer sheet</span>
         </button>
         <span className="exam-bar-actions">
-          <span className="row only-wide">{jumps}</span>
+          <span className="row exam-wide">{jumps}</span>
           <button type="button" className={btn.primary} onClick={() => setConfirm(true)} aria-keyshortcuts={settings.shortcuts ? 'Control+Enter' : undefined}>
             Submit
           </button>
@@ -502,7 +503,7 @@ export function MockExam() {
         <aside
           ref={sheetRef}
           id="answer-sheet"
-          className={`sheet stack-sm ${sheetOpen ? 'sheet-drawer' : 'only-wide'}`}
+          className={`sheet stack-sm ${sheetOpen ? 'sheet-drawer' : 'exam-wide'}`}
           aria-label="Answer sheet"
         >
           {sheetOpen && <div className="sheet-grab" aria-hidden="true" {...grab} />}
@@ -514,9 +515,9 @@ export function MockExam() {
               </button>
             )}
           </div>
-          {sheetOpen && <div className="row only-narrow">{jumps}</div>}
-          {/* Open on a wide screen, the panel holds the bubbles only; a phone has no column, so its sheet keeps the map. */}
-          {sheetOpen ? <div className="only-narrow">{map}</div> : map}
+          {sheetOpen && <div className="row exam-narrow">{jumps}</div>}
+          {/* With the items column (80rem up) the panel holds the bubbles only; without it, the sheet keeps the map. */}
+          {sheetOpen ? <div className="exam-narrow">{map}</div> : map}
           {/* The bubbles open on their own (Answer sheet in the bar), so the items map has the column to itself. */}
           {sheetOpen && sheet}
         </aside>

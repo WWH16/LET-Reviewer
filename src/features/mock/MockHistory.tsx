@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { Empty } from '../../ui/Empty';
-import { AttemptTable } from '../../ui/AttemptTable';
+import { AttemptHistory } from '../../ui/AttemptTable';
 import { btn } from '../../ui/btn';
 import { useExams, useQuestionMap } from '../../db/hooks';
 import { PARTS, PART_FLOOR } from '../../domain/let-config';
@@ -50,12 +50,14 @@ export function MockHistory() {
 
         <section className="tile" aria-labelledby="mh-list">
           <h2 id="mh-list">Every exam, newest first</h2>
-          <AttemptTable
+          <AttemptHistory
             nameHead="Exam"
+            filter={{ label: 'Part', all: 'All parts', groups: [...new Set(graded.map(({ e }) => e.part))].map((p) => [p, PARTS[p].name]) }}
             rows={graded.map(({ e, s }) => ({
               key: e.id,
               to: `/mock/${e.id}/results`,
               name: e.label,
+              group: e.part,
               note: `${PARTS[e.part].name}, ${e.form}${s.pct < PART_FLOOR ? `, below the ${PART_FLOOR}% minimum` : ''}`,
               at: e.submittedAt ?? e.updatedAt,
               correct: s.correct,

@@ -240,12 +240,19 @@ export function Settings() {
                 )}
               </div>
             </SettingRow>
+          </div>
+        </section>
+
+        {/* Last and apart, in the destructive colour: the one action here that cannot be undone. */}
+        <section className="tile danger-zone" aria-labelledby="set-danger">
+          <h2 id="set-danger">Danger zone</h2>
+          <div className="setting-list">
             <SettingRow
               label="Erase this device"
               hint={`Removes every quiz, answer, mock exam, subject and setting on this device. Your name, avatar, level and major stay${sync?.signedIn ? ', and so does your sign-in' : ''}. Export a backup first if you might want them back.`}
             >
               <div className="row">
-                <AsyncButton className={btn.secondary} onClick={async () => setErase(await deviceCounts())}>
+                <AsyncButton className={btn.dangerOutline} onClick={async () => setErase(await deviceCounts())}>
                   Erase everything
                 </AsyncButton>
               </div>
@@ -270,11 +277,11 @@ export function Settings() {
             </p>
             <p>Your name, avatar, level and major stay{sync?.signedIn ? ', and you stay signed in. The copy in your account is not touched' : ''}.</p>
             <div className="row">
-              <button type="button" className={btn.primary} data-autofocus onClick={() => setErase(null)}>
+              <button type="button" className={btn.secondary} data-autofocus onClick={() => setErase(null)}>
                 Keep my data
               </button>
               <AsyncButton
-                className={btn.secondary}
+                className={btn.danger}
                 onClick={async () => {
                   await eraseDevice();
                   // Start again on an empty Study, with nothing in memory from before.
@@ -300,11 +307,11 @@ export function Settings() {
               <span className="num">{restore.device.attempts}</span> answers. They will be replaced.
             </p>
             <div className="row">
-              <button type="button" className={btn.primary} data-autofocus onClick={() => setRestore(null)}>
+              <button type="button" className={btn.secondary} data-autofocus onClick={() => setRestore(null)}>
                 Cancel
               </button>
               <AsyncButton
-                className={btn.secondary}
+                className={btn.danger}
                 onClick={async () => {
                   await restoreBackup(restore.backup);
                   // The restored records are old by date but may be new to the account: sync from the start.

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { useExams, useQuestionMap, useSettings } from '../../db/hooks';
@@ -14,31 +14,50 @@ import { Select } from '../../ui/Select';
 import { AttemptTable } from '../../ui/AttemptTable';
 import { ResumeRow, useUnfinished } from '../practice/resume';
 import { examScore } from '../../domain/scoring';
+import { Empty } from '../../ui/Empty';
+import { readDraft, writeDraft } from '../../ui/draft';
 
 type Length = 'full' | 'half' | 'short';
 const SHORT = 25;
 
 const lengthOf = (area: Area, l: Length) => (l === 'full' ? PARTS[area].items : l === 'half' ? Math.round(PARTS[area].items / 2) : SHORT);
 
+/** Her last setup, kept on this device, so the next exam starts from it. */
+type Setup = { form: 'digital' | 'printed'; part: Area | null; subjects: string[] | null; length: Length; minutes: string; paper: NonNullable<MockExam['paper']> };
+const DRAFT = 'mock-setup';
 
 export function MockSetup() {
   const qmap = useQuestionMap();
   const exams = useExams();
   const settings = useSettings();
   const unfinished = useUnfinished();
-  const [form, setForm] = useState<'digital' | 'printed'>('digital');
-  const [picked, setPart] = useState<Area | null>(null);
+  const [last] = useState(() => readDraft<Setup>(DRAFT));
+  const [form, setForm] = useState<'digital' | 'printed'>(last?.form ?? 'digital');
+  const [picked, setPart] = useState<Area | null>(last?.part ?? null);
   // Null until she changes them: then every subject with questions is in.
-  const [pickedSubjects, setSubjects] = useState<string[] | null>(null);
-  const [length, setLength] = useState<Length>('short');
+  const [pickedSubjects, setSubjects] = useState<string[] | null>(last?.subjects ?? null);
+  const [length, setLength] = useState<Length>(last?.length ?? 'short');
   // Minutes she sets for this mock, as typed. Empty follows the default time for its length.
-  const [minutes, setMinutes] = useState('');
-  const [paper, setPaper] = useState<NonNullable<MockExam['paper']>>({ size: 'folio', columns: 2, large: false, answerKey: true });
+  const [minutes, setMinutes] = useState(last?.minutes ?? '');
+  const [paper, setPaper] = useState<NonNullable<MockExam['paper']>>(last?.paper ?? { size: 'folio', columns: 2, large: false, answerKey: true });
   const navigate = useNavigate();
+  useEffect(() => writeDraft(DRAFT, { form, part: picked, subjects: pickedSubjects, length, minutes, paper } satisfies Setup), [form, picked, pickedSubjects, length, minutes, paper]);
 
   if (!qmap || !exams || !settings || !unfinished) return <Page title="Mock exams">{null}</Page>;
 
-  const part = picked ?? partsFor(settings.level)[0];
+  // No questions anywhere yet: nothing to draw an exam from, so the first step is a quiz.
+  if (![...qmap.values()].some(counts))
+    return (
+      <Page title="Mock exams">
+        <Empty icon="mock" title="Mock exams come from your quizzes" text="Make a quiz first. A mock exam draws its items from your quiz questions, as the LET mixes its subjects.">
+          <Link className={btn.primary} to="/quizzes/new">
+            Make a quiz
+          </Link>
+        </Empty>
+      </Page>
+    );
+
+  const part = picked && partsFor(settings.level).includes(picked) ? picked : partsFor(settings.level)[0];
   const pool = [...qmap.values()].filter((q) => counts(q) && q.area === part);
   const have = new Map<string, number>();
   for (const q of pool) have.set(q.subarea, (have.get(q.subarea) ?? 0) + 1);
@@ -88,7 +107,11 @@ export function MockSetup() {
           className="tile"
           onSubmit={(e) => {
             e.preventDefault();
-            if (ready) start();
+            if (ready) return void start();
+            // Not ready: take her to the note that says what is missing.
+            const note = document.getElementById('mk-check');
+            note?.focus();
+            note?.scrollIntoView({ block: 'center' });
           }}
         >
           <h2>New exam</h2>
@@ -145,11 +168,12 @@ export function MockSetup() {
                   type="number"
                   inputMode="numeric"
                   min={0}
-                  placeholder={defaultLimit === null ? 'No timer' : String(defaultLimit)}
+                  placeholder={defaultLimit === null ? undefined : String(defaultLimit)}
+                  aria-describedby="mk-min-help"
                   value={minutes}
                   onChange={(e) => setMinutes(e.target.value)}
                 />
-                <span className="meta">
+                <span id="mk-min-help" className="meta">
                   {defaultLimit === null ? 'Leave it blank for no timer.' : `Leave it blank for ${defaultLimit} minutes.`} 0 turns the timer off.
                 </span>
               </div>
@@ -198,7 +222,7 @@ export function MockSetup() {
             </fieldset>
           )}
 
-          <div role="status" className={ready ? undefined : 'well'}>
+          <div id="mk-check" tabIndex={-1} role="status" className={ready ? undefined : 'well'}>
             {!subjects.length ? (
               <p>Pick at least one subject.</p>
             ) : ready ? (
@@ -232,8 +256,8 @@ export function MockSetup() {
             )}
           </div>
 
-          <div>
-            <button type="submit" className={btn.primary} disabled={!ready}>
+          <div className="form-actions">
+            <button type="submit" className={btn.primary}>
               {form === 'digital' ? 'Start exam' : 'Make printable exam'}
             </button>
           </div>

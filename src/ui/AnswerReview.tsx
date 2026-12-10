@@ -51,7 +51,7 @@ export function AnswerReview({ items, idPrefix, blankLabel }: { items: ReviewIte
         <ol className="qmap" aria-label="Jump to an item">
           {items.map((x) => (
             <li key={x.n}>
-              <button type="button" className={`qmap-cell is-${status(x)}${x.flagged ? ' is-flagged' : ''}`} aria-label={label(x)} title={label(x)} onClick={() => jump(x)}>
+              <button type="button" className={`qmap-cell is-${status(x)}${x.flagged ? ' is-flagged' : ''}`} aria-label={label(x)} data-tip={label(x)} onClick={() => jump(x)}>
                 {x.n}
               </button>
             </li>

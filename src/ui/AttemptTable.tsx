@@ -1,4 +1,7 @@
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { btn } from './btn';
+import { Select } from './Select';
 import { scoreTone } from './Gauge';
 import { fmtDateTime } from '../domain/dates';
 
@@ -9,6 +12,8 @@ export interface AttemptRow {
   name: string;
   /** Shown under the name, after the date. */
   note?: string;
+  /** What the list's filter matches, such as the part. */
+  group?: string;
   at: string;
   correct: number;
   total: number;
@@ -51,5 +56,98 @@ export function AttemptTable({ rows, nameHead }: { rows: AttemptRow[]; nameHead:
         ))}
       </tbody>
     </table>
+  );
+}
+
+const PAGE = 20;
+
+/**
+ * A history page's list: a search over the names and notes (`/` jumps to it), the table, and the pages under it.
+ * The pager is always there, so its place never moves; Previous and Next are off at the ends.
+ */
+export function AttemptHistory({
+  rows,
+  nameHead,
+  filter,
+}: {
+  rows: AttemptRow[];
+  nameHead: string;
+  /** The one filter: its label, the word for no filter, and the groups as [value, name]. Shown with two groups or more. */
+  filter?: { label: string; all: string; groups: [string, string][] };
+}) {
+  const id = useId();
+  const field = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState('');
+  const [group, setGroup] = useState('');
+  const [page, setPage] = useState(0);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || t.closest('input, textarea, select, [contenteditable]')) return;
+      e.preventDefault();
+      field.current?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
+  const words = query.trim().toLowerCase();
+  const found = rows.filter(
+    (r) => (!group || r.group === group) && (!words || `${r.name} ${r.note ?? ''}`.toLowerCase().includes(words)),
+  );
+  const pages = Math.max(1, Math.ceil(found.length / PAGE));
+  const at = Math.min(page, pages - 1);
+
+  return (
+    <div className="stack">
+      <div className="history-tools">
+        <div className="field">
+          <label htmlFor={`${id}-q`}>Search</label>
+          <input
+            ref={field}
+            id={`${id}-q`}
+            type="search"
+            aria-keyshortcuts="/"
+            value={query}
+            onChange={(e) => (setQuery(e.target.value), setPage(0))}
+          />
+        </div>
+        {filter && filter.groups.length > 1 && (
+          <div className="field">
+            <label htmlFor={`${id}-f`}>{filter.label}</label>
+            <Select id={`${id}-f`} value={group} onChange={(v) => (setGroup(v), setPage(0))}>
+              <option value="">{filter.all}</option>
+              {filter.groups.map(([value, name]) => (
+                <option key={value} value={value}>
+                  {name}
+                </option>
+              ))}
+            </Select>
+          </div>
+        )}
+      </div>
+      {found.length ? (
+        <AttemptTable rows={found.slice(at * PAGE, at * PAGE + PAGE)} nameHead={nameHead} />
+      ) : (
+        <p className="muted">
+          {query.trim() ? `Nothing matches “${query.trim()}”${group ? ' in this part' : ''}.` : 'Nothing in this part.'}{' '}
+          <button type="button" className="text-btn" onClick={() => (setQuery(''), setGroup(''), field.current?.focus())}>
+            Clear search and filter
+          </button>
+        </p>
+      )}
+      <nav className="spread" aria-label="Pages">
+        <button type="button" className={btn.secondary} disabled={at === 0} onClick={() => setPage(at - 1)}>
+          Previous
+        </button>
+        <span className="meta" aria-live="polite">
+          Page {at + 1} of {pages}
+        </span>
+        <button type="button" className={btn.secondary} disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>
+          Next
+        </button>
+      </nav>
+    </div>
   );
 }

@@ -95,6 +95,12 @@ describe.each([
     ['color-paper', 'color-success-fill', 3],
     ['color-paper', 'color-error-fill', 3],
     ['color-paper', 'color-warning-fill', 3],
+    // A removal dialog's red confirm button carries the primary's label colour.
+    ['color-button-ink', 'color-error', 4.5],
+    // A field's error words, the danger zone's heading and its outlined button, on the cards and on the hover tint.
+    ['color-error', 'color-card', 4.5],
+    ['color-error', 'color-paper', 4.5],
+    ['color-error', 'color-error-tint', 4.5],
   ];
   it.each(pairs)('%s on %s', (fg, bg, min) => {
     expect(t[fg], fg).toBeDefined();

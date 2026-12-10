@@ -26,6 +26,7 @@ export function MockResults() {
   const settings = useSettings();
   const location = useLocation();
   const [retakeSubs, setRetakeSubs] = useState<string[] | null>(null);
+  const [pickError, setPickError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const announce = useAnnounce();
   const navigate = useNavigate();
@@ -147,9 +148,11 @@ export function MockResults() {
           </p>
         </div>
         <div className="row summary-actions">
-          <button type="button" className={btn.primary} disabled={!allIds.length} onClick={() => retake(allIds)}>
-            Retake {allIds.length} items
-          </button>
+          {allIds.length > 0 && (
+            <button type="button" className={btn.primary} onClick={() => retake(allIds)}>
+              Retake {allIds.length} items
+            </button>
+          )}
           {missedIds.length > 0 && missedIds.length < allIds.length && (
             <button type="button" className={btn.secondary} onClick={() => retake(missedIds)}>
               Only the {missedIds.length} missed
@@ -201,21 +204,34 @@ export function MockResults() {
           <section className="tile" aria-labelledby="mr-retake">
             <h2 id="mr-retake">Retake some subjects</h2>
             <p className="meta">The picked subjects' questions in a new order, with the choices shuffled again.</p>
-            <fieldset className="stack-sm">
+            <fieldset className="stack-sm" aria-describedby={pickError ? 'mr-pick-error' : undefined}>
               <legend className="sr-only">Subjects to retake</legend>
               {bySubject.map((x) => (
                 <label key={x.id} className="check">
                   <input
                     type="checkbox"
                     checked={again.includes(x.id)}
-                    onChange={() => setRetakeSubs(bySubject.map((y) => y.id).filter((y) => (y === x.id ? !again.includes(y) : again.includes(y))))}
+                    onChange={() => (setPickError(''), setRetakeSubs(bySubject.map((y) => y.id).filter((y) => (y === x.id ? !again.includes(y) : again.includes(y)))))}
                   />
                   {x.name} <span className="meta">({x.total} items)</span>
                 </label>
               ))}
             </fieldset>
+            {pickError && (
+              <p id="mr-pick-error" role="alert" className="field-error">
+                {pickError}
+              </p>
+            )}
             <div className="row">
-              <button type="button" className={btn.primary} disabled={!againIds.length} onClick={() => retake(againIds)}>
+              <button
+                type="button"
+                className={btn.secondary}
+                onClick={() => {
+                  if (againIds.length) return retake(againIds);
+                  setPickError('Pick at least one subject to retake.');
+                  document.querySelector<HTMLInputElement>('[aria-labelledby="mr-retake"] input[type="checkbox"]')?.focus();
+                }}
+              >
                 Retake {againIds.length} items
               </button>
             </div>
@@ -248,11 +264,11 @@ export function MockResults() {
       <Dialog open={confirmDelete} onClose={() => setConfirmDelete(false)} title={`Remove ${exam.label}?`}>
         <p>It comes off Mock results. Your answers still count in Stats.</p>
         <div className="row">
-          <button type="button" className={btn.primary} data-autofocus onClick={() => setConfirmDelete(false)}>
+          <button type="button" className={btn.secondary} data-autofocus onClick={() => setConfirmDelete(false)}>
             Keep it
           </button>
           <AsyncButton
-            className={btn.secondary}
+            className={btn.danger}
             onClick={async () => {
               await updateExam(exam.id, { deleted: true });
               announce('Exam removed', () => updateExam(exam.id, { deleted: false }));
@@ -264,7 +280,7 @@ export function MockResults() {
         </div>
       </Dialog>
       {scrolled && (
-        <button type="button" className={`${btn.primary} to-top`} aria-label="Back to top" title="Back to top" onClick={toTop}>
+        <button type="button" className={`${btn.primary} to-top`} aria-label="Back to top" data-tip="Back to top" onClick={toTop}>
           <Icon name="arrow-up" size={20} />
         </button>
       )}

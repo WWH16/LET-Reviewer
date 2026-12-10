@@ -96,7 +96,7 @@ export function StreakCard({
                   {firstOfMonth && i < weeks.length - 2 ? parseDay(firstOfMonth.day).toLocaleDateString(undefined, { month: 'short' }) : ''}
                 </span>
                 {week.map((d) => (
-                  <span key={d.day} className="heat-day" data-level={d.level} title={dayTitle(d)} />
+                  <span key={d.day} className="heat-day" data-level={d.level} data-tip={dayTitle(d)} />
                 ))}
               </div>
             );
@@ -140,7 +140,7 @@ export function StreakCard({
                         key={day}
                         data-level={later ? undefined : heatLevel(count)}
                         className={day === today ? 'is-today' : later ? 'is-later' : undefined}
-                        title={later ? undefined : dayTitle({ day, count })}
+                        data-tip={later ? undefined : dayTitle({ day, count })}
                       >
                         {Number(day.slice(8))}
                         {!later && <span className="sr-only">, {answers(count)}</span>}

@@ -75,20 +75,32 @@ export function QuizPage() {
           </Link>
           {/* A timed take: she sets the minutes; blank takes the default time for these questions. */}
           <form
-            className="row timed-take"
+            className="field"
             onSubmit={(e) => {
               e.preventDefault();
               const min = Math.max(1, Math.round(Number(minutes)) || pace);
               navigate(`${take}&timed=1&min=${min}`);
             }}
           >
-            <label htmlFor="qp-min" className="sr-only">
-              Minutes for a timed take
-            </label>
-            <input id="qp-min" type="number" inputMode="numeric" min={1} placeholder={`${pace} min`} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
-            <button type="submit" className={btn.secondary}>
-              Take with timer
-            </button>
+            <label htmlFor="qp-min">Minutes for a timed take</label>
+            <div className="row timed-take">
+              <input
+                id="qp-min"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                placeholder={String(pace)}
+                aria-describedby="qp-min-help"
+                value={minutes}
+                onChange={(e) => setMinutes(e.target.value)}
+              />
+              <button type="submit" className={btn.secondary}>
+                Take with timer
+              </button>
+            </div>
+            <span id="qp-min-help" className="meta">
+              Leave it blank for {pace} minutes.
+            </span>
           </form>
         </div>
       </section>
@@ -144,11 +156,11 @@ export function QuizPage() {
       <Dialog open={confirm} onClose={() => setConfirm(false)} title={`Remove ${subject}, ${z.name}?`}>
         <p>Its {count(z.questions.length, 'question')} come off your quizzes and new mock exams. Your past answers still count in Stats.</p>
         <div className="row">
-          <button type="button" className={btn.primary} data-autofocus onClick={() => setConfirm(false)}>
+          <button type="button" className={btn.secondary} data-autofocus onClick={() => setConfirm(false)}>
             Keep it
           </button>
           <AsyncButton
-            className={btn.secondary}
+            className={btn.danger}
             onClick={async () => {
               const ids = await removeQuiz(z.id);
               announce('Quiz removed', () => restoreQuestions(ids));

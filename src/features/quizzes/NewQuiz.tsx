@@ -1,8 +1,11 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FocusEvent, type FormEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Page } from '../../ui/Page';
-import { Dialog } from '../../ui/Dialog';
 import { useAnnounce } from '../../ui/Status';
+import { FieldError, describedBy } from '../../ui/FieldError';
+import { clearDraft, readDraft, writeDraft } from '../../ui/draft';
+import { useLeaveGuard } from '../../ui/LeaveGuard';
 import { copyText } from '../../ui/clipboard';
 import { useQuestionMap, useSettings } from '../../db/hooks';
 import { importQuestions, nowIso, protectStorage, saveSettings } from '../../db/repo';
@@ -21,6 +24,10 @@ const NEW = '__new';
 /** A quiz asks for 10 to 150 questions: 150 is the size of one part of the LET. */
 const MIN = 10;
 const MAX = 150;
+const NEED_TOPIC = 'Type a topic, like Subject-verb agreement.';
+const DRAFT = 'new-quiz';
+/** What she has picked and typed so far, kept on this device until the quiz is saved or cancelled. */
+type QuizDraft = { area: Area | null; sub: string; n: string; topic: string; fromFile: boolean; text: string };
 
 /**
  * Making a quiz is where questions come from: pick the part and the subject, copy the prompt to Claude,
@@ -31,35 +38,46 @@ export function NewQuiz() {
   const settings = useSettings();
   const qmap = useQuestionMap();
   const [params] = useSearchParams();
+  // A link to a subject's new quiz (from Mock setup or a subject) starts there; otherwise her draft comes back.
+  const [last] = useState(() => (params.get('sub') ? null : readDraft<QuizDraft>(DRAFT)));
+  const [restored, setRestored] = useState(!!last && !!(last.topic || last.text));
   // Linked picks: the part, then a subject in it.
   // Her lists start empty, so each pick can also name a new one here.
-  const [pickedArea, setArea] = useState<Area | null>(null);
-  const [subPick, setSubPick] = useState(() => params.get('sub') ?? '');
-  // Adding a subject happens in a small dialog: its name, then Add. Cancel keeps the subject she had.
+  const [pickedArea, setArea] = useState<Area | null>(last?.area ?? null);
+  const [subPick, setSubPick] = useState(() => params.get('sub') ?? last?.sub ?? '');
+  // Adding a subject happens in place of the Subject list: its name, then Add. Cancel keeps the subject she had.
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState('');
   const [draftError, setDraftError] = useState('');
   // Digits only, never above MAX while she types; below MIN it is read as MIN and set to it when she leaves the field.
-  const [nText, setNText] = useState(String(MIN));
+  const [nText, setNText] = useState(last?.n ?? String(MIN));
   const n = Math.min(MAX, Math.max(MIN, Number(nText) || MIN));
-  const [topic, setTopic] = useState('');
-  const [fromFile, setFromFile] = useState(false);
-  const [text, setText] = useState('');
+  const [topic, setTopic] = useState(last?.topic ?? '');
+  const [fromFile, setFromFile] = useState(last?.fromFile ?? false);
+  const [text, setText] = useState(last?.text ?? '');
   const [clipError, setClipError] = useState('');
+  const [subError, setSubError] = useState('');
+  const [topicError, setTopicError] = useState('');
+  const [pasteError, setPasteError] = useState('');
   /** The save under way: `take` for Save and take it, `only` for Save only. That button shows the spinner. */
   const [busy, setBusy] = useState<'take' | 'only' | null>(null);
   /** The prompt last copied, so the button says Copied until the prompt changes or two seconds pass. */
   const [copiedPrompt, setCopiedPrompt] = useState<string | null>(null);
   const navigate = useNavigate();
   const announce = useAnnounce();
+  // Typed work is what a refresh or a wrong tap could lose: a topic or a pasted reply.
+  const dirty = !!topic.trim() || !!text.trim();
+  const guard = useLeaveGuard(dirty, 'New quiz');
+  useEffect(() => {
+    if (dirty) writeDraft(DRAFT, { area: pickedArea, sub: subPick, n: nText, topic, fromFile, text } satisfies QuizDraft);
+    else clearDraft(DRAFT);
+  }, [dirty, pickedArea, subPick, nText, topic, fromFile, text]);
 
   const parts = settings ? partsFor(settings.level) : [];
   const area = pickedArea ?? (parts.find((a) => a === params.get('area')) || parts[0]);
   const subs = area && settings && qmap ? subjectsOf(area, settings.subjects, qmap.values()) : [];
   const sub = subs.find((s) => s.id === subPick) ?? subs[0] ?? null;
   const subjectName = sub?.name ?? '';
-  // A file quiz's questions come from the file, so its name is optional; a topic quiz needs its topic.
-  const ready = !!sub && (fromFile || !!topic.trim());
 
   const parsed = useMemo(() => parsePasted(text), [text]);
   const preview = useMemo(
@@ -71,13 +89,20 @@ export function NewQuiz() {
   const prompt = quizPrompt({ area, subject: subjectName || '<subject>', topic: topic.trim() || (fromFile ? 'the attached file' : '<topic>'), fromFile, level: settings.level, major: settings.major, n });
   const back = sub ? `/quizzes/${area}/${sub.id}` : '/quizzes';
 
-  const openAdd = () => (setDraft(''), setDraftError(''), setAdding(true));
-  /** Adds the subject named in the dialog to this part and picks it. A name she already has picks that one. */
+  const openAdd = () => (setDraft(''), setDraftError(''), setSubError(''), setAdding(true));
+  /** Puts the Subject list back, with focus on it (or on Add a subject while the part has none). */
+  const closeAdd = () => {
+    flushSync(() => setAdding(false));
+    document.getElementById(subs.length ? 'nq-sub' : 'nq-add')?.focus();
+  };
+  const NEED_NAME = 'Type the subject’s name, or press Cancel.';
+  /** Adds the subject named in the field to this part and picks it. A name she already has picks that one. */
   const addSubject = async (e: FormEvent) => {
     e.preventDefault();
     const name = draft.trim();
     if (!name) {
-      setDraftError('Type the subject’s name.');
+      setDraftError(NEED_NAME);
+      document.getElementById('nq-new')?.focus();
       return;
     }
     const same = subs.find((x) => x.name.toLowerCase() === name.toLowerCase());
@@ -88,20 +113,59 @@ export function NewQuiz() {
       setSubPick(subject.id);
       announce(`${name} added to ${PARTS[area].name}`);
     }
-    setAdding(false);
+    flushSync(() => setAdding(false));
+    document.getElementById('nq-sub')?.focus();
+  };
+  /** Leaving the name empty says so, unless she is leaving for Add or Cancel beside it. */
+  const leftName = (e: FocusEvent<HTMLInputElement>) => {
+    if (!draft.trim() && !e.currentTarget.form?.contains(e.relatedTarget as Node | null)) setDraftError(NEED_NAME);
+  };
+
+  /**
+   * Step 1 must name a subject and, for a topic quiz, its topic. Shows what is missing under its field and moves
+   * there; returns whether all is in.
+   */
+  const stepOneReady = () => {
+    if (!sub) {
+      setSubError(`Add a subject to ${PARTS[area].name} first.`);
+      document.getElementById('nq-add')?.focus();
+      return false;
+    }
+    if (!fromFile && !topic.trim()) {
+      setTopicError(NEED_TOPIC);
+      document.getElementById('nq-topic')?.focus();
+      return false;
+    }
+    return true;
+  };
+  const startOver = () => {
+    clearDraft(DRAFT);
+    setTopic('');
+    setText('');
+    setFromFile(false);
+    setNText(String(MIN));
+    setRestored(false);
+    setTopicError('');
+    setPasteError('');
   };
 
   const pasteClipboard = async () => {
     setClipError('');
     try {
       setText(await navigator.clipboard.readText());
+      setPasteError('');
     } catch {
       setClipError('The browser blocked clipboard access. Long-press the box below and choose Paste.');
     }
   };
 
   const save = async (start: boolean) => {
-    if (parsed.kind !== 'questions' || !sub || busy) return;
+    if (busy || !stepOneReady()) return;
+    if (parsed.kind !== 'questions' || !preview?.ready.length || !sub) {
+      setPasteError(text.trim() ? 'No questions are ready to save. Paste the whole reply from the code block.' : 'Paste Claude’s reply first.');
+      document.getElementById('nq-paste')?.focus();
+      return;
+    }
     setBusy(start ? 'take' : 'only');
     try {
       const subarea = sub.id;
@@ -112,6 +176,8 @@ export function NewQuiz() {
       await importQuestions(t ? qs.map((q) => ({ ...q, tags: [topicTag(t)] })) : qs);
       protectStorage(); // first real data: ask the browser not to evict it
       announce(`${subjectName} quiz saved with ${qs.length} questions`);
+      clearDraft(DRAFT);
+      guard.release();
       navigate(start ? `/session?mode=quiz&quiz=${encodeURIComponent(id)}` : `/quizzes/${area}/${subarea}`);
     } catch {
       setBusy(null);
@@ -122,6 +188,14 @@ export function NewQuiz() {
   return (
     <Page title="New quiz" wide crumbs={[{ to: '/quizzes', label: 'Quizzes' }, ...(sub ? [{ to: back, label: `${sub.name} quizzes` }] : [])]}>
       {/* Steps 1 and 2 side by side on wide screens, so the prompt updates beside the choices; step 3 runs below. */}
+      {restored && (
+        <p className="notice">
+          Your unsaved quiz is back as you left it.{' '}
+          <button type="button" className="text-btn" onClick={startOver}>
+            Start over
+          </button>
+        </p>
+      )}
       <div className="bento">
       <section className="tile stack quiz-pick span-3" aria-labelledby="nq-1">
         <h2 id="nq-1">1. Pick the subject and topic</h2>
@@ -144,10 +218,36 @@ export function NewQuiz() {
               ))}
             </Select>
           </div>
-          {sub ? (
+          {adding ? (
+            // In place of the Subject list, the same size: the name, Add and Cancel. Enter adds, Escape cancels.
+            <form className="field" onSubmit={addSubject} noValidate>
+              <label htmlFor="nq-new">New subject in {PARTS[area].name}</label>
+              <div className="row add-row">
+                <input
+                  id="nq-new"
+                  type="text"
+                  autoFocus
+                  placeholder="English"
+                  aria-invalid={!!draftError}
+                  aria-describedby={describedBy('nq-new', draftError)}
+                  value={draft}
+                  onChange={(e) => (setDraft(e.target.value), setDraftError(''))}
+                  onBlur={leftName}
+                  onKeyDown={(e) => e.key === 'Escape' && (e.preventDefault(), closeAdd())}
+                />
+                <button type="submit" className={btn.secondary}>
+                  Add
+                </button>
+                <button type="button" className={btn.quiet} onClick={closeAdd}>
+                  Cancel
+                </button>
+              </div>
+              <FieldError input="nq-new" text={draftError} />
+            </form>
+          ) : sub ? (
             <div className="field">
               <label htmlFor="nq-sub">Subject</label>
-              {/* The last option opens the Add a subject dialog; the picked subject stays until she adds one. */}
+              {/* The last option turns the list into a field for the new subject's name; the picked subject stays until she adds one. */}
               <Select id="nq-sub" value={sub.id} onChange={(v) => (v === NEW ? openAdd() : setSubPick(v))}>
                 {subs.map((x) => (
                   <option key={x.id} value={x.id}>
@@ -162,10 +262,11 @@ export function NewQuiz() {
               <span className="label">Subject</span>
               {/* The button sits where the select would, so it lines up with Part; the note hangs below like a help line. */}
               <div>
-                <button type="button" className={btn.secondary} onClick={openAdd} aria-describedby="nq-sub-help">
+                <button type="button" id="nq-add" className={btn.secondary} onClick={openAdd} aria-describedby={describedBy('nq-add', subError, 'nq-sub-help')}>
                   Add a subject
                 </button>
               </div>
+              <FieldError input="nq-add" text={subError} />
               <span id="nq-sub-help" className="meta">
                 No subjects in {PARTS[area].name} yet.
               </span>
@@ -207,7 +308,7 @@ export function NewQuiz() {
           {/* Its own row: a topic is a phrase, wider than the count's narrow track. Copy prompt waits for it. */}
           {/* First, so the field below already reads right for the choice. The chat reads the file, not the app. */}
           <label className="check quiz-pick-topic">
-            <input type="checkbox" checked={fromFile} onChange={(e) => setFromFile(e.target.checked)} />
+            <input type="checkbox" checked={fromFile} onChange={(e) => (setFromFile(e.target.checked), setTopicError(''))} />
             Questions from a file I&rsquo;ll attach in the chat
           </label>
           <div className="field quiz-pick-topic">
@@ -218,9 +319,12 @@ export function NewQuiz() {
               required={!fromFile}
               maxLength={120}
               value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-              aria-describedby="nq-topic-help"
+              onChange={(e) => (setTopic(e.target.value), setTopicError(''))}
+              onBlur={() => !fromFile && !topic.trim() && setTopicError(NEED_TOPIC)}
+              aria-invalid={!!topicError}
+              aria-describedby={describedBy('nq-topic', topicError, 'nq-topic-help')}
             />
+            <FieldError input="nq-topic" text={topicError} />
             <span id="nq-topic-help" className="meta">
               {fromFile
                 ? 'What the file covers, like Module 3 handout. It becomes the quiz name; left blank, the quiz is called From a file.'
@@ -245,8 +349,8 @@ export function NewQuiz() {
           <button
             type="button"
             className={copiedPrompt === prompt ? `${btn.secondary} is-copied` : btn.secondary}
-            disabled={!ready}
             onClick={async () => {
+              if (!stepOneReady()) return;
               await copyText(prompt);
               setCopiedPrompt(prompt);
               setTimeout(() => setCopiedPrompt((p) => (p === prompt ? null : p)), 2000);
@@ -280,7 +384,15 @@ export function NewQuiz() {
         {clipError && <p role="alert">{clipError}</p>}
         <div className="field">
           <label htmlFor="nq-paste">Claude&rsquo;s reply</label>
-          <textarea id="nq-paste" value={text} spellCheck={false} onChange={(e) => setText(e.target.value)} />
+          <textarea
+            id="nq-paste"
+            value={text}
+            spellCheck={false}
+            aria-invalid={!!pasteError}
+            aria-describedby={describedBy('nq-paste', pasteError)}
+            onChange={(e) => (setText(e.target.value), setPasteError(''))}
+          />
+          <FieldError input="nq-paste" text={pasteError} />
         </div>
 
         <div role="status" className="stack-sm">
@@ -332,70 +444,21 @@ export function NewQuiz() {
           </ul>
         )}
 
-        <div className="row">
-          <button
-            type="button"
-            className={btn.primary}
-            disabled={!preview?.ready.length || !ready || !!busy}
-            aria-busy={busy === 'take'}
-            onClick={() => save(true)}
-          >
+        {/* Pinned to the bottom of the screen while the form scrolls, as a form page's Save and Cancel are. */}
+        <div className="row form-actions">
+          <button type="button" className={btn.primary} disabled={!!busy} aria-busy={busy === 'take'} onClick={() => save(true)}>
             Save and take it
           </button>
-          <button
-            type="button"
-            className={btn.secondary}
-            disabled={!preview?.ready.length || !ready || !!busy}
-            aria-busy={busy === 'only'}
-            onClick={() => save(false)}
-          >
+          <button type="button" className={btn.secondary} disabled={!!busy} aria-busy={busy === 'only'} onClick={() => save(false)}>
             Save only
           </button>
-          <Link className={btn.quiet} to={back}>
+          <Link className={btn.quiet} to={back} onClick={() => (clearDraft(DRAFT), guard.release())}>
             Cancel
           </Link>
         </div>
       </section>
+      {guard.dialog}
 
-      {/* The dropdown's option that opened the dialog is gone once it closes, so focus goes back to the dropdown. */}
-      <Dialog
-        open={adding}
-        onClose={() => (setAdding(false), requestAnimationFrame(() => document.getElementById('nq-sub')?.focus()))}
-        title={`Add a subject to ${PARTS[area].name}`}
-      >
-        <form className="stack" onSubmit={addSubject} noValidate>
-          <div className="field">
-            <label htmlFor="nq-new">Subject name</label>
-            <input
-              id="nq-new"
-              type="text"
-              placeholder="e.g. English"
-              data-autofocus
-              aria-invalid={!!draftError}
-              aria-describedby={draftError ? 'nq-new-error nq-new-help' : 'nq-new-help'}
-              value={draft}
-              onChange={(e) => (setDraft(e.target.value), setDraftError(''))}
-            />
-            {draftError && (
-              <p id="nq-new-error" className="field-error">
-                <Icon name="alert" size={16} />
-                {draftError}
-              </p>
-            )}
-            <span id="nq-new-help" className="meta">
-              It joins your {PARTS[area].name} subjects. Rename or remove it later in Settings, Subjects.
-            </span>
-          </div>
-          <div className="row">
-            <button type="submit" className={btn.primary}>
-              Add subject
-            </button>
-            <button type="button" className={btn.quiet} onClick={() => setAdding(false)}>
-              Cancel
-            </button>
-          </div>
-        </form>
-      </Dialog>
     </Page>
   );
 }

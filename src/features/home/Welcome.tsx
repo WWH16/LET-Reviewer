@@ -5,6 +5,9 @@ import type { Level, Settings } from '../../domain/types';
 import { ProfileEditor } from '../settings/ProfileEditor';
 import { btn } from '../../ui/btn';
 import { Select } from '../../ui/Select';
+import { FieldError, describedBy } from '../../ui/FieldError';
+
+const NEED_MAJOR = 'Type your major, for example Filipino.';
 
 /**
  * Shown once, before anything else: who is reviewing, her avatar, and which LET she takes. Secondary
@@ -15,6 +18,7 @@ export function Welcome({ settings }: { settings: Settings }) {
   const [level, setLevel] = useState<Level>(settings.level);
   const [major, setMajor] = useState(settings.major);
   const needsMajor = level === 'secondary' && !major.trim();
+  const [majorError, setMajorError] = useState('');
 
   return (
     <Page title="Welcome, LPT">
@@ -23,7 +27,11 @@ export function Welcome({ settings }: { settings: Settings }) {
         className="stack-lg"
         onSubmit={(e) => {
           e.preventDefault();
-          if (needsMajor) return;
+          if (needsMajor) {
+            setMajorError(NEED_MAJOR);
+            document.getElementById('w-major')?.focus();
+            return;
+          }
           saveSettings({ onboarded: true, level, major: level === 'secondary' ? major.trim() : settings.major });
         }}
       >
@@ -45,13 +53,24 @@ export function Welcome({ settings }: { settings: Settings }) {
                   {level === 'secondary' && (
                     <div className="field">
                       <label htmlFor="w-major">Major</label>
-                      <input id="w-major" type="text" required placeholder="For example, Filipino" value={major} onChange={(e) => setMajor(e.target.value)} />
+                      <input
+                        id="w-major"
+                        type="text"
+                        required
+                        placeholder="Filipino"
+                        aria-invalid={!!majorError}
+                        aria-describedby={describedBy('w-major', majorError)}
+                        value={major}
+                        onChange={(e) => (setMajor(e.target.value), setMajorError(''))}
+                        onBlur={() => !major.trim() && setMajorError(NEED_MAJOR)}
+                      />
+                      <FieldError input="w-major" text={majorError} />
                     </div>
                   )}
                 </div>
               </fieldset>
               <div className="welcome-action">
-                <button type="submit" className={btn.primary} disabled={needsMajor}>
+                <button type="submit" className={btn.primary}>
                   Start reviewing
                 </button>
               </div>

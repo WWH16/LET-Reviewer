@@ -70,7 +70,7 @@ export function ChoiceGroup(p: Props) {
                   className={`${btn.secondary} eliminate`}
                   aria-pressed={isEliminated}
                   aria-label={`Eliminate choice ${c.key}`}
-                  title={`Eliminate choice ${c.key}`}
+                  data-tip={`Eliminate choice ${c.key}`}
                   onClick={() => p.onToggleEliminate?.(c.key)}
                 >
                   <Icon name="strike" />

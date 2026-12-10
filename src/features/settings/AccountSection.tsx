@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from 'react';
 import { Dialog } from '../../ui/Dialog';
 import { useAnnounce } from '../../ui/Status';
 import { useMeta } from '../../db/hooks';
@@ -8,6 +8,7 @@ import { EMPTY_STATE, type SyncState } from '../../sync/trigger';
 import { checkAccountFields, type Field } from '../../domain/account';
 import { AsyncButton } from '../../ui/AsyncButton';
 import { SignOutButton } from './SignOutButton';
+import { FieldError } from '../../ui/FieldError';
 
 // The account code (and Supabase with it) loads when this section first needs it, not with the app.
 const auth = () => import('../../sync/auth');
@@ -21,17 +22,7 @@ const INPUT: Record<Field, string> = { email: 'acc-email', password: 'acc-passwo
 /** The request under way, so only the button that started it shows the spinner; every button waits for it. */
 type Busy = 'submit' | 'reset' | 'resend' | 'sync' | null;
 const CODE_LENGTH = 6;
-
-/** A field's error, under the field, tied to it with `aria-describedby` (`${input}-error`). */
-function FieldError({ input, text }: { input: string; text?: string }) {
-  if (!text) return null;
-  return (
-    <p id={`${input}-error`} className="field-error">
-      <Icon name="alert" size={16} />
-      {text}
-    </p>
-  );
-}
+const NEED_PASSWORD = 'Type your password to delete your account.';
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -86,7 +77,7 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
     const parts = [...form.current.children].filter((el) => !el.classList.contains('seg'));
     const runs = parts.map((el, i) =>
       el.animate([{ opacity: 0, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'none' }], {
-        duration: 240,
+        duration: 200,
         delay: i * 35,
         easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
         fill: 'backwards',
@@ -114,6 +105,15 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
   /** A field drops its error as soon as she changes it. */
   const edited = (field: Field) => {
     if (errors[field]) setErrors(({ [field]: _, ...rest }) => rest);
+  };
+  /**
+   * Leaving a field checks it, so a mistake shows before she reaches the button. Moving to the eye beside
+   * Password, or to a control that starts over (the tabs, Back), checks nothing: she has not left the form.
+   */
+  const left = (field: Field, value: string) => (e: FocusEvent<HTMLInputElement>) => {
+    if ((e.relatedTarget as HTMLElement | null)?.closest('.pw, .seg, .field-head, [data-restart]')) return;
+    const found = checkAccountFields({ [field]: value });
+    if (found[field]) setErrors((all) => ({ ...all, [field]: found[field] }));
   };
 
   /** Runs one account call: one at a time, with its error shown on its field, or for the whole form. */
@@ -250,6 +250,7 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
                 aria-describedby={errors.email ? 'acc-email-error' : undefined}
                 value={email}
                 onChange={(e) => (setEmail(e.target.value.trim()), edited('email'))}
+                onBlur={left('email', email)}
               />
               <FieldError input="acc-email" text={errors.email} />
             </div>
@@ -271,6 +272,7 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
                   aria-invalid={!!errors.code}
                   aria-describedby={errors.code ? 'acc-code-error' : undefined}
                   value={code}
+                  onBlur={left('code', code)}
                   onChange={(e) => {
                     // No maxLength on the input: a pasted "036 182" keeps all six digits once the space goes.
                     const digits = e.target.value.replace(/\D/g, '').slice(0, CODE_LENGTH);
@@ -322,12 +324,13 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
                   aria-describedby={errors.password ? 'acc-password-error acc-password-help' : 'acc-password-help'}
                   value={password}
                   onChange={(e) => (setPassword(e.target.value), edited('password'))}
+                  onBlur={left('password', password)}
                 />
                 <button
                   type="button"
                   className="pw-toggle"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  title={showPassword ? 'Hide password' : 'Show password'}
+                  data-tip={showPassword ? 'Hide password' : 'Show password'}
                   aria-controls="acc-password"
                   onClick={() => setShowPassword(!showPassword)}
                 >
@@ -366,7 +369,7 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
                 Send a new code
               </button>
             )}
-            <button type="button" className={btn.quiet} onClick={() => (setErrors({}), setStep('form'))}>
+            <button type="button" className={btn.quiet} data-restart onClick={() => (setErrors({}), setStep('form'))}>
               Back
             </button>
           </div>
@@ -378,12 +381,12 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
       <Dialog open={other} onClose={cancelOther} title="This device has another account’s data">
         <p>Replace it with the data from {email}, or cancel and stay signed out.</p>
         <div className="row">
-          <button type="button" className={btn.primary} data-autofocus onClick={cancelOther}>
+          <button type="button" className={btn.secondary} data-autofocus onClick={cancelOther}>
             Cancel
           </button>
           <button
             type="button"
-            className={btn.secondary}
+            className={btn.danger}
             onClick={async () => {
               setOther(false);
               await (await auth()).replaceDeviceData();
@@ -411,18 +414,26 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
             aria-describedby={deleteError ? 'acc-delete-password-error' : undefined}
             value={deletePassword}
             onChange={(e) => (setDeletePassword(e.target.value), setDeleteError(''))}
+            onBlur={(e) => {
+              // Leaving it empty says so, unless she is leaving for Keep my account.
+              if (!deletePassword && !(e.relatedTarget as HTMLElement | null)?.closest('[data-autofocus]')) setDeleteError(NEED_PASSWORD);
+            }}
           />
           <FieldError input="acc-delete-password" text={deleteError} />
         </div>
         <div className="row">
-          <button type="button" className={btn.primary} data-autofocus onClick={closeDelete}>
+          <button type="button" className={btn.secondary} data-autofocus onClick={closeDelete}>
             Keep my account
           </button>
-          {/* Only with a password typed. The dialog stays open, the button turning, until the account is gone. */}
+          {/* With no password typed it says so under the field. The dialog stays open, the button turning, until the account is gone. */}
           <AsyncButton
-            className={btn.secondary}
-            disabled={!deletePassword}
+            className={btn.danger}
             onClick={async () => {
+              if (!deletePassword) {
+                setDeleteError(NEED_PASSWORD);
+                document.getElementById('acc-delete-password')?.focus();
+                return;
+              }
               const r = await (await auth()).deleteAccount(deletePassword);
               if (r.ok) return closeDelete(), announce('Account deleted');
               if (r.field === 'password') {

@@ -58,7 +58,7 @@ export function ProfileEditor({ s, footer }: { s: Settings; footer?: ReactNode }
       {legend(p)}
       <div className="swatches">
         {choicesFor(p, s.avatarBase).map((c) => (
-          <label key={c} className="swatch" title={p.names[c]}>
+          <label key={c} className="swatch" data-tip={p.names[c]}>
             <input
               type="radio"
               name={p.key}

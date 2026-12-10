@@ -22,4 +22,5 @@ svg { display: block; flex: none; }
 [hidden] { display: none !important; }
 input, select, textarea { font: inherit; }
 .num, td.num { font-variant-numeric: tabular-nums; }
+b, strong { font-weight: var(--weight-strong); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }

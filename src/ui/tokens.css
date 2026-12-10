@@ -8,11 +8,11 @@
 :root {
   color-scheme: light;
   /* Kumo's type steps in rem, so the Text size setting scales Kumo components too */
-  --text-xs: 0.75rem; --text-sm: 0.8125rem; --text-base: 0.875rem; --text-lg: 1rem;
-  --text-xl: 1.25rem; --text-2xl: 1.5rem; --text-3xl: 1.875rem; --text-4xl: 2.25rem;
-  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-base: 0.875rem; --text-lg: 1rem;
+  --text-xl: 1.25rem; --text-2xl: 1.5rem; --text-3xl: 2rem; --text-4xl: 2.5rem;
+  --space-3xs: 4px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-micro: 120ms; --dur-short: 200ms;
+  --dur-micro: 100ms; --dur-short: 200ms;
   --z-raised: 10; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500;
   /* the faces, bundled: Schibsted Grotesk for headings, the wordmark and big figures, Instrument Sans for
      everything else, DM Mono for timers, scores and IDs. Kumo's own font tokens point at them too. */
@@ -21,21 +21,20 @@
   --font-num: "DM Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-sans: var(--font-body); --font-mono: var(--font-num); --default-font-family: var(--font-body); --default-mono-font-family: var(--font-num);
   --tracking-display: -0.03em;
-  /* Every type size grows smoothly with the screen: the phone value at 360px, the laptop value at 1440px, no
-     jumps between, and no further: a big monitor keeps the laptop's sizes and gives the extra room to the
-     gutters. A calm app scale: captions 12 to 13, body 14 to 15 at 1.55, names 14.5 to 15.5 at 550, card
-     headings 15 to 16.5 at 600, page titles 19 to 24 at 650. Figures come in two sizes, both 600: the lead
-     figure a screen exists for (the ring, a score) at 26 to 34, the others 19 to 24. */
-  --weight-title: 650; --weight-head: 600; --weight-strong: 550; --weight-medium: 500; --weight-figure: 600;
-  --text-body: clamp(0.875rem, 0.8542rem + 0.0926vw, 0.9375rem); --text-name: clamp(0.9062rem, 0.8854rem + 0.0926vw, 0.9688rem);
-  /* Captions: helper text, labels and the side menu's settings pages */
-  --text-meta: clamp(0.75rem, 0.7292rem + 0.0926vw, 0.8125rem);
-  --text-h1: clamp(1.1875rem, 1.0833rem + 0.4630vw, 1.5rem); --text-h2: clamp(0.9375rem, 0.9062rem + 0.1389vw, 1.0312rem);
-  --text-figure: clamp(1.1875rem, 1.0833rem + 0.4630vw, 1.5rem); --text-figure-lead: clamp(1.625rem, 1.4583rem + 0.7407vw, 2.125rem);
-  --text-stat: clamp(0.9375rem, 0.8958rem + 0.1852vw, 1.0625rem);
-  /* roomy cards, 20px on a phone to 32px on a laptop, with 24px between tiles */
-  --pad-card: clamp(1.25rem, 1rem + 1.111vw, 2rem); --gap-tile: clamp(1rem, 0.9167rem + 0.3704vw, 1.25rem);
-  --gap-section: clamp(1.25rem, 1.1667rem + 0.3704vw, 1.5rem); --pad-page-top: clamp(1rem, 0.6667rem + 1.481vw, 2rem);
+  /* One fixed scale, the same at every width (12, 14, 16, 18, 24, 32, 40): captions 12, secondary text and form
+     labels 14, body and names 16, card headings 18, page titles and figures 24, the lead figure a screen exists
+     for (the ring, a score) 32. Three weights: 400 for text, 500 for names and labels, 600 for headings and
+     figures. */
+  --weight-title: 600; --weight-head: 600; --weight-strong: 500; --weight-medium: 500; --weight-figure: 600;
+  --text-body: 1rem; --text-name: 1rem; --text-secondary: 0.875rem;
+  /* Captions: helper text, dates and counts */
+  --text-meta: 0.75rem;
+  --text-h1: 1.5rem; --text-h2: 1.125rem;
+  --text-figure: 1.5rem; --text-figure-lead: 2rem;
+  --text-stat: 1.125rem;
+  /* On the 8px grid: 16px card padding and gaps on a phone, 24px from 768px up (below). */
+  --pad-card: 1rem; --gap-tile: 1rem;
+  --gap-section: 1.5rem; --pad-page-top: 1rem;
   --radius-control: 8px; --radius-card: 12px; --radius-tile: 16px; --radius-pill: 999px;
   /* The activity grid: five steps from empty (paper-3) to busiest, butter to deep gold. */
   --heat-cell: 0.6875rem; --heat-gap: 3px;
@@ -62,20 +61,23 @@
   --color-warning: oklch(46% 0.12 50); --color-warning-fill: oklch(62% 0.16 45); --color-warning-tint: oklch(95.5% 0.022 65); --color-info-tint: oklch(96% 0.04 95);
   /* behind an open dialog in light mode: a soft, near-neutral dim, never the chocolate ink (it read as red) */
   --color-shade: oklch(25% 0.008 80 / 0.28);
-  /* the 30: the golden yellow header block, one per screen, holding its figure (the quiz bar, the Stats gauge, the score), in chocolate type */
-  --color-inverse: oklch(86% 0.16 88); --color-inverse-ink: oklch(28.3% 0.062 43.5); --color-inverse-muted: oklch(40% 0.06 55); --color-inverse-tint: oklch(80% 0.15 84);
+  /* the header block, one per screen, holding its figure (the quiz bar, the Stats gauge, the score): pale butter,
+     the brand's hue at low strength, so the full gold stays an accent-sized colour, in chocolate type */
+  --color-inverse: oklch(95% 0.055 92); --color-inverse-ink: oklch(28.3% 0.062 43.5); --color-inverse-muted: oklch(40% 0.06 55); --color-inverse-tint: oklch(88.5% 0.1 89);
   /* the primary button: chocolate with a white label, a step darker when pressed */
   --color-button: oklch(28.3% 0.062 43.5); --color-button-deep: oklch(20% 0.045 43); --color-button-ink: oklch(99.7% 0.005 85);
   /* Fixed colours for the golden block, which stays golden with chocolate on it in both themes: its ink, its
      chocolate pills with butter type, and the right/wrong/flag tones that read on gold. */
   --chocolate: oklch(28.3% 0.062 43.5); --chocolate-deep: oklch(20% 0.045 43); --butter: oklch(89.3% 0.12 87.7);
   --on-gold-success: oklch(51.5% 0.109 160.6); --on-gold-error: oklch(53.1% 0.172 25.2); --on-gold-warning: oklch(46% 0.12 50);
-  /* The clay look, everywhere: a 2px outline and a solid shadow under it, no blur, chocolate in the light theme.
-     Drawn with box-shadow, so the outline takes no layout space. A tile you tap rises one step on hover. */
+  /* Three elevations, each a 1px hairline in the ink at 10% before any shadow, and soft shadows under 8%:
+     a card (L1), a raised tile or tooltip (L2), a dialog or menu (L3). Drawn with box-shadow, so the hairline
+     takes no layout space. */
   --color-edge: oklch(28.3% 0.062 43.5); --color-edge-drop: oklch(28.3% 0.062 43.5);
-  --shadow-card: 0 0 0 2px var(--color-edge), 0 4px 0 var(--color-edge-drop);
-  --shadow-raised: 0 0 0 2px var(--color-edge), 0 6px 0 var(--color-edge-drop);
-  --shadow-pop: 0 0 0 2px var(--color-edge), 0 6px 0 var(--color-edge-drop);
+  --color-border-l1: color-mix(in oklab, var(--color-ink) 10%, transparent);
+  --shadow-card: 0 0 0 1px var(--color-border-l1), 0 1px 2px oklch(0% 0 0 / 0.04);
+  --shadow-raised: 0 0 0 1px var(--color-border-l1), 0 4px 12px oklch(0% 0 0 / 0.06);
+  --shadow-pop: 0 0 0 1px var(--color-border-l1), 0 8px 24px oklch(0% 0 0 / 0.07);
   --shadow-bar: 0 1px 3px oklch(0% 0 0 / 0.06), 0 4px 12px -6px oklch(0% 0 0 / 0.06);
   --shadow-bar-up: 0 -1px 3px oklch(0% 0 0 / 0.06), 0 -4px 12px -6px oklch(0% 0 0 / 0.06);
   --shadow-side: 1px 0 3px oklch(0% 0 0 / 0.06), 4px 0 12px -6px oklch(0% 0 0 / 0.06);
@@ -91,6 +93,12 @@
 
   /* print: pure black toner on white bond (plan section 8.3) */
   --print-ink: #000; --print-paper: #fff; --font-print: var(--font-body);
+}
+/* Medium and up (768px): 24px card padding and gaps, more room above the page. */
+@media (min-width: 48rem) {
+  :root {
+    --pad-card: 1.5rem; --gap-tile: 1.5rem; --pad-page-top: 2rem;
+  }
 }
 
 /* Dark theme: Settings offers System (the phone or computer's own setting, as iOS, Android and most apps follow),
@@ -115,6 +123,10 @@
   --color-button: oklch(86% 0.16 88); --color-button-deep: oklch(80% 0.15 84); --color-button-ink: oklch(28.3% 0.062 43.5);
   /* the activity grid deepens in colour rather than lightness, so cream day numbers keep 4.5:1 */
   --heat-1: oklch(31% 0.04 70); --heat-2: oklch(35% 0.07 72); --heat-3: oklch(39% 0.1 75); --heat-4: oklch(43% 0.12 78);
+  /* At night a hairline in the cream ink and a faint light edge on top stand in for the shadows. */
+  --shadow-card: inset 0 1px 0 oklch(100% 0 0 / 0.05), 0 0 0 1px var(--color-border-l1);
+  --shadow-raised: inset 0 1px 0 oklch(100% 0 0 / 0.06), 0 0 0 1px var(--color-border-l1), 0 4px 12px oklch(0% 0 0 / 0.3);
+  --shadow-pop: inset 0 1px 0 oklch(100% 0 0 / 0.08), 0 0 0 1px var(--color-border-l1), 0 8px 24px oklch(0% 0 0 / 0.4);
   --shadow-bar: 0 1px 3px oklch(0% 0 0 / 0.3), 0 4px 12px -6px oklch(0% 0 0 / 0.3);
   --shadow-bar-up: 0 -1px 3px oklch(0% 0 0 / 0.3), 0 -4px 12px -6px oklch(0% 0 0 / 0.3);
   --shadow-side: 1px 0 3px oklch(0% 0 0 / 0.3), 4px 0 12px -6px oklch(0% 0 0 / 0.3);

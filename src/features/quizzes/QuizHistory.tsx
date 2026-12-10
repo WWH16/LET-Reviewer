@@ -1,10 +1,11 @@
 import { Link, useParams } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { Empty } from '../../ui/Empty';
-import { AttemptTable } from '../../ui/AttemptTable';
+import { AttemptHistory, AttemptTable } from '../../ui/AttemptTable';
 import { btn } from '../../ui/btn';
 import { fmtDate } from '../../domain/dates';
 import { subareaName } from '../../domain/subjects';
+import { PARTS } from '../../domain/let-config';
 import type { PastTake } from '../../domain/scoring';
 import type { Quiz } from '../../domain/quiz';
 import { TakeResults } from './TakeResults';
@@ -17,21 +18,20 @@ const quizName = (quizzes: Quiz[], id: string) => {
 };
 
 /** Past takes as an attempts table, each opening that take's results. `showQuiz` names the quiz on each row. */
+const takeRows = (takes: PastTake[], quizzes: Quiz[], showQuiz?: boolean) =>
+  takes.map((t, i) => ({
+    key: t.id,
+    group: quizzes.find((z) => z.id === t.quizId)?.area,
+    to: `/quizzes/results/${encodeURIComponent(t.id)}`,
+    name: showQuiz ? quizName(quizzes, t.quizId) : `Take ${takes.length - i}`,
+    at: t.at,
+    correct: t.correct,
+    total: t.total,
+    pct: pct(t),
+  }));
+
 export function TakeList({ takes, quizzes, showQuiz }: { takes: PastTake[]; quizzes: Quiz[]; showQuiz?: boolean }) {
-  return (
-    <AttemptTable
-      nameHead={showQuiz ? 'Quiz' : 'Take'}
-      rows={takes.map((t, i) => ({
-        key: t.id,
-        to: `/quizzes/results/${encodeURIComponent(t.id)}`,
-        name: showQuiz ? quizName(quizzes, t.quizId) : `Take ${takes.length - i}`,
-        at: t.at,
-        correct: t.correct,
-        total: t.total,
-        pct: pct(t),
-      }))}
-    />
-  );
+  return <AttemptTable nameHead={showQuiz ? 'Quiz' : 'Take'} rows={takeRows(takes, quizzes, showQuiz)} />;
 }
 
 /** Every quiz take, newest first, with the totals across them. */
@@ -72,7 +72,15 @@ export function QuizHistory() {
         </section>
         <section className="tile" aria-labelledby="qh-list">
           <h2 id="qh-list">Every take, newest first</h2>
-          <TakeList takes={takes} quizzes={quizzes} showQuiz />
+          <AttemptHistory
+            nameHead="Quiz"
+            rows={takeRows(takes, quizzes, true)}
+            filter={{
+              label: 'Part',
+              all: 'All parts',
+              groups: [...new Set(quizzes.filter((z) => takes.some((t) => t.quizId === z.id)).map((z) => z.area))].map((a) => [a, PARTS[a].name]),
+            }}
+          />
         </section>
       </div>
     </Page>

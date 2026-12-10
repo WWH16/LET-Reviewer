@@ -16,4 +16,8 @@ export const btn = {
   primary: `${KUMO.secondary} btn btn-primary`,
   secondary: `${KUMO.secondary} btn`,
   quiet: `${KUMO.ghost} btn`,
+  // The confirm of a removal dialog (Remove, Erase, Delete): red, so it never reads as the safe choice (app.css).
+  danger: `${KUMO.ghost} btn btn-danger`,
+  // What opens such a dialog, in a danger zone: red words and edge, so it reads as destructive before the confirm.
+  dangerOutline: `${KUMO.ghost} btn btn-danger-outline`,
 };

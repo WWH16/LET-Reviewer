@@ -1,11 +1,14 @@
 import { useState, type FormEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { useQuestionMap } from '../../db/hooks';
-import { saveSettings } from '../../db/repo';
+import { getSettings, saveSettings } from '../../db/repo';
 import { PARTS, partsFor } from '../../domain/let-config';
 import { counts } from '../../domain/quiz';
 import { subjectId, subjectsOf } from '../../domain/subjects';
 import type { Area, Settings, Subject } from '../../domain/types';
 import { btn } from '../../ui/btn';
+import { useAnnounce } from '../../ui/Status';
+import { FieldError, describedBy } from '../../ui/FieldError';
 import { MajorHint } from './MajorHint';
 
 /**
@@ -41,6 +44,11 @@ export function SubjectsEditor({ s }: { s: Settings }) {
               items={list}
               used={(x) => live.filter((q) => q.area === area && q.subarea === x.id).length}
               onChange={(next) => save(area, next)}
+              onRestore={async (x, at) => {
+                // Undo puts it back where it was, in the list as it is now.
+                const now = subjectsOf(area, (await getSettings()).subjects, live);
+                if (!now.some((y) => y.id === x.id)) save(area, [...now.slice(0, at), x, ...now.slice(at)]);
+              }}
             />
           </section>
         );
@@ -52,7 +60,8 @@ export function SubjectsEditor({ s }: { s: Settings }) {
 
 /**
  * One list of names, read as plain rows: each name with its count, Rename and Remove. Rename opens a field on
- * that row only (Enter saves, Escape cancels); Remove is off while anything uses the name.
+ * that row only (Enter saves, Escape cancels). Remove takes an unused name off at once, with Undo; a name still
+ * in use says why it stays.
  */
 function NameList({
   id,
@@ -60,33 +69,56 @@ function NameList({
   items,
   used,
   onChange,
+  onRestore,
 }: {
   id: string;
   word: string;
   items: Subject[];
   used: (x: Subject) => number;
   onChange: (next: Subject[]) => void;
+  onRestore: (x: Subject, at: number) => void;
 }) {
+  const announce = useAnnounce();
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
+  /** A message about the list itself: a rename that clashes, or a name that cannot go yet. */
   const [error, setError] = useState('');
+  const [addError, setAddError] = useState('');
   const taken = (name: string, except?: string) => items.some((x) => x.id !== except && x.name.toLowerCase() === name.toLowerCase());
+  const newId = `${id}-new`;
+  const listError = `${id}-list-error`;
 
   const add = (e: FormEvent) => {
     e.preventDefault();
     const name = draft.trim();
-    if (!name) return;
-    if (taken(name)) return setError(`${name} is already here.`);
-    setError('');
+    const problem = !name ? `Type a name for the new ${word}.` : taken(name) ? `${name} is already here.` : '';
+    if (problem) {
+      setAddError(problem);
+      document.getElementById(newId)?.focus();
+      return;
+    }
+    setAddError('');
     setDraft('');
     onChange([...items, { id: subjectId(name, new Set(items.map((x) => x.id))), name }]);
+  };
+  const remove = (x: Subject, n: number) => {
+    if (n > 0) return setError(`${x.name} still has ${n} question${n === 1 ? '' : 's'}. Remove its quizzes first.`);
+    setError('');
+    const at = items.findIndex((y) => y.id === x.id);
+    onChange(items.filter((y) => y.id !== x.id));
+    announce(`${x.name} removed`, () => onRestore(x, at));
+  };
+  /** Ends a rename and puts focus back on that subject's Rename button, once its row is live again. */
+  const close = (sid: string) => {
+    flushSync(() => setEditing(null));
+    document.getElementById(`${id}-rename-${sid}`)?.focus();
   };
   const rename = (e: FormEvent<HTMLFormElement>, x: Subject) => {
     e.preventDefault();
     const clean = String(new FormData(e.currentTarget).get('name') ?? '').trim();
     if (clean && clean !== x.name && taken(clean, x.id)) return setError(`${clean} is already here.`);
     setError('');
-    setEditing(null);
+    close(x.id);
     if (clean && clean !== x.name) onChange(items.map((y) => (y.id === x.id ? { ...y, name: clean } : y)));
   };
 
@@ -98,64 +130,76 @@ function NameList({
           {items.map((x) => {
             const n = used(x);
             return (
-              <li key={x.id}>
-                {editing === x.id ? (
+              <li key={x.id} className="name-cell">
+                {/* The row stays in the cell, hidden, under its rename field: the cell keeps its height, so no row moves. */}
+                <div className="spread name-row" inert={editing === x.id}>
+                  <span className="stack-sm">
+                    <span className="subject-name">{x.name}</span>
+                    <span className="meta">{n ? `${n} question${n === 1 ? '' : 's'}` : 'No quizzes yet'}</span>
+                  </span>
+                  <span className="row">
+                    <button type="button" id={`${id}-rename-${x.id}`} className={btn.quiet} aria-label={`Rename ${x.name}`} onClick={() => (setError(''), setEditing(x.id))}>
+                      Rename
+                    </button>
+                    <button type="button" className={btn.quiet} aria-label={`Remove ${x.name}`} onClick={() => remove(x, n)}>
+                      Remove
+                    </button>
+                  </span>
+                </div>
+                {editing === x.id && (
                   <form className="spread name-row" onSubmit={(e) => rename(e, x)}>
                     <input
                       name="name"
                       type="text"
                       aria-label={`New name for ${x.name}`}
+                      aria-invalid={!!error}
+                      aria-describedby={error ? listError : undefined}
                       defaultValue={x.name}
+                      onInput={() => setError('')}
                       autoFocus
-                      onKeyDown={(e) => e.key === 'Escape' && setEditing(null)}
+                      onKeyDown={(e) => e.key === 'Escape' && close(x.id)}
                     />
                     <span className="row">
                       <button type="submit" className={btn.secondary}>
                         Save
                       </button>
-                      <button type="button" className={btn.quiet} onClick={() => setEditing(null)}>
+                      <button type="button" className={btn.quiet} onClick={() => close(x.id)}>
                         Cancel
                       </button>
                     </span>
                   </form>
-                ) : (
-                  <div className="spread name-row">
-                    <span className="stack-sm">
-                      <span className="subject-name">{x.name}</span>
-                      <span className="meta">{n ? `${n} question${n === 1 ? '' : 's'}` : 'No quizzes yet'}</span>
-                    </span>
-                    <span className="row">
-                      <button type="button" className={btn.quiet} aria-label={`Rename ${x.name}`} onClick={() => setEditing(x.id)}>
-                        Rename
-                      </button>
-                      <button
-                        type="button"
-                        className={btn.quiet}
-                        disabled={n > 0}
-                        title={n > 0 ? 'Remove its quizzes first' : undefined}
-                        aria-label={`Remove ${x.name}`}
-                        onClick={() => onChange(items.filter((y) => y.id !== x.id))}
-                      >
-                        Remove
-                      </button>
-                    </span>
-                  </div>
                 )}
               </li>
             );
           })}
         </ul>
       )}
-      <form className="row" onSubmit={add}>
-        <label className="sr-only" htmlFor={`${id}-new`}>
-          New {word}
-        </label>
-        <input id={`${id}-new`} type="text" placeholder={`New ${word}`} value={draft} onChange={(e) => setDraft(e.target.value)} />
-        <button type="submit" className={btn.secondary} disabled={!draft.trim()}>
-          Add {word}
-        </button>
+      {error && (
+        <p id={listError} role="alert" className="field-error">
+          {error}
+        </p>
+      )}
+      <form className="field" onSubmit={add} noValidate>
+        <label htmlFor={newId}>New {word}</label>
+        <div className="row add-row">
+          <input
+            id={newId}
+            type="text"
+            aria-invalid={!!addError}
+            aria-describedby={describedBy(newId, addError)}
+            value={draft}
+            onChange={(e) => (setDraft(e.target.value), setAddError(''))}
+            onBlur={() => {
+              const name = draft.trim();
+              if (name && taken(name)) setAddError(`${name} is already here.`);
+            }}
+          />
+          <button type="submit" className={btn.secondary}>
+            Add {word}
+          </button>
+        </div>
+        <FieldError input={newId} text={addError} />
       </form>
-      {error && <p role="alert">{error}</p>}
     </div>
   );
 }

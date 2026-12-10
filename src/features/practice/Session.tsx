@@ -38,6 +38,8 @@ export function Session() {
   const [take, setTake] = useState<QuizTake | null>(null);
   const [i, setI] = useState(0);
   const [chosen, setChosen] = useState<Key | null>(null);
+  /** Check pressed with no choice yet: says so under the choices until she picks one. */
+  const [needChoice, setNeedChoice] = useState(false);
   const [checked, setChecked] = useState(false);
   const [eliminated, setEliminated] = useState<Set<string>>(new Set());
   const [done, setDone] = useState(false);
@@ -155,6 +157,7 @@ export function Session() {
     setTake(null);
     setI(0);
     setChosen(null);
+    setNeedChoice(false);
     setChecked(false);
     setEliminated(new Set());
     setDone(false);
@@ -202,7 +205,12 @@ export function Session() {
   const correct = chosen === q.answer;
 
   const check = async () => {
-    if (!chosen || checked) return;
+    if (checked) return;
+    if (!chosen) {
+      setNeedChoice(true);
+      document.querySelector<HTMLInputElement>(`input[name="q-${q.id}"]`)?.focus();
+      return;
+    }
     setChecked(true);
     const saved = { ...take, results: [...results, { id: q.id, chosen, correct: chosen === q.answer }], spentMs: Date.now() - startedAt };
     setTake(saved);
@@ -214,6 +222,7 @@ export function Session() {
     const advance = () => {
       setI(i + 1);
       setChosen(null);
+      setNeedChoice(false);
       setChecked(false);
       setEliminated(new Set());
     };
@@ -255,7 +264,7 @@ export function Session() {
             </ol>
           )}
           <div className="quiz-row">
-            <button type="button" className="quiz-close" aria-label="End quiz" title="End quiz" onClick={() => (results.length ? setEnding(true) : setDone(true))}>
+            <button type="button" className="quiz-close" aria-label="End quiz" data-tip="End quiz" onClick={() => (results.length ? setEnding(true) : setDone(true))}>
               <Icon name="cross" size={20} />
             </button>
             <h2 ref={qHeading} tabIndex={-1} className="quiz-count">
@@ -292,7 +301,8 @@ export function Session() {
           lang={q.lang}
           choices={q.choices}
           value={chosen}
-          onChange={(k) => setChosen(k as Key)}
+          describedBy={needChoice && !chosen ? 'need-choice' : undefined}
+          onChange={(k) => (setChosen(k as Key), setNeedChoice(false))}
           locked={checked}
           correct={q.answer}
           eliminated={eliminated}
@@ -306,6 +316,11 @@ export function Session() {
           }
         />
 
+        {needChoice && !chosen && (
+          <p id="need-choice" role="alert" className="field-error">
+            Choose an answer first.
+          </p>
+        )}
         {i === 0 && !checked && (
           <p className="muted">
             The{' '}
@@ -325,7 +340,7 @@ export function Session() {
         <div className="quiz-actions">
           {!checked ? (
             <div className="row">
-              <button type="button" className={btn.primary} disabled={!chosen} onClick={check} aria-keyshortcuts={settings.shortcuts ? 'Enter' : undefined}>
+              <button type="button" className={btn.primary} onClick={check} aria-keyshortcuts={settings.shortcuts ? 'Enter' : undefined}>
                 Check answer
                 {settings.shortcuts && <kbd className="kbd-inline" aria-hidden="true">Enter</kbd>}
               </button>
