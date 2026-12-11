@@ -1387,11 +1387,6 @@ main.form > .stack-lg {
     animation-duration: 1600ms;
   }
 }
-@media (pointer: coarse) {
-  .btn {
-    min-height: 44px;
-  }
-}
 
 /* A source chip (Review center) on the grey tint instead of Kumo's info badge */
 /* ---------- Forms: Kumo's input, with a 3:1 border (a11y) ---------- */
@@ -1565,14 +1560,9 @@ textarea.prose {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
-  min-height: 36px;
+  min-height: 44px;
   font-size: var(--text-base);
   cursor: pointer;
-}
-@media (pointer: coarse) {
-  .check {
-    min-height: 44px;
-  }
 }
 /* Stacked options in a card read as one group, not as separate sections. */
 .tile > .check + .check {
@@ -2241,17 +2231,10 @@ dialog::backdrop {
     animation-timing-function: var(--ease-out);
   }
 }
-/* Switching theme from the toggle: theme.ts grows the new theme as a circle out of the button, so both snapshots
-   hold still and unblended while it does. */
-:root.theme-reveal::view-transition-old(root),
-:root.theme-reveal::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-/* A switch the device makes, or any switch under reduced motion: a short cross-fade, colour only, no movement. */
+/* A theme switch: the page cross-fades from the old colours to the new, opacity only, no movement. */
 :root.theme-fade::view-transition-old(root),
 :root.theme-fade::view-transition-new(root) {
-  animation-duration: var(--dur-micro);
+  animation-duration: var(--dur-short);
   animation-timing-function: var(--ease-out);
 }
 @keyframes icon-turn {

@@ -76,6 +76,8 @@ export function QuizPage() {
           {/* A timed take: she sets the minutes; blank takes the default time for these questions. */}
           <form
             className="field"
+            // The app says what is wrong under the field, not the browser in a bubble.
+            noValidate
             onSubmit={(e) => {
               e.preventDefault();
               const min = Math.max(1, Math.round(Number(minutes)) || pace);

@@ -105,6 +105,8 @@ export function MockSetup() {
       <div className="mock-layout">
         <form
           className="tile"
+          // The app says what is wrong under the field, not the browser in a bubble.
+          noValidate
           onSubmit={(e) => {
             e.preventDefault();
             if (ready) return void start();

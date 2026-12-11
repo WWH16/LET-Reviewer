@@ -25,6 +25,8 @@ export function Welcome({ settings }: { settings: Settings }) {
       <p className="muted">Set your name, avatar and the LET you are taking, then make your first quiz. All of it can change later in Settings.</p>
       <form
         className="stack-lg"
+        // The app says what is wrong under the field, not the browser in a bubble.
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
           if (needsMajor) {
