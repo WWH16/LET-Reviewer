@@ -58,6 +58,7 @@ The choices are shuffled when shown, so never write a choice like "All of the ab
 "None of the above" or "Both A and B".
 For each item, the explanation must say why the answer is right AND why each
 other choice is wrong, and name the source concept (theorist, law, principle).
+In the explanation, name a choice by its words, never by its letter.
 If you are not certain of the correct answer, skip that item.
 Write math as plain text (e.g. "x^2 + 3x - 4 = 0", "3/4").
 

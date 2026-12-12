@@ -930,7 +930,7 @@ a.brand {
   font-weight: 500;
 }
 .form-error > svg {
-  margin-top: var(--space-3xs);
+  margin-top: calc((1lh - 16px) / 2); /* centred on the first line */
 }
 /* A field's own error: red words with the alert icon right under the field, and the field's edge turns red.
    Red is never the only sign: the icon and the words say it too. */
@@ -944,7 +944,7 @@ a.brand {
 }
 .field-error > svg {
   flex: none;
-  margin-top: var(--space-3xs);
+  margin-top: calc((1lh - 16px) / 2); /* centred on the first line */
 }
 .field input[aria-invalid='true'] {
   border-color: var(--color-error);
@@ -1251,8 +1251,10 @@ main.form > .stack-lg {
   position: relative;
   text-decoration: none;
 }
-/* Buttons as on the sign-in card: 44px tall, the card's rounding, a firm label. min-height beats Kumo's fixed height. */
+/* Buttons as on the sign-in card: 44px tall, the card's rounding, a firm label. min-height beats Kumo's fixed height.
+   The label is centred, which shows where a button stretches across a phone. */
 .btn {
+  justify-content: center;
   min-height: 44px;
   border-radius: var(--radius-card);
   font-weight: var(--weight-strong);
@@ -3263,6 +3265,10 @@ label.setting-row {
 .item-nav {
   padding-top: var(--space-md);
 }
+/* A jump stops with the item's number and Flag button clear of the sticky exam bar. */
+.booklet .item h2 {
+  scroll-margin-top: calc(var(--space-lg) + var(--sticky-offset));
+}
 /* The item the keys act on: its number in a filled circle, the same ring on its square. */
 .booklet .item.is-current h2 {
   display: inline-grid;
@@ -3294,9 +3300,11 @@ label.setting-row {
 }
 .sheet-drawer {
   position: fixed;
-  inset: auto 0 calc(var(--tabbar-h) + var(--safe-bottom));
+  /* On the screen's edge: the phone's tab bar is hidden during an exam. */
+  inset: auto 0 0;
   z-index: var(--z-modal);
   max-height: 60vh;
+  padding-bottom: calc(var(--pad-card) + var(--safe-bottom));
   overflow: auto;
   border-radius: var(--radius-card) var(--radius-card) 0 0;
   box-shadow: var(--shadow-pop);

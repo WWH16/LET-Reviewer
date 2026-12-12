@@ -316,11 +316,6 @@ export function Session() {
           }
         />
 
-        {needChoice && !chosen && (
-          <p id="need-choice" role="alert" className="field-error">
-            Choose an answer first.
-          </p>
-        )}
         {i === 0 && !checked && (
           <p className="muted">
             The{' '}
@@ -339,11 +334,19 @@ export function Session() {
             verdict and Next, as Duolingo and Pocket Prep keep their main button in one place. */}
         <div className="quiz-actions">
           {!checked ? (
-            <div className="row">
-              <button type="button" className={btn.primary} onClick={check} aria-keyshortcuts={settings.shortcuts ? 'Enter' : undefined}>
-                Check answer
-                {settings.shortcuts && <kbd className="kbd-inline" aria-hidden="true">Enter</kbd>}
-              </button>
+            <div className="stack-sm">
+              {/* Beside the button she pressed: on phones the choices' end is out of sight behind this bar. */}
+              {needChoice && !chosen && (
+                <p id="need-choice" role="alert" className="field-error">
+                  Choose an answer first.
+                </p>
+              )}
+              <div className="row">
+                <button type="button" className={btn.primary} onClick={check} aria-keyshortcuts={settings.shortcuts ? 'Enter' : undefined}>
+                  Check answer
+                  {settings.shortcuts && <kbd className="kbd-inline" aria-hidden="true">Enter</kbd>}
+                </button>
+              </div>
             </div>
           ) : (
             <div className={correct ? 'feedback stack is-right' : 'feedback stack is-wrong'}>

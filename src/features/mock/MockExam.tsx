@@ -227,7 +227,7 @@ export function MockExam() {
     },
   };
   const [restored, setRestored] = useState<string | null>(null);
-  // One-at-a-time view: the item on screen. Until she moves, it is the first item with no answer.
+  // One-at-a-time view: the item on screen. Until she moves or answers, it is the first item with no answer.
   const [picked, setAt] = useState<number | null>(null);
   const submitting = useRef(false);
 
@@ -293,7 +293,7 @@ export function MockExam() {
 
   const one = settings.oneAtATime;
   const firstOpen = exam.itemIds.findIndex((_, i) => !(String(i + 1) in exam.answers));
-  const at = Math.min(total, picked ?? (firstOpen === -1 ? total : firstOpen + 1));
+  const at = Math.min(total, picked ?? current ?? (firstOpen === -1 ? total : firstOpen + 1));
   // One at a time shows `at`; the booklet's current item is the one she last moved to, else the first unanswered.
   const cur = one ? at : Math.min(total, current ?? at);
   const goTo = (n: number) => {
@@ -402,7 +402,7 @@ export function MockExam() {
       <button type="button" className={btn.secondary} onClick={nextFlagged} disabled={!exam.flags.length} aria-keyshortcuts={settings.shortcuts ? 'Shift+F' : undefined}>
         Next flagged
       </button>
-      <button type="button" className={btn.secondary} aria-pressed={one} onClick={() => saveSettings({ oneAtATime: !one })}>
+      <button type="button" className={btn.secondary} aria-pressed={one} onClick={() => (setAt(cur), saveSettings({ oneAtATime: !one }))}>
         One at a time
       </button>
     </>
