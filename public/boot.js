@@ -10,7 +10,7 @@
   } catch (e) {}
   var dark = p === 'dark' || (p !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#1C1512' : '#FAF9F5');
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#281e2b' : '#fffdfa');
 })();
 
 // Text size is always the default now that Display is gone: drop a size saved by an older version.

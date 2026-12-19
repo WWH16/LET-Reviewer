@@ -48,16 +48,16 @@ export default defineConfig({
         description: 'Offline practice for the Licensure Examination for Teachers',
         display: 'standalone',
         start_url: '.',
-        background_color: '#FAF9F5',
-        theme_color: '#FAF9F5',
+        background_color: '#f6f3ed',
+        theme_color: '#fffdfa',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      // Latin-ext font files are left out of the offline cache: English and Filipino need only latin.
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2,png,svg}'], globIgnores: ['**/*-ext-*.woff2'] },
+      // Only the latin font files go in the offline cache: English and Filipino need no others.
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2,png,svg}'], globIgnores: ['**/*-{latin-ext,vietnamese,cyrillic,cyrillic-ext,greek}-*.woff2'] },
     }),
   ],
 });

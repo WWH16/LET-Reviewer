@@ -1,9 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createHashRouter, RouterProvider } from 'react-router-dom';
-import '@fontsource-variable/schibsted-grotesk/wght.css';
-import '@fontsource-variable/instrument-sans/wght.css';
-import '@fontsource/dm-mono/400.css';
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
+import '@fontsource-variable/dm-sans/wght.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource/ibm-plex-mono/latin-600.css';
 import '../ui/app.css';
 import { App } from './App';
 import { StatusProvider } from '../ui/Status';

@@ -1,0 +1,292 @@
+/* Kiln — generated from tokens.json */
+:root, [data-theme="light"] {
+  --surface: #fffdfa;
+  --surface-alt: #f6f3ed;
+  --surface-band: #f0eae1;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f1e8dd;
+  --surface-hover: #fffaf5;
+  --surface-inverse: #211924;
+  --border: #e3dbd0;
+  --border-strong: #c7b7a9;
+  --border-choice: #ccbcad;
+  --border-hover: #cbb7a6;
+  --track: #e7ded3;
+  --ink: #201d1a;
+  --ink-muted: #625952;
+  --ink-disabled: #796f67;
+  --ink-inverse: #fff5f6;
+  --ink-inverse-muted: #ded0de;
+  --accent: #ad3c27;
+  --accent-hover: #87311f;
+  --accent-bright: #bd4c34;
+  --on-accent: #ffffff;
+  --accent-text: #ad3c27;
+  --accent-border: #cd9e8a;
+  --coral: #f09983;
+  --coral-hover: #ffb29f;
+  --on-coral: #281920;
+  --coral-text: #f8ad9c;
+  --coral-dot: #f08b72;
+  --inverse-link: #f8c5b5;
+  --inverse-border: #685668;
+  --inverse-hover-fill: #392c3c;
+  --inverse-hover-border: #9c789b;
+  --hover-fill: #f6ede5;
+  --hover-fill-strong: #efe6dc;
+  --accent-soft: #f4ddd4;
+  --accent-soft-ink: #923b2b;
+  --plum-soft: #eae1f0;
+  --plum-ink: #654777;
+  --olive-soft: #e8ebd8;
+  --olive-ink: #526237;
+  --success: #3b6129;
+  --success-soft: #e9f0df;
+  --success-border: #688754;
+  --retry-soft: #ffebe1;
+  --danger: #a12d24;
+  --notice-ink: #732e22;
+  --notice-soft: #faebe4;
+  --notice-border: #ead2c6;
+  --focus: #7d52bc;
+  --scrim: #211924a8;
+  --olive-button: #e7eedf;
+  --olive-button-border: #d1dfc4;
+  --olive-button-ink: #324c2d;
+  --game-paper: #fcfaf6;
+  --game-line: #ded7ce;
+  --game-rust: #ad4028;
+  --game-green: #405626;
+  --game-done: #596e3e;
+  --game-choice: #fffdfa;
+  --game-selected: #fff2ea;
+  --game-correct: #edf1e4;
+  --game-correct-border: #748255;
+  --game-radio: #80766f;
+  --game-retry: #f7e9e1;
+  --game-retry-ink: #733221;
+  --game-hint: #faf0db;
+  --game-hint-bar: #bd8736;
+  --game-memory: #f2edf5;
+  --game-memory-border: #dad5e0;
+  --game-memory-title: #4d3c59;
+  --game-memory-cell: #fcfaff;
+  --game-code-bg: #28212e;
+  --game-code-line: #473d4d;
+  --game-code-heading: #e1d3e4;
+  --game-code-ink: #f8edf7;
+  --game-code-ln: #b2a3bb;
+  --game-code-keyword: #d0aefe;
+  --game-code-string: #d6e3a6;
+  --game-code-number: #f6b894;
+  --game-code-dot-1: #db876f;
+  --game-code-dot-2: #aa8fb3;
+  --game-code-dot-3: #899a74;
+  --game-row: #332a3a;
+  --game-row-border: #52455b;
+  --game-order: #463952;
+  --game-order-border: #746582;
+  --game-order-ink: #f4eafb;
+  --game-order-hover: #635171;
+  --game-order-focus: #d0aefe;
+  --state-bg: #302535;
+  --state-title: #f0dced;
+  --state-cell: #3b2d40;
+  --state-cell-border: #685369;
+  --state-dt: #e5cee5;
+  --state-dd: #f9eefa;
+  --state-accent: #4c354e;
+  --state-accent-border: #9870a1;
+  --state-warn: #53353d;
+  --state-warn-border: #ac6b71;
+  --state-good: #3c4134;
+  --state-good-border: #89966c;
+  --state-good-ink: #e0edbe;
+  --code-bg: #281e2b;
+  --code-surface: #302533;
+  --code-header-line: #49384a;
+  --code-border: #4f3d51;
+  --code-frame: #654d67;
+  --code-ink: #f5eaf9;
+  --code-line-number: #c1acc0;
+  --code-line-active: #483547;
+  --code-marker: #f29b83;
+  --code-keyword: #d4b6ff;
+  --code-string: #f8b499;
+  --code-number: #e8d08a;
+  --code-comment: #c1aec0;
+  --code-tag: #f6b5a6;
+  --code-tag-border: #694d5b;
+  --code-output-bg: #362b38;
+  --code-output-label: #d2bdd2;
+  --code-output: #d6e6a7;
+  --code-chip-bg: #533b49;
+  --code-chip-ink: #f8b9a9;
+  --code-step-bg: #4b3a50;
+  --code-step-ink: #f6dfef;
+  --code-step-border: #694b62;
+  --code-step-hover: #604761;
+  --code-note: #decbdf;
+  --code-ok: #bdd284;
+  --code-explain-bg: #352837;
+  --code-step-label: #f5b4a1;
+  --code-button-bg: #3a2e3d;
+  --code-button-border: #685368;
+  --code-button-ink: #f7ecf8;
+  --code-button-hover: #523c54;
+  --code-button-disabled: #bdadbd;
+  --code-dot-1: #ef9c86;
+  --code-dot-2: #b98eae;
+  --code-dot-3: #9da978;
+  --shadow-card: 0 2px 4px #55392608;
+  --shadow-card-hover: 0 4px 12px #55392612;
+  --shadow-dialog: 0 1rem 4rem #21192464;
+  --shadow-window: 0 1.5rem 3rem #130e19a6;
+  --shadow-media: 0 0.6rem 1.6rem #2119241c;
+}
+[data-theme="dark"] {
+  --surface: #281e2b;
+  --surface-alt: #211924;
+  --surface-band: #2b2130;
+  --surface-raised: #302533;
+  --surface-sunken: #362b38;
+  --surface-hover: #302533;
+  --surface-inverse: #302533;
+  --border: #503e52;
+  --border-strong: #8a7189;
+  --border-choice: #8a7189;
+  --border-hover: #9c789b;
+  --track: #483547;
+  --ink: #f7edf8;
+  --ink-muted: #ded0de;
+  --ink-disabled: #bdadbd;
+  --ink-inverse: #fff5f6;
+  --ink-inverse-muted: #ded0de;
+  --accent: #f09983;
+  --accent-hover: #ffb29f;
+  --accent-bright: #f29b83;
+  --on-accent: #281920;
+  --accent-text: #f8ad9c;
+  --accent-border: #a8858a;
+  --coral: #f09983;
+  --coral-hover: #ffb29f;
+  --on-coral: #281920;
+  --coral-text: #f8ad9c;
+  --coral-dot: #f08b72;
+  --inverse-link: #f8c5b5;
+  --inverse-border: #8a7189;
+  --inverse-hover-fill: #392c3c;
+  --inverse-hover-border: #9c789b;
+  --hover-fill: #392c3c;
+  --hover-fill-strong: #3b2d40;
+  --accent-soft: #533b49;
+  --accent-soft-ink: #f8b9a9;
+  --plum-soft: #4b3a50;
+  --plum-ink: #d4b6ff;
+  --olive-soft: #3d4430;
+  --olive-ink: #bdd284;
+  --success: #bdd284;
+  --success-soft: #3a4530;
+  --success-border: #8ea66b;
+  --retry-soft: #4a2a2e;
+  --danger: #ff8fa8;
+  --notice-ink: #f8c5b5;
+  --notice-soft: #3d2b33;
+  --notice-border: #694d5b;
+  --focus: #d4b6ff;
+  --scrim: #0a060cb8;
+  --olive-button: #3a4530;
+  --olive-button-border: #5d6e4a;
+  --olive-button-ink: #d6e6a7;
+  --game-paper: #302533;
+  --game-line: #4f3d51;
+  --game-rust: #f29b83;
+  --game-green: #bdd284;
+  --game-done: #8ea66b;
+  --game-choice: #281e2b;
+  --game-selected: #4a2a2e;
+  --game-correct: #3a4530;
+  --game-correct-border: #8ea66b;
+  --game-radio: #b2a3bb;
+  --game-retry: #4a2a2e;
+  --game-retry-ink: #f8c5b5;
+  --game-hint: #3d3424;
+  --game-hint-bar: #d9a95a;
+  --game-memory: #302535;
+  --game-memory-border: #4f3d51;
+  --game-memory-title: #e1d3e4;
+  --game-memory-cell: #3b2d40;
+  --shadow-card: 0 2px 4px #00000033;
+  --shadow-card-hover: 0 4px 12px #00000059;
+  --shadow-dialog: 0 1rem 4rem #000000a6;
+  --shadow-window: 0 1.5rem 3rem #000000a6;
+  --shadow-media: 0 0.6rem 1.6rem #00000059;
+}
+:root {
+  --gap-icon: 0.38em;
+  --gap-button: 0.6em;
+  --gap-field: 0.24rem;
+  --gap-form: 0.6rem;
+  --gap-actions: 0.75rem;
+  --gap-card: 0.85rem;
+  --gap-nav: 1.55rem;
+  --gap-header: 2.5rem;
+  --gap-heading: 1.45rem;
+  --pad-card: 1.15rem;
+  --pad-dialog: 1.45rem;
+  --pad-section: 3.35rem;
+  --pad-section-end: 3.65rem;
+  --pad-hero: 3.8rem;
+  --pad-hero-end: 4rem;
+  --gutter: 36px;
+  --radius-tag: 0.3rem;
+  --radius-sm: 0.38rem;
+  --radius-md: 0.48rem;
+  --radius-choice: 0.5rem;
+  --radius-callout: 0.6rem;
+  --radius-card: 0.75rem;
+  --radius-dialog: 0.8rem;
+  --radius-panel: 0.85rem;
+  --radius-window: 0.9rem;
+  --radius-pill: 1rem;
+  --size-control: 2.9rem;
+  --size-control-sm: 2.34rem;
+  --size-segment: 2.26rem;
+  --size-field: 2.6rem;
+  --size-icon-tile: 2.13rem;
+  --size-brand-mark: 1.95rem;
+  --size-chip: 2rem;
+  --size-close: 1.8rem;
+  --size-header: 4.3rem;
+  --size-content: 1136px;
+  --size-page: 1010px;
+  --size-dialog: 27rem;
+  --size-callout: 49rem;
+  --size-card-min: 10.9rem;
+  --size-progress: 5.3rem;
+  --font-display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, monospace;
+}
+.display { font-family: var(--font-display); font-size: 6.55rem; line-height: 0.94; font-weight: 800; letter-spacing: -0.075em; }
+.h1 { font-family: var(--font-display); font-size: 4.6rem; line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; }
+.page-title { font-family: var(--font-display); font-size: 3.55rem; line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; }
+.h2 { font-family: var(--font-display); font-size: 2.75rem; line-height: 1.05; font-weight: 750; letter-spacing: -0.035em; }
+.subhead { font-family: var(--font-display); font-size: 1.65rem; line-height: 1.05; font-weight: 750; letter-spacing: -0.035em; }
+.h3 { font-family: var(--font-display); font-size: 1.43rem; line-height: 1.05; font-weight: 750; letter-spacing: -0.035em; }
+.callout-title { font-family: var(--font-display); font-size: 1.3rem; line-height: 1.05; font-weight: 750; letter-spacing: -0.035em; }
+.wordmark { font-family: var(--font-display); font-size: 1.15rem; line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; }
+.lead { font-family: var(--font-sans); font-size: 1.1rem; line-height: 1.55; font-weight: 400; }
+.body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.55; font-weight: 400; }
+.body-sm { font-family: var(--font-sans); font-size: 0.89rem; line-height: 1.55; font-weight: 400; }
+.nav { font-family: var(--font-sans); font-size: 0.92rem; line-height: 1.55; font-weight: 700; }
+.label { font-family: var(--font-sans); font-size: 0.9rem; line-height: 1.55; font-weight: 700; }
+.button { font-family: var(--font-sans); font-size: 0.93rem; line-height: 1.28; font-weight: 700; }
+.action { font-family: var(--font-sans); font-size: 0.82rem; line-height: 1.55; font-weight: 700; }
+.caption { font-family: var(--font-sans); font-size: 0.85rem; line-height: 1.55; font-weight: 400; }
+.small { font-family: var(--font-sans); font-size: 0.75rem; line-height: 1.55; font-weight: 400; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.72rem; line-height: 1.5; font-weight: 600; letter-spacing: 0.115em; }
+.meta { font-family: var(--font-mono); font-size: 0.68rem; line-height: 1.35; font-weight: 500; }
+.code { font-family: var(--font-mono); font-size: 0.87rem; line-height: 1.63; font-weight: 400; }
+.code-header { font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.35; font-weight: 500; }
+.segment { font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.35; font-weight: 600; }
