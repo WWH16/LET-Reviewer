@@ -81,15 +81,19 @@ export function ResumeRow({ item, primary }: { item: UnfinishedItem; primary?: b
         <Link className="resume-name" to={item.to}>
           {item.name}
         </Link>
-        {!item.printed && (
-          <span className="meter" role="img" aria-label={`${item.answered} of ${item.total} answered`}>
-            <span style={{ width: `${item.total ? (item.answered / item.total) * 100 : 0}%` }} />
+        {item.printed ? (
+          <span className="caption">
+            {item.kind} · printed · enter the answers from the sheet to grade it
+          </span>
+        ) : (
+          <span className="kn-progress">
+            <progress value={item.answered} max={item.total} aria-label={`Progress in ${item.name}`} />
+            {item.answered} of {item.total} answered
           </span>
         )}
         <span className="caption">
-          {item.kind}
-          {item.printed ? ', printed: enter the answers from the sheet to grade it' : `, ${item.answered} of ${item.total} answered`}
-          {item.timed ? ', timed' : ''}. Left {fmtDateTime(item.at)}.
+          {item.printed ? '' : `${item.kind} · `}
+          {item.timed ? 'timed · ' : ''}left {fmtDateTime(item.at)}
         </span>
       </div>
       <div className="row">

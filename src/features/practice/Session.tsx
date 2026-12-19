@@ -252,123 +252,117 @@ export function Session() {
 
   return (
     <Page title={title} titleHidden>
-      <div className="stack">
-        {/* The quiz bar: one segment per question (green right, red wrong, white the current one), the close
-            button, the count and, on a timed quiz, the clock. */}
-        <div className="quiz-bar">
-          {items.length > 1 && (
-            <ol className="quiz-steps" aria-hidden="true">
-              {items.map((id, k) => (
-                <li key={id} className={k < results.length ? (results[k].correct ? 'is-right' : 'is-wrong') : k === i ? 'is-now' : undefined} />
-              ))}
-            </ol>
-          )}
-          <div className="quiz-row">
-            <button type="button" className="quiz-close" aria-label="End quiz" data-tip="End quiz" onClick={() => (results.length ? setEnding(true) : setDone(true))}>
+      <div className="kn-game quiz">
+        {/* Where she is: the way out, the count, the score or the clock, and one bar per question. */}
+        <div className="kn-game-status">
+          <span className="quiz-where">
+            <button type="button" className={`${btn.quiet} icon-btn`} aria-label="End quiz" data-tip="End quiz" onClick={() => (results.length ? setEnding(true) : setDone(true))}>
               <Icon name="cross" />
             </button>
-            <h2 ref={qHeading} tabIndex={-1} className="quiz-count">
-              {items.length > 1 ? (
-                <>
-                  Question <span className="num">{i + 1}</span> / <span className="num">{items.length}</span>
-                </>
-              ) : (
-                title
-              )}
-            </h2>
-            {timed ? (
-              <span className={`quiz-timer num ${leftMs < 60000 ? 'is-low' : ''}`} role="timer" aria-label={`Time left ${mmss(leftMs)}`}>
+            <span>
+              Question {i + 1} of {items.length}
+            </span>
+          </span>
+          <strong className="quiz-score">
+            {timed && (
+              <span className={`quiz-timer ${leftMs < 60000 ? 'is-low' : ''}`} role="timer" aria-label={`Time left ${mmss(leftMs)}`}>
                 <Icon name="timer" /> {mmss(leftMs)}
               </span>
-            ) : (
-              <span className="quiz-timer" />
             )}
-          </div>
+            <span>Score {results.filter((r) => r.correct).length}</span>
+          </strong>
+          {items.length > 1 && (
+            <div className="kn-game-progress" aria-hidden="true" style={{ gap: items.length > 30 ? 1 : undefined }}>
+              {items.map((id, k) => (
+                <span key={id} data-state={k < results.length ? 'done' : k === i ? 'current' : undefined} />
+              ))}
+            </div>
+          )}
         </div>
-        <div className="row">
-          <span className="caption">
-            {subareaName(q.subarea)}
-          </span>
-        </div>
 
-        <Stem id={`stem-${q.id}`} lang={q.lang} text={q.stem} />
-        {q.media && <p className="kn-notice">Figure: {q.media.alt}</p>}
+        <div className="kn-game-round">
+          <p className="kn-eyebrow">{subareaName(q.subarea)}</p>
+          <h2 ref={qHeading} tabIndex={-1} className="sr-only">
+            Question {i + 1} of {items.length}
+          </h2>
+          <Stem id={`stem-${q.id}`} lang={q.lang} text={q.stem} />
+          {q.media && <p className="kn-notice">Figure: {q.media.alt}</p>}
 
-        <ChoiceGroup
-          key={q.id}
-          name={`q-${q.id}`}
-          labelledBy={`stem-${q.id}`}
-          lang={q.lang}
-          choices={q.choices}
-          value={chosen}
-          describedBy={needChoice && !chosen ? 'need-choice' : undefined}
-          onChange={(k) => (setChosen(k as Key), setNeedChoice(false))}
-          locked={checked}
-          correct={q.answer}
-          eliminated={eliminated}
-          onToggleEliminate={(k) =>
-            setEliminated((s) => {
-              const n = new Set(s);
-              if (n.has(k)) n.delete(k);
-              else n.add(k);
-              return n;
-            })
-          }
-        />
+          <ChoiceGroup
+            key={q.id}
+            name={`q-${q.id}`}
+            labelledBy={`stem-${q.id}`}
+            lang={q.lang}
+            choices={q.choices}
+            value={chosen}
+            describedBy={needChoice && !chosen ? 'need-choice' : undefined}
+            onChange={(k) => (setChosen(k as Key), setNeedChoice(false))}
+            locked={checked}
+            correct={q.answer}
+            eliminated={eliminated}
+            onToggleEliminate={(k) =>
+              setEliminated((s) => {
+                const n = new Set(s);
+                if (n.has(k)) n.delete(k);
+                else n.add(k);
+                return n;
+              })
+            }
+          />
 
-        {i === 0 && !checked && (
-          <p className="muted">
-            The{' '}
-            <span className="inline-icon">
-              <Icon name="strike" />
-            </span>
-            <span className="sr-only">Eliminate</span> button beside a choice crosses it out while you think.
-          </p>
-        )}
-        {settings.shortcuts && i === 0 && !checked && (
-          <p className="kbd-hint label">
-            <kbd>A</kbd> to <kbd>D</kbd> or <kbd>1</kbd> to <kbd>4</kbd> choose. <kbd>Enter</kbd> checks, then goes next.
-          </p>
-        )}
-        {/* The answer's actions come last: on phones they pin to the bottom of the screen, Check turning into the
-            verdict and Next, as Duolingo and Pocket Prep keep their main button in one place. */}
-        <div className="quiz-actions">
-          {!checked ? (
-            <div className="stack-sm">
-              {/* Beside the button she pressed: on phones the choices' end is out of sight behind this bar. */}
-              {needChoice && !chosen && (
-                <p id="need-choice" role="alert" className="kn-error">
-                  Choose an answer first.
-                </p>
-              )}
-              <div className="row">
+          {/* What the check says, then the buttons. On phones both stay in sight at the bottom of the screen. */}
+          <div className="quiz-actions">
+            {checked && (
+              <div className="kn-game-feedback" data-outcome={correct ? 'correct' : undefined}>
+                <h3 ref={fbHeading} tabIndex={-1}>
+                  <Icon name={correct ? 'check' : 'cross'} />
+                  {correct ? 'Correct' : `Not quite. The answer is ${q.answer}.`}
+                </h3>
+                <p lang={q.lang}>{q.explanation || 'No explanation saved for this question.'}</p>
+                <p className="sr-only">The choices are locked.</p>
+              </div>
+            )}
+            {/* Beside the button she pressed: on phones the choices' end is out of sight behind this bar. */}
+            {needChoice && !chosen && (
+              <p id="need-choice" role="alert" className="kn-error">
+                <Icon name="alert" /> Choose an answer first.
+              </p>
+            )}
+            <div className="kn-game-actions">
+              {checked ? (
+                <>
+                  <button type="button" className={btn.primary} onClick={next} aria-keyshortcuts={settings.shortcuts ? 'Enter' : undefined}>
+                    {isLast ? 'See results' : 'Next question'}
+                    {settings.shortcuts && <kbd className="kbd-inline" aria-hidden="true">Enter</kbd>}
+                  </button>
+                  {/* A wrong key from Claude would mark every retake wrong, so the fix is one tap away. */}
+                  <Link className={btn.quiet} to={`/question/${encodeURIComponent(q.id)}`}>
+                    Edit this question
+                  </Link>
+                </>
+              ) : (
                 <button type="button" className={btn.primary} onClick={check} aria-keyshortcuts={settings.shortcuts ? 'Enter' : undefined}>
                   Check answer
                   {settings.shortcuts && <kbd className="kbd-inline" aria-hidden="true">Enter</kbd>}
                 </button>
-              </div>
+              )}
             </div>
-          ) : (
-            <div className={correct ? 'feedback stack is-right' : 'feedback stack is-wrong'}>
-              <h3 ref={fbHeading} tabIndex={-1} className={correct ? "stamp" : "stamp is-miss"}>
-                <Icon name={correct ? 'check' : 'cross'} />
-                {correct ? 'Correct' : `Incorrect. The answer is ${q.answer}.`}
-              </h3>
-              <p lang={q.lang}>{q.explanation || 'No explanation saved for this question.'}</p>
-              <p className="sr-only">The choices are locked.</p>
-              <div className="row">
-                <button type="button" className={btn.primary} onClick={next} aria-keyshortcuts={settings.shortcuts ? 'Enter' : undefined}>
-                  {isLast ? 'See results' : 'Next'}
-                  {settings.shortcuts && <kbd className="kbd-inline" aria-hidden="true">Enter</kbd>}
-                </button>
-                {/* A wrong key from Claude would mark every retake wrong, so the fix is one tap away. */}
-                <Link className={btn.quiet} to={`/question/${encodeURIComponent(q.id)}`}>
-                  Edit this question
-                </Link>
-              </div>
-            </div>
-          )}
+          </div>
         </div>
+
+        {i === 0 && !checked && (
+          <div className="stack-sm caption quiz-tips">
+            <p>
+              The <Icon name="strike" />
+              <span className="sr-only">Eliminate</span> button beside a choice crosses it out while you think.
+            </p>
+            {settings.shortcuts && (
+              <p className="kbd-hint">
+                <kbd>A</kbd> to <kbd>D</kbd> or <kbd>1</kbd> to <kbd>4</kbd> choose. <kbd>Enter</kbd> checks, then goes next.
+              </p>
+            )}
+          </div>
+        )}
       </div>
       <Dialog open={ending} onClose={() => setEnding(false)} title="End this quiz?">
         <p>

@@ -129,7 +129,7 @@ export function MockResults() {
           The subjects sit under it. */}
       <section className="tile summary-strip" aria-labelledby="mr-score">
         <div className="stack-sm">
-          <h2 id="mr-score" className="label">
+          <h2 id="mr-score" className="kn-eyebrow">
             {PARTS[exam.part].name}, {exam.form === 'digital' ? 'digital' : 'printed'} exam
           </h2>
           <p ref={scoreRef} tabIndex={-1} className="score">

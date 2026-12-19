@@ -39,7 +39,7 @@ export function TakeResults({
     <>
       <section className="tile summary-strip" aria-labelledby="tr-score">
         <div className="stack-sm">
-          <h2 id="tr-score" className="label">
+          <h2 id="tr-score" className="kn-eyebrow">
             {heading}
           </h2>
           <p ref={scoreRef} tabIndex={-1} className="score">

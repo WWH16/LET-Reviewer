@@ -1235,3 +1235,109 @@ kbd {
 .otp:has([aria-invalid='true']) .otp-box {
   border-color: var(--danger);
 }
+
+/* ---------- Taking a quiz: Kiln's game screen ---------- */
+.kn-game-status {
+  align-items: center;
+}
+.quiz-where,
+.quiz-score,
+.quiz-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.quiz-where,
+.quiz-score {
+  gap: 0.9em;
+}
+.quiz-timer {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.quiz-timer.is-low {
+  color: var(--danger);
+}
+.kn-game-round .kn-eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+}
+.quiz-actions {
+  display: grid;
+  gap: 0.8em;
+}
+.kn-game-feedback h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font: 700 1rem/1.4 var(--font-sans);
+  letter-spacing: 0;
+}
+.quiz-tips {
+  margin-top: 1rem;
+}
+.quiz-tips svg {
+  display: inline-block;
+  vertical-align: -0.18em;
+}
+/* On phones the verdict and the buttons stay at the bottom of the screen, where the thumb is. */
+@media (max-width: 700px) {
+  .quiz-actions {
+    position: sticky;
+    bottom: 0;
+    max-height: 60dvh;
+    margin: 0 calc(-1 * clamp(1rem, 3vw, 2rem)) calc(-1 * clamp(1rem, 3vw, 2rem));
+    padding: 0.8rem clamp(1rem, 3vw, 2rem) calc(0.8rem + var(--safe-bottom));
+    overflow-y: auto;
+    border-top: 1px solid var(--game-line);
+    border-radius: 0 0 1.1rem 1.1rem;
+    background: var(--game-paper);
+  }
+  .kn-game-actions > .kn-btn--primary {
+    flex: 1 1 100%;
+  }
+}
+
+/* ---------- Unfinished quizzes and exams ---------- */
+.resume-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+.resume-text {
+  flex: 1 1 16rem;
+}
+.resume-name {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.resume-name:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+/* ---------- Quiz pages ---------- */
+.questions-table :is(th, td):first-child {
+  width: 2.75rem;
+}
+.summary-strip .kn-field {
+  max-width: 22rem;
+}
+@media (min-width: 701px) {
+  .bento > .quiz-takes {
+    order: 2;
+  }
+}
+@media (min-width: 701px) {
+  .prompt-tile {
+    align-self: stretch;
+  }
+  .prompt-tile > .kn-field {
+    flex: 1;
+    grid-template-rows: auto 1fr auto;
+    align-content: stretch;
+  }
+}

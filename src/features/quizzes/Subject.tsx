@@ -45,7 +45,7 @@ export function Subject() {
     <Page title={title} wide crumbs={[{ to: '/quizzes', label: 'Quizzes' }]}>
       <section className="tile summary-strip" aria-labelledby="sb-sum">
         <div className="stack-sm">
-          <h2 id="sb-sum" className="label">
+          <h2 id="sb-sum" className="kn-eyebrow">
             {partLine}
           </h2>
           <dl className="stat-row">
@@ -98,7 +98,7 @@ export function Subject() {
                   <th scope="row">
                     <Link to={`/quiz/${encodeURIComponent(z.id)}`}>{z.name}</Link>
                     <span className="caption">
-                      {count(z.questions.length, 'question')}, made {fmtDate(z.createdAt)}
+                      {count(z.questions.length, 'question')} · made {fmtDate(z.createdAt)}
                     </span>
                   </th>
                   <td className="num">{last ? `${last.correct} / ${last.total}` : <span className="caption">Not taken</span>}</td>

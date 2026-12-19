@@ -197,10 +197,10 @@ export function NewQuiz() {
         </p>
       )}
       <div className="bento">
-      <section className="tile stack quiz-pick span-3" aria-labelledby="nq-1">
+      <section className="tile span-3" aria-labelledby="nq-1">
         <h2 id="nq-1">1. Pick the subject and topic</h2>
         <MajorHint level={settings.level} />
-        <div className="quiz-pick-fields">
+        <div className="kn-form">
           <div className="kn-field">
             <label htmlFor="nq-area">Part</label>
             <Select
@@ -260,7 +260,7 @@ export function NewQuiz() {
             </div>
           ) : (
             <div className="kn-field">
-              <span className="label">Subject</span>
+              <span>Subject</span>
               {/* The button sits where the select would, so it lines up with Part; the note hangs below like a help line. */}
               <div>
                 <button type="button" id="nq-add" className={btn.secondary} onClick={openAdd} aria-describedby={describedBy('nq-add', subError, 'nq-sub-help')}>
@@ -309,11 +309,11 @@ export function NewQuiz() {
           </div>
           {/* Its own row: a topic is a phrase, wider than the count's narrow track. Copy prompt waits for it. */}
           {/* First, so the field below already reads right for the choice. The chat reads the file, not the app. */}
-          <label className="kn-check quiz-pick-topic">
+          <label className="kn-check">
             <input type="checkbox" checked={fromFile} onChange={(e) => (setFromFile(e.target.checked), setTopicError(''))} />
             Questions from a file I&rsquo;ll attach in the chat
           </label>
-          <div className="kn-field quiz-pick-topic">
+          <div className="kn-field">
             <label htmlFor="nq-topic">{fromFile ? 'File name (optional)' : 'Topic'}</label>
             <input
               className="kn-input"
@@ -337,7 +337,7 @@ export function NewQuiz() {
         </div>
       </section>
 
-      <section className="tile stack span-3 prompt-tile" aria-labelledby="nq-2">
+      <section className="tile span-3 prompt-tile" aria-labelledby="nq-2">
         <h2 id="nq-2">2. Ask Claude</h2>
         <div className="kn-field">
           <label htmlFor="nq-prompt">Prompt</label>
@@ -351,7 +351,7 @@ export function NewQuiz() {
         <div>
           <button
             type="button"
-            className={copiedPrompt === prompt ? `${btn.secondary} is-copied` : btn.secondary}
+            className={btn.secondary}
             onClick={async () => {
               if (!stepOneReady()) return;
               await copyText(prompt);
@@ -373,7 +373,7 @@ export function NewQuiz() {
       </section>
       </div>
 
-      <section className="tile stack" aria-labelledby="nq-3">
+      <section className="tile" aria-labelledby="nq-3">
         <h2 id="nq-3">3. Paste the reply</h2>
         {/* Selecting the text by hand misses brackets or picks up the chat's own words; the code block's button copies exactly the JSON. */}
         <p className="caption">

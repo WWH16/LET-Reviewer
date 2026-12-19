@@ -99,7 +99,7 @@ export function EditQuestion() {
   };
 
   return (
-    <Page title="Edit question" form crumbs={[
+    <Page title="Edit question" crumbs={[
         { to: '/quizzes', label: 'Quizzes' },
         { to: `/quizzes/${q.area}/${q.subarea}`, label: `${subareaName(q.subarea)} quizzes` },
         { to: quiz, label: 'Quiz' },
@@ -182,7 +182,7 @@ export function EditQuestion() {
         </div>
         <div className="kn-field">
           <label htmlFor="eq-expl">
-            Explanation <span className="muted">(optional)</span>
+            Explanation (optional)
           </label>
           <textarea id="eq-expl" className="kn-input prose" lang={q.lang} value={q.explanation} onChange={(e) => set({ explanation: e.target.value })} />
         </div>

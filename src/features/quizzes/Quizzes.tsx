@@ -51,7 +51,7 @@ export function Quizzes() {
     <Page title="Quizzes" wide>
       <section className="tile summary-strip" aria-labelledby="qz-sum">
         <div className="stack-sm">
-          <h2 id="qz-sum" className="label">
+          <h2 id="qz-sum" className="kn-eyebrow">
             Your quizzes
           </h2>
           <dl className="stat-row">
@@ -81,9 +81,9 @@ export function Quizzes() {
         </div>
       </section>
 
-      <div className="bento pairs">
+      <div className="bento">
         {parts.map(({ area, subjects }) => (
-          <section key={area} className="tile span-3 align-start" aria-labelledby={`qz-${area}`}>
+          <section key={area} className="tile span-3" aria-labelledby={`qz-${area}`}>
             <h2 id={`qz-${area}`}>
               {PARTS[area].name}
               {area === 'Major' && settings.major ? `: ${settings.major}` : ''}
@@ -104,7 +104,7 @@ export function Quizzes() {
                     <th scope="row">
                       <Link to={`/quizzes/${area}/${s.id}`}>{s.name}</Link>
                       <span className="caption">
-                        {count(s.quizzes.length, 'quiz')}, {count(s.questions, 'question')}
+                        {count(s.quizzes.length, 'quiz')} · {count(s.questions, 'question')}
                       </span>
                     </th>
                     <td className={`num attempts-pct ${s.acc.pct === null ? '' : scoreTone(s.acc.pct)}`}>

@@ -50,7 +50,7 @@ export function QuizPage() {
       {/* One strip, as on the subject page: the quiz's figures, then Take and the timed take at its end. */}
       <section className="tile summary-strip" aria-labelledby="qp-sum">
         <div className="stack-sm">
-          <h2 id="qp-sum" className="label">
+          <h2 id="qp-sum" className="kn-eyebrow">
             Made {fmtDate(z.createdAt)}
           </h2>
           <dl className="stat-row">
@@ -85,7 +85,7 @@ export function QuizPage() {
             }}
           >
             <label htmlFor="qp-min">Minutes for a timed take</label>
-            <div className="row timed-take">
+            <div className="row add-row">
               <input
                 className="kn-input"
                 id="qp-min"
@@ -111,7 +111,7 @@ export function QuizPage() {
       {/* Past takes come first on phones, above the long list of questions; wide screens set them beside it. */}
       <div className="bento">
         {takes.length > 0 && (
-          <section className="tile span-2 align-start quiz-takes" aria-labelledby="qp-takes">
+          <section className="tile span-2 quiz-takes" aria-labelledby="qp-takes">
             <div className="spread">
               <h2 id="qp-takes">Past takes</h2>
               <Link to="/quizzes/results">All results</Link>
@@ -119,7 +119,7 @@ export function QuizPage() {
             <TakeList takes={takes} quizzes={data.quizzes} />
           </section>
         )}
-        <section className={`tile align-start ${takes.length ? 'span-4' : ''}`} aria-labelledby="qp-list">
+        <section className={takes.length ? 'tile span-4' : 'tile'} aria-labelledby="qp-list">
           <div className="spread">
             <h2 id="qp-list">Questions</h2>
             <span className="caption">Open one to edit or remove it.</span>
@@ -127,7 +127,7 @@ export function QuizPage() {
           <table className="attempts questions-table">
             <thead>
               <tr>
-                <th scope="col" className="num">
+                <th scope="col">
                   #
                 </th>
                 <th scope="col">Question</th>
@@ -136,7 +136,7 @@ export function QuizPage() {
             <tbody>
               {z.questions.map((q, i) => (
                 <tr key={q.id}>
-                  <td className="num caption">{i + 1}</td>
+                  <td className="caption">{i + 1}</td>
                   <th scope="row">
                     <Link className="clamp-2" to={`/question/${encodeURIComponent(q.id)}`} lang={q.lang}>
                       {q.stem}
