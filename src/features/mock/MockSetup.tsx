@@ -93,9 +93,9 @@ export function MockSetup() {
         <section className="tile" aria-labelledby="mk-open">
           <h2 id="mk-open">Continue where you left off</h2>
           <ul className="list">
-            {open.map((x, i) => (
+            {open.map((x) => (
               <li key={x.key}>
-                <ResumeRow item={x} primary={i === 0} />
+                <ResumeRow item={x} />
               </li>
             ))}
           </ul>

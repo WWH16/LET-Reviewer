@@ -50,10 +50,10 @@ export function Page({
             </Link>
             <nav className="back only-wide" aria-label="Breadcrumb">
               <ol>
-                {crumbs.map((c) => (
+                {crumbs.map((c, i) => (
                   <li key={c.to}>
                     <Link to={c.to}>{c.label}</Link>
-                    <Icon name="caret" />
+                    {i < crumbs.length - 1 && <Icon name="caret" />}
                   </li>
                 ))}
               </ol>

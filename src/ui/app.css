@@ -14,13 +14,42 @@
   --z-sticky: 5;
   --z-sheet: 10;
   --z-toast: 20;
-  --tap: 44px;
+  --tap: 2.1rem;
+  /* The hierarchy. Kiln's token sizes are maximums, made for a site's big pages; an app screen holds more, so it
+     takes the lower steps of the same ladder. Each screen has one title, then sections, then cards, then text:
+     a size is picked by its place here, never by eye. */
+  --type-hero: clamp(1.85rem, 3.2vw, 2.2rem);
+  --type-title: 1.65rem;
+  --type-section: 1.3rem;
+  --type-card: 1.1rem;
+  --type-text: 0.89rem;
+  --type-note: 0.82rem;
+  --size-content: 1010px;
+  --size-callout: 44rem;
+  --size-header: 3.5rem;
+  --size-brand-mark: 1.7rem;
+  --size-control: 2.34rem;
+  --size-control-sm: 2rem;
+  --size-field: 2.34rem;
+  --size-segment: 2rem;
+  --size-icon-tile: 1.85rem;
+  --size-card-min: 8.4rem;
+  --pad-card: 1rem;
+  --pad-dialog: 1.2rem;
+  --pad-section-end: 2.5rem;
+  --gap-card: 0.75rem;
+  --gap-heading: 1.1rem;
   /* Study days, from quiet to busy. Day numbers sit on these shades. */
   --heat-0: var(--surface-sunken);
   --heat-1: color-mix(in srgb, var(--accent) 18%, var(--surface));
   --heat-2: color-mix(in srgb, var(--accent) 32%, var(--surface));
   --heat-3: color-mix(in srgb, var(--accent) 48%, var(--surface));
   --heat-4: var(--accent);
+}
+@media (pointer: coarse) {
+  :root {
+    --tap: 44px;
+  }
 }
 [data-theme='dark'] {
   color-scheme: dark;
@@ -96,6 +125,10 @@ legend {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* The empty status region sits at the top, so it adds no height to a page that fits the screen. */
+#root > .sr-only {
+  top: 0;
+}
 .caption,
 .muted {
   color: var(--ink-muted);
@@ -147,35 +180,80 @@ legend {
   overflow: hidden;
 }
 
+/* ---------- Kiln's components, on the steps above ---------- */
+.kn-btn {
+  font-size: 0.85rem;
+}
+.kn-btn--sm {
+  font-size: var(--type-note);
+}
+.kn-brand {
+  font-size: 1.05rem;
+}
+.kn-nav a {
+  font-size: var(--type-text);
+}
+.kn-header__inner {
+  padding-block: 0.45rem;
+}
+.kn-card__title {
+  font-size: var(--type-card);
+}
+.kn-card__text {
+  font-size: 0.85rem;
+}
+.kn-section__title,
+.kn-dialog__title {
+  font-size: var(--type-section);
+}
+.kn-game {
+  font-size: 0.95rem;
+}
+.kn-game-round {
+  --round-pad: clamp(1rem, 2.4vw, 1.3rem);
+  padding: var(--round-pad);
+}
+
 /* ---------- Page layout ---------- */
 .screen {
-  padding-block: 2.1rem calc(var(--pad-section-end) + var(--safe-bottom));
+  font-size: var(--type-text);
+  padding-block: 1.5rem calc(var(--pad-section-end) + var(--safe-bottom));
 }
 /* Reading and form screens: one column, as wide as Kiln's callout. */
 .screen--narrow {
   max-width: var(--size-callout);
 }
 .screen h1 {
-  font-size: clamp(2.2rem, 5vw, 3.55rem);
+  font-size: var(--type-title);
 }
 /* The page's lead line sits close under its title. */
 .screen h1:not(.sr-only) + :is(.muted, .caption) {
   max-width: 60ch;
-  margin-top: -0.6rem;
+  margin-top: -0.7rem;
 }
 .tile {
   display: flex;
   flex-direction: column;
   gap: var(--gap-card);
   min-width: 0;
-  padding: clamp(var(--pad-card), 2.6vw, var(--pad-dialog));
+  padding: var(--pad-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--shadow-card);
 }
+.screen > h2,
+.screen > .stack > h2 {
+  font-size: var(--type-section);
+}
 .tile h2 {
-  font-size: 1.43rem;
+  font-size: var(--type-card);
+}
+/* An eyebrow keeps its small size when it is the tile's heading. */
+.tile h2.kn-eyebrow {
+  margin: 0;
+  font: 600 0.72rem/1.5 var(--font-mono);
+  letter-spacing: 0.115em;
 }
 .bento {
   display: grid;
@@ -284,6 +362,8 @@ td.num {
 /* ---------- Touch: 44px targets, and 16px fields so iOS does not zoom in ---------- */
 @media (pointer: coarse) {
   .kn-btn,
+  .kn-game .kn-btn.kn-btn,
+  .kn-brand,
   .kn-text-button,
   .kn-check,
   .kn-segmented button,
@@ -386,15 +466,19 @@ textarea.kn-input.choice-edit {
 }
 .add-row > .kn-btn {
   flex: none;
-  min-height: var(--size-field);
+}
+@media (pointer: fine) {
+  .add-row > .kn-btn {
+    min-height: var(--size-field);
+  }
 }
 /* A long form's Save stays in sight at the bottom of the screen while the form scrolls. */
 .form-actions {
   position: sticky;
   bottom: 0;
   z-index: 1;
-  margin: 0 calc(-1 * clamp(var(--pad-card), 2.6vw, var(--pad-dialog))) calc(-1 * clamp(var(--pad-card), 2.6vw, var(--pad-dialog)));
-  padding: 0.8rem clamp(var(--pad-card), 2.6vw, var(--pad-dialog)) calc(0.8rem + var(--safe-bottom));
+  margin: 0 calc(-1 * var(--pad-card)) calc(-1 * var(--pad-card));
+  padding: 0.8rem var(--pad-card) calc(0.8rem + var(--safe-bottom));
   border-top: 1px solid var(--border);
   border-radius: 0 0 var(--radius-card) var(--radius-card);
   background: var(--surface);
@@ -622,12 +706,13 @@ kbd {
 
 /* ---------- Figures ---------- */
 .figure {
-  font: 800 clamp(2.6rem, 6vw, 3.55rem) / 1 var(--font-display);
+  font: 800 1.9rem/1 var(--font-display);
   letter-spacing: -0.035em;
 }
 .figure-unit {
+  margin-left: 0.4em;
   color: var(--ink-muted);
-  font: 750 1.43rem/1.05 var(--font-display);
+  font: 750 var(--type-card) / 1.05 var(--font-display);
 }
 .stat-row {
   display: flex;
@@ -645,7 +730,7 @@ kbd {
 }
 .stat-row dd {
   margin: 0;
-  font: 750 1.65rem/1.15 var(--font-display);
+  font: 750 1.2rem/1.2 var(--font-display);
   letter-spacing: -0.035em;
 }
 /* A page's figures on one side and its next step on the other. */
@@ -668,7 +753,7 @@ kbd {
 }
 /* The last paragraph is the question itself. */
 .stem > p:last-child {
-  font: 750 clamp(1.15rem, 2.2vw, 1.4rem) / 1.3 var(--font-display);
+  font: 750 1.15rem/1.35 var(--font-display);
   letter-spacing: -0.02em;
   text-wrap: pretty;
 }
@@ -699,6 +784,10 @@ kbd {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* Her own pick stays marked when it is the right one. */
+.kn-answer[data-outcome='correct']:has(input:checked) .kn-answer__radio {
+  border: 0.27em solid var(--game-green);
+}
 .answer-note {
   display: flex;
   align-items: center;
@@ -722,11 +811,24 @@ kbd {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--gap-heading);
 }
-.review-nav h2 {
-  font-size: 1.65rem;
+/* Up to four filters in a narrow column: two to a row, so none is cut off. */
+.review-nav .kn-segmented {
+  flex-wrap: wrap;
+  gap: 1px;
+  width: 100%;
+  background: var(--border);
 }
-.review-items {
-  max-width: var(--size-callout);
+.review-nav .kn-segmented button {
+  flex: 1 1 45%;
+  border: 0;
+  background: var(--surface);
+}
+.review-nav .kn-segmented button:hover,
+.review-nav .kn-segmented button[aria-pressed='true'] {
+  background: var(--hover-fill-strong);
+}
+.review-nav h2 {
+  font-size: var(--type-section);
 }
 .result-item,
 .item {
@@ -741,7 +843,7 @@ kbd {
 }
 .qmap {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(2.3rem, var(--tap)), 1fr));
   gap: 0.3rem;
   margin: 0;
   padding: 0;
@@ -750,7 +852,7 @@ kbd {
 .qmap-cell {
   position: relative;
   width: 100%;
-  min-height: 2.75rem;
+  min-height: max(2.1rem, var(--tap));
   padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -762,8 +864,13 @@ kbd {
 .qmap-cell:hover {
   border-color: var(--accent);
 }
-.qmap-cell.is-right,
+/* Answered, not yet graded: ink, like a shaded bubble. Green is only for a right answer. */
 .qmap-cell.is-answered {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+.qmap-cell.is-right {
   border-color: var(--success-border);
   background: var(--success-soft);
   color: var(--success);
@@ -786,6 +893,9 @@ kbd {
   height: 7px;
   border-radius: 50%;
   background: var(--plum-ink);
+}
+.qmap-cell.is-answered.is-flagged::after {
+  background: var(--coral);
 }
 @media (min-width: 80rem) {
   .review {
@@ -854,14 +964,20 @@ kbd {
 /* ---------- Home ---------- */
 .hero .kn-display,
 .auth .kn-display {
-  font-size: clamp(2.5rem, 5.3vw, 4.6rem);
-  letter-spacing: -0.055em;
+  font-size: var(--type-hero);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
   overflow-wrap: anywhere;
 }
 .hero .kn-lead,
 .auth .kn-lead {
-  margin-top: 1.1rem;
+  margin-top: 0.6rem;
   color: var(--ink-inverse-muted);
+  font-size: 1rem;
+}
+/* A banner, not a landing page: the cards under it start on the first screen. */
+.hero {
+  padding-block: 1.6rem;
 }
 .hero-grid {
   display: grid;
@@ -870,11 +986,11 @@ kbd {
   gap: 2rem clamp(2rem, 6vw, 5rem);
 }
 .hero-actions {
-  margin-top: 1.5rem;
+  margin-top: 1rem;
 }
 @media (min-width: 901px) {
   .hero-grid {
-    grid-template-columns: minmax(0, 1fr) 21rem;
+    grid-template-columns: minmax(0, 1fr) 18.5rem;
   }
 }
 .list-plain {
@@ -899,9 +1015,10 @@ kbd {
 /* This week on the hero: a check on each day studied, a ring on today. */
 .week {
   display: grid;
-  gap: 1rem;
-  padding: 1.15rem;
+  gap: 0.75rem;
+  padding: 0.9rem;
   border: 1px solid var(--inverse-border);
+  font-size: var(--type-text);
   border-radius: var(--radius-panel);
 }
 .week-days {
@@ -921,8 +1038,8 @@ kbd {
 .week-dot {
   display: grid;
   place-items: center;
-  width: 1.85rem;
-  height: 1.85rem;
+  width: 1.6rem;
+  height: 1.6rem;
   border: 1px solid var(--inverse-border);
   border-radius: 50%;
   font-size: 0.85rem;
@@ -961,7 +1078,7 @@ kbd {
 }
 .streak-figure svg {
   color: var(--accent-text);
-  font-size: 1.65rem;
+  font-size: 1.3rem;
 }
 .streak-figure .figure {
   color: var(--ink);
@@ -1024,7 +1141,7 @@ kbd {
 .cal {
   display: grid;
   gap: 0.5rem;
-  max-width: 30rem;
+  max-width: 24rem;
 }
 .cal-head {
   display: flex;
@@ -1032,7 +1149,7 @@ kbd {
   justify-content: space-between;
 }
 .cal-head h3 {
-  font-size: 1.15rem;
+  font-size: 1rem;
 }
 .flip {
   display: inline-flex;
@@ -1049,9 +1166,9 @@ kbd {
   text-align: center;
 }
 .cal-grid td {
-  height: 2.25rem;
+  height: 1.9rem;
   border-radius: var(--radius-sm);
-  font: 500 0.78rem var(--font-mono);
+  font: 500 0.75rem var(--font-mono);
 }
 .cal-grid td[data-level='4'] {
   color: var(--on-accent);
@@ -1065,7 +1182,7 @@ kbd {
 
 /* ---------- Sign in ---------- */
 .auth {
-  --crowd: clamp(110px, 12vw, 180px);
+  --crowd: clamp(96px, 9vw, 132px);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1081,6 +1198,9 @@ kbd {
   gap: 1.6rem clamp(2rem, 6vw, 5rem);
   padding-block: calc(4.2rem + var(--safe-top)) 1.6rem;
 }
+.auth .kn-display em {
+  display: block;
+}
 .auth-theme {
   position: absolute;
   top: calc(1rem + var(--safe-top));
@@ -1088,8 +1208,9 @@ kbd {
 }
 .auth-card {
   width: 100%;
-  max-width: 27rem;
+  max-width: 23rem;
   color: var(--ink);
+  font-size: var(--type-text);
 }
 .auth .auth-card {
   z-index: 1;
@@ -1097,7 +1218,7 @@ kbd {
   box-shadow: var(--shadow-dialog);
 }
 .auth-card h1 {
-  font-size: 1.65rem;
+  font-size: var(--type-section);
 }
 .auth-card .kn-btn--primary[type='submit'] {
   width: 100%;
@@ -1108,7 +1229,7 @@ kbd {
 }
 @media (min-width: 901px) {
   .auth-frame {
-    grid-template-columns: minmax(0, 1fr) 27rem;
+    grid-template-columns: minmax(0, 1fr) 23rem;
   }
 }
 @media (max-width: 900px) {
@@ -1117,9 +1238,6 @@ kbd {
   }
 }
 @media (max-width: 700px) {
-  .auth .kn-display {
-    font-size: 2.2rem;
-  }
   .auth .kn-lead {
     display: none;
   }
@@ -1205,11 +1323,11 @@ kbd {
 .otp-box {
   display: grid;
   place-items: center;
-  height: 3.2rem;
+  height: 2.75rem;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--surface-raised);
-  font: 600 1.3rem var(--font-mono);
+  font: 600 1.15rem var(--font-mono);
 }
 .otp-input {
   position: absolute;
@@ -1286,8 +1404,8 @@ kbd {
     position: sticky;
     bottom: 0;
     max-height: 60dvh;
-    margin: 0 calc(-1 * clamp(1rem, 3vw, 2rem)) calc(-1 * clamp(1rem, 3vw, 2rem));
-    padding: 0.8rem clamp(1rem, 3vw, 2rem) calc(0.8rem + var(--safe-bottom));
+    margin: 0 calc(-1 * var(--round-pad)) calc(-1 * var(--round-pad));
+    padding: 0.8rem var(--round-pad) calc(0.8rem + var(--safe-bottom));
     overflow-y: auto;
     border-top: 1px solid var(--game-line);
     border-radius: 0 0 1.1rem 1.1rem;
@@ -1320,6 +1438,10 @@ kbd {
 }
 
 /* ---------- Quiz pages ---------- */
+/* Questions are sentences, not names: at text weight, so the headings above them lead. */
+.questions-table tbody a {
+  font-weight: 400;
+}
 .questions-table :is(th, td):first-child {
   width: 2.75rem;
 }
@@ -1385,8 +1507,12 @@ kbd {
   background: var(--surface-alt);
 }
 .exam-bar .kn-btn {
-  min-height: var(--size-control-sm);
   font-size: 0.85rem;
+}
+@media (pointer: fine) {
+  .exam-bar .kn-btn {
+    min-height: var(--size-control-sm);
+  }
 }
 .exam-bar-actions {
   display: flex;
@@ -1407,7 +1533,7 @@ kbd {
 .item h2 {
   scroll-margin-top: 5.5rem;
   color: var(--ink-muted);
-  font: 600 1rem/1.35 var(--font-mono);
+  font: 600 0.86rem/1.35 var(--font-mono);
 }
 .item.is-current {
   border-color: var(--accent-border);
@@ -1431,7 +1557,7 @@ kbd {
   background: var(--surface);
 }
 .sheet h2 {
-  font-size: 1.15rem;
+  font-size: var(--type-card);
 }
 /* The answer sheet opens from the bottom on phones, and from the side on wider screens. */
 .sheet-drawer {
@@ -1559,9 +1685,9 @@ kbd {
 }
 .entry-pad .bubble {
   width: 100%;
-  height: 3.5rem;
+  height: 2.75rem;
   border-radius: var(--radius-choice);
-  font-size: 1.15rem;
+  font-size: 1rem;
 }
 .entry-pad .bubble-blank {
   padding: 0;
@@ -1583,12 +1709,12 @@ summary {
   flex: none;
 }
 .stats-count {
-  font: 750 1.43rem/1.2 var(--font-display);
+  font: 750 var(--type-card) / 1.2 var(--font-display);
   letter-spacing: -0.035em;
 }
 .gauge {
   position: relative;
-  width: 8.5rem;
+  width: 6.5rem;
   aspect-ratio: 1;
 }
 .gauge svg {
@@ -1614,7 +1740,7 @@ summary {
   text-align: center;
 }
 .gauge-figure {
-  font: 800 2.1rem/1.05 var(--font-display);
+  font: 800 1.5rem/1.05 var(--font-display);
   letter-spacing: -0.035em;
 }
 .gauge-label {
@@ -1678,7 +1804,7 @@ form.name-row > .row {
   margin-inline: auto;
 }
 .profile-face .avatar {
-  width: min(13rem, 60vw);
+  width: min(9rem, 45vw);
   height: auto;
 }
 .profile-fields {
@@ -1779,7 +1905,8 @@ form.name-row > .row {
 .swatches {
   display: flex;
   flex-wrap: wrap;
-  margin-inline: -6px;
+  gap: 2px;
+  margin-inline: -4px;
 }
 .swatch {
   display: grid;
@@ -1789,8 +1916,8 @@ form.name-row > .row {
   cursor: pointer;
 }
 .swatch > span {
-  width: 2rem;
-  height: 2rem;
+  width: 1.6rem;
+  height: 1.6rem;
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px var(--border-strong);
 }

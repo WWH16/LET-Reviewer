@@ -92,8 +92,7 @@ export function ResumeRow({ item, primary }: { item: UnfinishedItem; primary?: b
           </span>
         )}
         <span className="caption">
-          {item.printed ? '' : `${item.kind} · `}
-          {item.timed ? 'timed · ' : ''}left {fmtDateTime(item.at)}
+          {item.printed ? 'Left' : `${item.kind}${item.timed ? ' · timed' : ''} · left`} {fmtDateTime(item.at)}
         </span>
       </div>
       <div className="row">

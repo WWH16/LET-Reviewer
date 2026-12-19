@@ -72,7 +72,7 @@ export function Welcome({ settings }: { settings: Settings }) {
                   )}
                 </div>
               </fieldset>
-              <div className="form-actions">
+              <div className="row">
                 <button type="submit" className={btn.primary}>
                   Start reviewing
                 </button>

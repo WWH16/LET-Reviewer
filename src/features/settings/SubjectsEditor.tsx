@@ -123,7 +123,7 @@ function NameList({
   };
 
   return (
-    <div className="stack-sm">
+    <div className="stack">
       {items.length === 0 && <p className="caption">No {word}s yet.</p>}
       {items.length > 0 && (
         <ul className="list">
