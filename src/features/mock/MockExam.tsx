@@ -113,7 +113,7 @@ const Item = memo(function Item({
   onFlag: (n: number) => void;
 }) {
   return (
-    <section className={`item stack-sm${current ? ' is-current' : ''}`} id={`item-${n}`} aria-labelledby={`item-h-${n}`} aria-current={current || undefined}>
+    <section className={`kn-game-round item${current ? ' is-current' : ''}`} id={`item-${n}`} aria-labelledby={`item-h-${n}`} aria-current={current || undefined}>
       <div className="spread">
         <h2 id={`item-h-${n}`} tabIndex={-1}>
           <span className="sr-only">Item </span>
@@ -122,13 +122,12 @@ const Item = memo(function Item({
         </h2>
         <button
           type="button"
-          className={btn.quiet}
+          className={`${btn.quiet} kn-btn--sm`}
           aria-pressed={flagged}
           aria-label={`Flag item ${n}`}
           onClick={() => onFlag(n)}
-          style={{ textDecoration: 'none' }}
         >
-          <Icon name="flag" /> {flagged ? 'Flagged' : 'Flag'}
+          <Icon name="flag" filled={flagged} /> {flagged ? 'Flagged' : 'Flag'}
         </button>
       </div>
       <Stem id={`item-s-${n}`} lang={q.lang} text={q.stem} />
@@ -414,7 +413,7 @@ export function MockExam() {
         the sheet until then. */}
       <div className="exam-bar no-print">
         <Clock exam={exam} elapsed={elapsed as MutableRefObject<number>} onTimeUp={onTimeUp} />
-        <span className="label exam-wide">
+        <span className="exam-count exam-wide">
           <span className="num">{answered}</span>/<span className="num">{total}</span> answered
         </span>
         <button
@@ -444,14 +443,14 @@ export function MockExam() {
       {restored && (
         <p className="kn-notice spread">
           <span>{restored}</span>
-          <button type="button" className={btn.quiet} onClick={() => setRestored(null)}>
+          <button type="button" className="kn-text-button" onClick={() => setRestored(null)}>
             Dismiss
           </button>
         </p>
       )}
       {settings.strictSheet && <p className="muted">Strict answer sheet is on: pick your answers on the answer sheet.</p>}
       {settings.shortcuts && (
-        <p className="kbd-hint label exam-keys">
+        <p className="kbd-hint caption">
           {!settings.strictSheet && (
             <>
               <kbd>A</kbd>–<kbd>D</kbd> answer,{' '}
@@ -480,7 +479,7 @@ export function MockExam() {
                 onFlag={onFlag}
               />
             ) : (
-              <section className="item" key={qid}>
+              <section className="kn-game-round item" key={qid}>
                 <h2>{n}</h2>
                 <p className="muted">This question was removed from its quiz.</p>
               </section>
@@ -491,7 +490,7 @@ export function MockExam() {
               <button type="button" className={btn.secondary} disabled={at <= 1} onClick={() => goTo(at - 1)}>
                 Previous
               </button>
-              <span className="label">
+              <span className="exam-count">
                 Item <span className="num">{at}</span> of <span className="num">{total}</span>
               </span>
               <button type="button" className={btn.primary} disabled={at >= total} onClick={() => goTo(at + 1)}>
@@ -508,9 +507,9 @@ export function MockExam() {
         >
           {sheetOpen && <div className="sheet-grab" aria-hidden="true" {...grab} />}
           <div className="spread">
-            <span className="label">{sheetOpen ? 'Answer sheet' : 'Items'}</span>
+            <h2>{sheetOpen ? 'Answer sheet' : 'Items'}</h2>
             {sheetOpen && (
-              <button type="button" className={btn.quiet} onClick={closeSheet}>
+              <button type="button" className={`${btn.quiet} kn-btn--sm`} onClick={closeSheet}>
                 Close
               </button>
             )}

@@ -58,7 +58,7 @@ export function MockHistory() {
               to: `/mock/${e.id}/results`,
               name: e.label,
               group: e.part,
-              note: `${PARTS[e.part].name}, ${e.form}${s.pct < PART_FLOOR ? `, below the ${PART_FLOOR}% minimum` : ''}`,
+              note: `${PARTS[e.part].name} · ${e.form}${s.pct < PART_FLOOR ? ` · below the ${PART_FLOOR}% minimum` : ''}`,
               at: e.submittedAt ?? e.updatedAt,
               correct: s.correct,
               total: s.total,

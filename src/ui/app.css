@@ -1341,3 +1341,373 @@ kbd {
     align-content: stretch;
   }
 }
+
+/* ---------- Mock exam ---------- */
+.mock-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--gap-card);
+}
+@media (min-width: 901px) {
+  .mock-layout:has(> section) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+.tile > fieldset > legend {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.weakest {
+  margin-left: 0.5em;
+}
+.exam-count,
+.timer {
+  font: 600 0.86rem var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  color: var(--accent-text);
+}
+/* The exam's own bar: the clock, the count, the answer sheet and Submit, always in sight. */
+.exam-bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: calc(0.5rem + var(--safe-top)) 0 0.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+.exam-bar .kn-btn {
+  min-height: var(--size-control-sm);
+  font-size: 0.85rem;
+}
+.exam-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: auto;
+}
+.exam {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--gap-heading);
+}
+.booklet {
+  display: grid;
+  gap: var(--gap-card);
+}
+.item h2 {
+  scroll-margin-top: 5.5rem;
+  color: var(--ink-muted);
+  font: 600 1rem/1.35 var(--font-mono);
+}
+.item.is-current {
+  border-color: var(--accent-border);
+}
+.item.is-current h2 {
+  color: var(--accent-text);
+}
+.plain-choices {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sheet {
+  display: grid;
+  gap: var(--gap-card);
+  padding: var(--pad-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.sheet h2 {
+  font-size: 1.15rem;
+}
+/* The answer sheet opens from the bottom on phones, and from the side on wider screens. */
+.sheet-drawer {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--z-sheet);
+  align-content: start;
+  max-height: 70dvh;
+  padding-bottom: calc(var(--pad-card) + var(--safe-bottom));
+  overflow: auto;
+  border-radius: var(--radius-window) var(--radius-window) 0 0;
+  box-shadow: var(--shadow-dialog);
+  transition: transform 0.16s;
+}
+.sheet-grab {
+  display: grid;
+  place-items: center;
+  height: 1.5rem;
+  margin: -0.7rem 0;
+  cursor: grab;
+  touch-action: none;
+}
+.sheet-grab::before {
+  content: '';
+  width: 2.25rem;
+  height: 0.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+}
+@media (min-width: 701px) {
+  .sheet-drawer {
+    inset: 1rem 1rem 1rem auto;
+    width: min(26rem, calc(100vw - 2rem));
+    max-height: none;
+    border-radius: var(--radius-window);
+  }
+  .sheet-grab {
+    display: none;
+  }
+}
+@media (max-width: 79.99rem) {
+  .exam-wide {
+    display: none !important;
+  }
+}
+@media (min-width: 80rem) {
+  .exam-narrow {
+    display: none !important;
+  }
+  .exam {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+  }
+  .exam > .sheet:not(.sheet-drawer) {
+    position: sticky;
+    top: 4.6rem;
+    max-height: calc(100dvh - 5.6rem);
+    overflow: auto;
+  }
+}
+.to-top {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(1rem + var(--safe-bottom));
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* The bubble sheet. A chosen bubble is filled in ink, as a pencil shades the paper one. */
+.bubbles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+  column-gap: 1.5rem;
+}
+.bubble-row {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.3rem;
+  border-radius: var(--radius-sm);
+}
+.bubble-row.is-current {
+  background: var(--surface-sunken);
+}
+.bubble-row > .num {
+  width: 2.4rem;
+  color: var(--ink-muted);
+  font: 500 0.8rem var(--font-mono);
+}
+.bubble-row.is-flagged > .num {
+  color: var(--plum-ink);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.bubble {
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: 600 0.82rem var(--font-mono);
+  cursor: pointer;
+  transition: background 0.16s, border-color 0.16s;
+}
+.bubble:hover {
+  border-color: var(--accent);
+}
+.bubble[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+.bubble-blank {
+  width: auto;
+  padding-inline: 0.7rem;
+  border-radius: var(--radius-choice);
+}
+.entry-pad {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.48rem;
+}
+.entry-pad .bubble {
+  width: 100%;
+  height: 3.5rem;
+  border-radius: var(--radius-choice);
+  font-size: 1.15rem;
+}
+.entry-pad .bubble-blank {
+  padding: 0;
+  font-size: 0.85rem;
+}
+summary {
+  min-height: var(--tap);
+  align-content: center;
+  color: var(--accent-text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ---------- Print (mock exam booklet and answer sheet) ---------- */
+
+.paper {
+  color: #000;
+  background: #fff;
+  font-family: var(--font-sans);
+  font-size: 11pt;
+  line-height: 1.4;
+}
+.paper.large {
+  font-size: 14pt;
+}
+.paper .page {
+  position: relative;
+  margin-bottom: 1.5rem;
+  padding: 2rem;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+.paper h2 {
+  font-size: 1.1em;
+  letter-spacing: 0;
+}
+.paper .items.cols-2 {
+  columns: 2;
+  column-gap: 2em;
+}
+.paper .p-item {
+  break-inside: avoid;
+  margin: 0 0 0.9em;
+}
+.paper .p-item ol {
+  margin: 0.25em 0 0 1.5em;
+  padding: 0;
+  list-style: none;
+}
+.paper .exam-id {
+  font-family: var(--font-mono);
+  font-size: 1.6em;
+  font-weight: 400;
+}
+.paper .blank-line {
+  display: inline-block;
+  min-width: 12em;
+  border-bottom: 1px solid #000;
+}
+/* Answer sheet: every mark sits at a millimetre position from domain/sheet.ts, which the scanner reads back. */
+.paper .p-sheet {
+  position: relative;
+  margin: 8mm auto 4mm;
+  font-family: var(--font-mono);
+}
+.paper .p-sheet > * {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+/* On screen the sheet keeps its millimetre size, so on a phone it scrolls sideways inside its page
+   instead of running off the screen. */
+@media screen {
+  .paper .page {
+    overflow-x: auto;
+  }
+}
+.paper .p-num {
+  font-size: 2.6mm;
+}
+.paper .p-bubble {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.6mm;
+  height: 3.6mm;
+  border: 0.25mm solid #000;
+  border-radius: 50%;
+  /* Grey letter: readable, but far lighter than a pencil mark. */
+  color: color-mix(in srgb, #000 40%, #fff);
+  font-size: 2mm;
+  line-height: 1.1;
+}
+.paper .p-mark {
+  width: 5mm;
+  height: 5mm;
+  background: #000;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.paper .p-key {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4em, 1fr));
+  gap: 0.2em 0.6em;
+  font-family: var(--font-mono);
+}
+.paper .p-expl {
+  columns: 2;
+  column-gap: 2em;
+  font-size: 0.85em;
+}
+.paper .p-expl p {
+  break-inside: avoid;
+  margin: 0 0 0.5em;
+}
+
+@media print {
+  .kn-header,
+  .kn-skip,
+  .kn-toast,
+  .back,
+  .back-link,
+  .page > h1,
+  .no-print {
+    display: none !important;
+  }
+  html {
+    font-size: 100% !important;
+  }
+  body.kn-page {
+    background: #fff;
+    color: #000;
+  }
+  .page {
+    display: block;
+    width: auto;
+    max-width: none;
+    padding: 0;
+  }
+  .paper .page {
+    margin: 0;
+    padding: 2rem;
+    border-radius: 0;
+    box-shadow: none;
+    break-after: page;
+  }
+  .paper .page:last-child {
+    break-after: auto;
+  }
+}

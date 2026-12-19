@@ -184,7 +184,7 @@ export function MockResults() {
                 <tr key={x.id}>
                   <th scope="row">
                     {x.name}
-                    {weakest?.id === x.id && <span className="caption">, weakest</span>}
+                    {weakest?.id === x.id && <span className="kn-badge kn-badge--accent weakest">weakest</span>}
                   </th>
                   <td className="num">
                     {x.right} / {x.total}
@@ -250,10 +250,10 @@ export function MockResults() {
       />
 
       <div className="row">
-        <Link className={btn.primary} to="/mock">
+        <Link className={btn.secondary} to="/mock">
           New exam
         </Link>
-        <Link className={btn.secondary} to="/">
+        <Link className={btn.quiet} to="/">
           Home
         </Link>
         <button type="button" className={btn.quiet} onClick={() => setConfirmDelete(true)}>
@@ -280,7 +280,7 @@ export function MockResults() {
         </div>
       </Dialog>
       {scrolled && (
-        <button type="button" className={`${btn.primary} to-top`} aria-label="Back to top" data-tip="Back to top" onClick={toTop}>
+        <button type="button" className={`${btn.quiet} icon-btn to-top`} aria-label="Back to top" data-tip="Back to top" onClick={toTop}>
           <Icon name="arrow-up" />
         </button>
       )}

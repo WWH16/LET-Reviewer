@@ -119,19 +119,25 @@ export function MockSetup() {
           <h2>New exam</h2>
           <p className="muted">Answers are graded only after you submit.</p>
 
-          <fieldset className="stack-sm">
-            <legend className="label">How you take it</legend>
+          <fieldset className="kn-answers">
+            <legend>How you take it</legend>
             {/* The one choice that changes the whole exam, so each option says what it means. */}
-            <div className="options">
-              <label className="option">
-                <input type="radio" name="form" className="sr-only" checked={form === 'digital'} onChange={() => setForm('digital')} />
-                <span className="option-title">On screen</span>
-                <span className="caption">Booklet and bubble sheet on screen, with the timer.</span>
+            <div className="kn-answer-grid">
+              <label className="kn-answer" data-selected={form === 'digital'}>
+                <input type="radio" name="form" checked={form === 'digital'} onChange={() => setForm('digital')} />
+                <span className="kn-answer__radio" aria-hidden="true" />
+                <span>
+                  <strong>On screen</strong>
+                  <span className="caption">Booklet and bubble sheet on screen, with the timer.</span>
+                </span>
               </label>
-              <label className="option">
-                <input type="radio" name="form" className="sr-only" checked={form === 'printed'} onChange={() => setForm('printed')} />
-                <span className="option-title">Printed</span>
-                <span className="caption">Print it, answer with a pencil, then enter the answers.</span>
+              <label className="kn-answer" data-selected={form === 'printed'}>
+                <input type="radio" name="form" checked={form === 'printed'} onChange={() => setForm('printed')} />
+                <span className="kn-answer__radio" aria-hidden="true" />
+                <span>
+                  <strong>Printed</strong>
+                  <span className="caption">Print it, answer with a pencil, then enter the answers.</span>
+                </span>
               </label>
             </div>
           </fieldset>
@@ -225,7 +231,7 @@ export function MockSetup() {
             </fieldset>
           )}
 
-          <div id="mk-check" tabIndex={-1} role="status" className={ready ? undefined : 'well'}>
+          <div id="mk-check" tabIndex={-1} role="status" className={ready ? undefined : 'kn-notice'}>
             {!subjects.length ? (
               <p>Pick at least one subject.</p>
             ) : ready ? (

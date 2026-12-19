@@ -126,12 +126,12 @@ export function MockEntry() {
         </div>
       )}
 
-      <section className="stack" aria-labelledby="entry-now">
+      <section className="tile" aria-labelledby="entry-now">
         <div className="spread">
           <h2 id="entry-now">
             Item <span className="num">{current}</span> of <span className="num">{total}</span>
           </h2>
-          <p ref={counter} className="label" role="status">
+          <p ref={counter} className="exam-count" role="status">
             {entered} entered, {blank} blank
           </p>
         </div>
@@ -155,15 +155,15 @@ export function MockEntry() {
           <button type="button" className={btn.secondary} disabled={current >= total} onClick={() => setCurrent(current + 1)}>
             Skip
           </button>
-          {settings.shortcuts && <span className="muted label">
+          {settings.shortcuts && <span className="caption kbd-hint">
               <kbd>A</kbd> to <kbd>D</kbd> shade. <kbd>Space</kbd> marks blank. <kbd>Backspace</kbd> goes back.
             </span>}
         </div>
       </section>
 
-      <details>
-        <summary className="label">Whole sheet</summary>
-        <div style={{ marginTop: 'var(--space-md)' }}>
+      <details className="tile">
+        <summary>Whole sheet</summary>
+        <div>
           <BubbleGrid
             label="Entered answers"
             count={total}
@@ -175,7 +175,7 @@ export function MockEntry() {
         </div>
       </details>
 
-      <div className="stack">
+      <div className="tile">
         <div className="kn-field" style={{ maxWidth: '14rem' }}>
           <label htmlFor="entry-min">Total time you took (minutes)</label>
           <input className="kn-input" id="entry-min" type="number" inputMode="numeric" min={1} value={minutes} onChange={(e) => setMinutes(e.target.value)} />

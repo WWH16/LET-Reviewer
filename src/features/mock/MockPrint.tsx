@@ -49,7 +49,7 @@ export function MockPrint() {
             Enter answers
           </Link>
         </div>
-        <p className="label">Preview</p>
+        <h2>Preview</h2>
       </div>
 
       <div className={`paper${paper.large ? ' large' : ''}`}>
