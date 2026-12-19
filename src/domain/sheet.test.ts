@@ -6,8 +6,11 @@ type Pt = [number, number];
 const W = 900, H = 800;
 const PAPER = 205, INK = 45, PENCIL = 95, TABLE = 70;
 
-/** Draws the sheet as a camera would see it: `quad` is where the four markers land in the photo. */
-function photo(quad: Pt[], shaded: Record<number, { keys: Key[]; gray?: number }>, count: number) {
+/**
+ * Draws the sheet as a camera would see it: `quad` is where the four markers land in the photo. `spots` are other
+ * dark squares in view, as x, y and size in the sheet's millimetres, such as the heavy letters of the page's heading.
+ */
+function photo(quad: Pt[], shaded: Record<number, { keys: Key[]; gray?: number }>, count: number, spots: [number, number, number][] = []) {
   const toSheet = homography(quad, CORNERS);
   const inSquare = (x: number, y: number, [cx, cy]: Pt) => Math.abs(x - cx) <= SHEET.mark / 2 && Math.abs(y - cy) <= SHEET.mark / 2;
   const data = new Uint8ClampedArray(W * H * 4);
@@ -15,7 +18,8 @@ function photo(quad: Pt[], shaded: Record<number, { keys: Key[]; gray?: number }
     for (let px = 0; px < W; px++) {
       const [x, y] = toSheet(px, py);
       let v = PAPER;
-      if (x < -8 || y < -8 || x > SHEET.w + 8 || y > SHEET.h + 8) v = TABLE;
+      if (spots.some(([cx, cy, size]) => Math.abs(x - cx) <= size / 2 && Math.abs(y - cy) <= size / 2)) v = INK;
+      else if (x < -8 || y < (spots.length ? -50 : -8) || x > SHEET.w + 8 || y > SHEET.h + 8) v = TABLE;
       else if ([...CORNERS, TOP_MARK].some((c) => inSquare(x, y, c))) v = INK;
       else {
         // Only the row under this pixel can hold it; checking every bubble per pixel takes a minute.
@@ -71,4 +75,18 @@ test('flags double and faint marks instead of guessing', () => {
 
 test('rejects a photo with a corner marker cut off', () => {
   expect(readSheet(photo([[-40, 90], [800, 120], [770, 720], [-60, 690]], SHADED, 50), 50).ok).toBe(false);
+});
+
+// The whole page in view, so the heading above the sheet is nearer to the photo's corner than the marker is.
+const FULL_PAGE: Pt[] = [[240, 180], [665, 190], [655, 560], [230, 550]];
+
+test('reads a photo of the full page, heading and all', () => {
+  const r = readSheet(photo(FULL_PAGE, SHADED, 50, [[0, -40, 3], [6, -40, 3], [160, -40, 3]]), 50);
+  expect(r.ok && r.answers).toMatchObject({ 1: 'A', 2: 'D', 3: null, 26: 'C', 50: 'B' });
+});
+
+test('does not take evenly spaced answers for the corner markers', () => {
+  const same = Object.fromEntries([1, 25, 26, 50, 51, 75].map((n) => [n, { keys: ['A' as Key] }]));
+  const cutOff: Pt[] = [[-40, 90], [800, 120], [770, 720], [-60, 690]];
+  expect(readSheet(photo(cutOff, same, 75), 75).ok).toBe(false);
 });
