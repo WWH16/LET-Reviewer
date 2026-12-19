@@ -1181,6 +1181,10 @@ kbd {
 }
 
 /* ---------- Sign in ---------- */
+/* The space kept for a scrollbar takes the root's color, so it matches the dark screen. */
+:root:has(.auth) {
+  background: var(--surface-inverse);
+}
 .auth {
   --crowd: clamp(96px, 9vw, 132px);
   position: relative;
