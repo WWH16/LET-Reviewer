@@ -132,7 +132,7 @@ export function MockResults() {
           <h2 id="mr-score" className="kn-eyebrow">
             {PARTS[exam.part].name}, {exam.form === 'digital' ? 'digital' : 'printed'} exam
           </h2>
-          <p ref={scoreRef} tabIndex={-1} className="score">
+          <p ref={scoreRef} tabIndex={-1}>
             <span className="figure">
               {s.correct}/{s.total}
             </span>{' '}
@@ -147,7 +147,7 @@ export function MockResults() {
             {exam.timeLimitMin !== null && ` of ${exam.timeLimitMin} min`}
           </p>
         </div>
-        <div className="row summary-actions">
+        <div className="row">
           {allIds.length > 0 && (
             <button type="button" className={btn.primary} onClick={() => retake(allIds)}>
               Retake {allIds.length} items

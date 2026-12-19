@@ -63,7 +63,7 @@ export function Subject() {
             </div>
           </dl>
         </div>
-        <div className="row summary-actions">
+        <div className="row">
           <Link className={btn.primary} to={newLink}>
             New quiz
           </Link>
@@ -72,7 +72,7 @@ export function Subject() {
 
       <section className="tile" aria-labelledby="sb-quizzes">
         <h2 id="sb-quizzes">Every quiz, newest first</h2>
-        <table className="attempts">
+        <table>
           <thead>
             <tr>
               <th scope="col">Quiz</th>

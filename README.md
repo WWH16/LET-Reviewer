@@ -112,7 +112,7 @@ Generation happens in your own Claude chat, so the app needs no API key and cost
 
 | Layer | Technology |
 |---|---|
-| UI | React 19, React Router 7 (hash routes), Cloudflare Kumo components, Phosphor icons |
+| UI | React 19, React Router 7 (hash routes), the Kiln design system (`src/ui/kiln/`), Lucide icons |
 | Language and build | TypeScript, Vite 8, `vite-plugin-pwa` |
 | Local data | Dexie on IndexedDB, the source of truth |
 | Accounts and sync | Supabase Auth, plus one `docs` table protected by row-level security |

@@ -69,7 +69,7 @@ export function Quizzes() {
             </div>
           </dl>
         </div>
-        <div className="row summary-actions">
+        <div className="row">
           <Link className={btn.primary} to="/quizzes/new">
             New quiz
           </Link>
@@ -88,7 +88,7 @@ export function Quizzes() {
               {PARTS[area].name}
               {area === 'Major' && settings.major ? `: ${settings.major}` : ''}
             </h2>
-            <table className="attempts">
+            <table>
               <thead>
                 <tr>
                   <th scope="col">Subject</th>

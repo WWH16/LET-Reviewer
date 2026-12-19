@@ -486,7 +486,7 @@ export function MockExam() {
             );
           })}
           {one && (
-            <div className="spread item-nav">
+            <div className="spread">
               <button type="button" className={btn.secondary} disabled={at <= 1} onClick={() => goTo(at - 1)}>
                 Previous
               </button>

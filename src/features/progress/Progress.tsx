@@ -131,7 +131,7 @@ export function Progress() {
           {bySubject.length === 0 ? (
             <p className="muted">Subjects appear here after 3 or more answers each.</p>
           ) : (
-            <table className="attempts">
+            <table>
               <thead>
                 <tr>
                   <th scope="col">Subject</th>

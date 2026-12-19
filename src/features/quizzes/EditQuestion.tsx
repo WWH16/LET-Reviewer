@@ -131,7 +131,7 @@ export function EditQuestion() {
           <label htmlFor="eq-stem">Question</label>
           <textarea
             id="eq-stem"
-            className="kn-input prose"
+            className="kn-input"
             lang={q.lang}
             value={q.stem}
             aria-invalid={!!errors['eq-stem']}
@@ -184,7 +184,7 @@ export function EditQuestion() {
           <label htmlFor="eq-expl">
             Explanation (optional)
           </label>
-          <textarea id="eq-expl" className="kn-input prose" lang={q.lang} value={q.explanation} onChange={(e) => set({ explanation: e.target.value })} />
+          <textarea id="eq-expl" className="kn-input" lang={q.lang} value={q.explanation} onChange={(e) => set({ explanation: e.target.value })} />
         </div>
 
         <h2>Details</h2>

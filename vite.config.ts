@@ -1,7 +1,6 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import { trimLayeredRules, usedTokens } from './build/trim-css';
 import { execSync } from 'node:child_process';
 
 /** Which deploy this is, shown in Settings, Data: Vercel's commit, else the local checkout's, else "dev". */
@@ -15,20 +14,6 @@ function appVersion(): string {
   }
 }
 
-/** Build only: trims Kumo's layered stylesheet to the classes the bundle uses (build/trim-css.ts). */
-function trimKumoCss(): Plugin {
-  return {
-    name: 'trim-kumo-css',
-    apply: 'build',
-    enforce: 'post',
-    generateBundle(_, bundle) {
-      const files = Object.values(bundle);
-      const used = usedTokens(files.flatMap((f) => (f.type === 'chunk' ? [f.code] : f.fileName.endsWith('.html') ? [String(f.source)] : [])));
-      for (const f of files) if (f.type === 'asset' && f.fileName.endsWith('.css')) f.source = trimLayeredRules(String(f.source), used);
-    },
-  };
-}
-
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(appVersion()),
@@ -36,7 +21,6 @@ export default defineConfig({
   },
   plugins: [
     react(),
-    trimKumoCss(),
     VitePWA({
       // 'prompt': a new version installs and waits; UpdateNotice offers it, and Update swaps it in.
       // It never swaps by itself, so an update never lands in the middle of a mock exam.

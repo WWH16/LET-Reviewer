@@ -69,7 +69,7 @@ export function QuizPage() {
           </dl>
           <p className="caption">Every take shuffles the questions and their choices.</p>
         </div>
-        <div className="stack-sm summary-actions">
+        <div className="stack-sm">
           <Link className={btn.primary} to={take}>
             Take quiz
           </Link>
@@ -124,7 +124,7 @@ export function QuizPage() {
             <h2 id="qp-list">Questions</h2>
             <span className="caption">Open one to edit or remove it.</span>
           </div>
-          <table className="attempts questions-table">
+          <table className="questions-table">
             <thead>
               <tr>
                 <th scope="col">

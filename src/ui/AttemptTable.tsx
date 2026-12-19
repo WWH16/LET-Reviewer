@@ -26,7 +26,7 @@ export interface AttemptRow {
  */
 export function AttemptTable({ rows, nameHead }: { rows: AttemptRow[]; nameHead: string }) {
   return (
-    <table className="attempts">
+    <table>
       <thead>
         <tr>
           <th scope="col">{nameHead}</th>

@@ -42,7 +42,7 @@ export function TakeResults({
           <h2 id="tr-score" className="kn-eyebrow">
             {heading}
           </h2>
-          <p ref={scoreRef} tabIndex={-1} className="score">
+          <p ref={scoreRef} tabIndex={-1}>
             <span className="figure">
               {correct}/{answered.length}
             </span>{' '}
@@ -57,7 +57,7 @@ export function TakeResults({
             {limitMs ? ` of ${Math.round(limitMs / 60000)} min` : ''}
           </p>
         </div>
-        <div className="row summary-actions">{actions}</div>
+        <div className="row">{actions}</div>
       </section>
 
       <AnswerReview idPrefix="tr" blankLabel="Not reached" items={items.map((x, i) => ({ ...x, n: i + 1 }))} />

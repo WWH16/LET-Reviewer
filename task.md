@@ -18,20 +18,21 @@ Update the checkboxes and the "Where we left off" section at the end of every se
 
 ## Where we left off
 
+- **Redesign (2026-12-20):** Kiln replaces Cloudflare's Kumo and everything built on it. A header in place of the side menu and the phone's tab bar, a dark hero on Home, Kiln cards, fields, answers and dialogs, Lucide icons. Light and dark.
 - **Redesign (2026-11-15, second):** Dose replaced by Cloudflare's Kumo UI (`@cloudflare/kumo` 2.18.1, its precompiled stylesheet, no Tailwind). Side menu on laptop, bottom tab bar on phone. Colours: the pre-Kumo Dose palette (one green, wrong in grey) on Kumo's components. sloplint 0 FAIL; links 24/24, fields 14/14, handlers 109/109 kept.
 - **Done:** F0–F9 and the verify pass. Type-check, 56 tests, and production build pass. Every main screen checked at 320 px with no sideways overflow. The running mock exam and print pages were not opened after the Kumo redesign.
 - **Not done (needs you):** Vercel deploy (sign-in and domain choice). Real print test on paper at Folio size (DX R9). Airplane-mode test on the user's phone. LET sub-area weights are still placeholders (plan §12).
 - **Next action:** deploy to Vercel, or start Phase 2b (Supabase sync) under Later.
 
-Installed versions: React 19.3, react-router-dom 7.18, Dexie 4.4, dexie-react-hooks 4.4, Vite 8.3, TypeScript 7.0, Vitest 5.1, vite-plugin-pwa 2.0, `@cloudflare/kumo` 2.18, `@phosphor-icons/react` 2.1, `@fontsource-variable/schibsted-grotesk`, `@fontsource-variable/instrument-sans` and `@fontsource/dm-mono` 5.3 (bundled). Node 26, npm 11.
+Installed versions: React 19.3, react-router-dom 7.18, Dexie 4.4, dexie-react-hooks 4.4, Vite 8.3, TypeScript 7.0, Vitest 5.1, vite-plugin-pwa 2.0, `lucide-react` 1.94, `@fontsource-variable/bricolage-grotesque`, `@fontsource-variable/dm-sans` and `@fontsource/ibm-plex-mono` 5.3 (bundled). Node 26, npm 11.
 
 ## Stack (decided)
 
 - React + Vite + TypeScript, PWA through `vite-plugin-pwa`
 - Dexie (IndexedDB) is the source of truth. Screens read and write it only.
 - Hash router (`react-router-dom`), so no Vercel rewrite is needed
-- Kumo's precompiled stylesheet (`kumo-standalone.css`) plus plain CSS with tokens. No Tailwind, no state library.
-- Look: Cloudflare's Kumo design system. Buttons use Kumo's own classes (`src/ui/btn.ts`, checked by `btn.test.ts`), badges are Kumo `Badge`, everything else is plain CSS on Kumo's tokens. Stylesheets: `src/ui/tokens.css` (role tokens copied from Kumo's theme file), `src/ui/base.css`, `src/ui/app.css` (the app, stamp at the top). Light only, no dark mode. Icons: Phosphor. Fonts: Schibsted Grotesk (headings, big figures), Instrument Sans (everything else), DM Mono (timers, scores, IDs), bundled; Kumo's font tokens point at them.
+- Plain CSS on Kiln's tokens and `kn-` component classes. No Tailwind, no state library.
+- Look: **Kiln is the source of truth.** `src/ui/kiln/tokens.css` and `src/ui/kiln/kiln.css` are Kiln's published files, kept as they are, less its Google Fonts import (the app is offline, and its Content-Security-Policy allows only its own fonts). To update Kiln, replace those two files. `src/ui/app.css` holds only page layout and the screens Kiln has no component for, on Kiln's tokens. `src/ui/contrast.test.ts` checks the color pairs in both themes. Icons: Lucide. Fonts: Bricolage Grotesque (headings, figures), DM Sans (text), IBM Plex Mono (timers, counts, eyebrows), bundled.
 - Vercel static hosting. Supabase (Auth with email code + one `docs` table) is added later as an optional copy.
 - No server code in v1
 
@@ -41,7 +42,7 @@ Installed versions: React 19.3, react-router-dom 7.18, Dexie 4.4, dexie-react-ho
 2. **Derived, never stored:** whether an attempt was correct, and review cards (Leitner). Both are worked out from attempts and the question's current answer.
 3. **IDs:** the app assigns question IDs at import (`rc-` + slug of `sourceRef`, `ai-` + hash of the stem). Attempts and mock exams use `crypto.randomUUID()`. A mock exam's `GE-1115-A` is a display `label`, not its ID.
 4. **Synced records** (questions, mock exams, settings) carry `updatedAt` and a `deleted` flag. Attempts are append-only.
-5. **Kumo components, monochrome.** Black, white and greys only, no hue. The primary button and the current selection are the darkest things on screen. A right answer is a dark ring with a check, a wrong pick a mid-grey ring with a cross, never red. State is always also shown by icon and words. Text pairs keep 4.5:1. No uppercase tracked labels, no middle-dot strings, no dashes in copy. Run Hallmark sloplint after UI changes (see .hallmark/).
+5. **Kiln, as published.** One primary (rust) button per view. The dark surface is for the Home and sign-in heroes and for toasts. State is always shown by an icon and words as well as color. Text pairs keep 4.5:1. Sentence case; buttons start with a verb; a middle dot separates facts; no emoji and no exclamation marks. Right answers read "Correct", wrong ones "Not quite" with the answer.
 6. **No review-center content in the repo.** Development uses `src/domain/sample-questions.json`, which holds original items only.
 7. **LET sub-area weights in `let-config.ts` are placeholders** until the user confirms their level, major, and the official TOS (plan §12, questions 1–3). Mark them clearly in the file.
 8. **Commit after each completed task.** One commit per finished step (F0, F1, ...), made after the step is verified. No `Co-Authored-By` or "Generated with" lines in the commit message. Tick the step's boxes in this file in the same commit. This folder is its own git repository on branch `main`.
