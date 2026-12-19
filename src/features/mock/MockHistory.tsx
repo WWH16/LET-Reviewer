@@ -31,7 +31,7 @@ export function MockHistory() {
   return (
     <Page title="Mock results" wide crumbs={[{ to: '/mock', label: 'Mock exams' }]}>
       <div className="bento">
-        <section className="tile tile-inverse" aria-label="All mock exams">
+        <section className="tile" aria-label="All mock exams">
           <dl className="stat-row">
             <div>
               <dt>Exams</dt>

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ChoiceGroup } from './ChoiceGroup';
 import { Stem } from './Stem';
-import { btn } from './btn';
 import type { Key, Question } from '../domain/types';
 
 /** One checked item, as it was shown. `chosen` null: left blank or not reached. */
@@ -27,7 +26,7 @@ export function AnswerReview({ items, idPrefix, blankLabel }: { items: ReviewIte
   const shows = (x: ReviewItem) => filter === 'all' || (filter === 'flagged' ? !!x.flagged : status(x) === filter);
   const filters: [Filter, string, number][] = [
     ['all', 'All', items.length],
-    ['wrong', 'Wrong only', count('wrong')],
+    ['wrong', 'Wrong', count('wrong')],
     ['flagged', 'Flagged', count('flagged')],
     ['blank', blankLabel, count('blank')],
   ];
@@ -57,11 +56,11 @@ export function AnswerReview({ items, idPrefix, blankLabel }: { items: ReviewIte
             </li>
           ))}
         </ol>
-        <div className="row" role="group" aria-label="Show">
+        <div className="kn-segmented" role="group" aria-label="Show">
           {filters
             .filter(([f, , n]) => f === 'all' || n > 0)
             .map(([f, text, n]) => (
-              <button key={f} type="button" className={btn.secondary} aria-pressed={filter === f} onClick={() => setFilter(f)}>
+              <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>
                 {text} <span className="num">{n}</span>
               </button>
             ))}
@@ -70,7 +69,7 @@ export function AnswerReview({ items, idPrefix, blankLabel }: { items: ReviewIte
 
       <div className="review-items stack-lg">
         {items.filter(shows).map((x) => (
-          <article key={x.n} className="stack-sm result-item" aria-labelledby={`${idPrefix}-h-${x.n}`}>
+          <article key={x.n} className="tile result-item" aria-labelledby={`${idPrefix}-h-${x.n}`}>
             <h3 id={`${idPrefix}-h-${x.n}`} tabIndex={-1} className="label">
               {label(x)}
             </h3>

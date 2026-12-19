@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 
 type Announce = (message: string, undo?: () => void) => void;
@@ -55,13 +56,22 @@ export function StatusProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={announce}>
       {children}
-      <div className={message ? 'toast' : 'toast is-empty'}>
-        <span role="status" aria-live="polite">
-          {message}
-        </span>
-        {undo && message && (
-          <button type="button" className="toast-action" aria-keyshortcuts={mac ? 'Meta+Z' : 'Control+Z'} onClick={runUndo}>
-            Undo
+      {/* Empty, it is only hidden from sight: screen readers must already know the region when a message lands. */}
+      <div className={message ? 'kn-toast toast' : 'sr-only'}>
+        {message && <Icon name="check" />}
+        <div className="kn-toast__body">
+          <p className="kn-toast__title" role="status" aria-live="polite">
+            {message}
+          </p>
+          {undo && message && (
+            <button type="button" className="kn-toast__action" aria-keyshortcuts={mac ? 'Meta+Z' : 'Control+Z'} onClick={runUndo}>
+              Undo
+            </button>
+          )}
+        </div>
+        {message && (
+          <button type="button" className="kn-toast__close" aria-label="Dismiss" onClick={clear}>
+            <Icon name="cross" />
           </button>
         )}
       </div>

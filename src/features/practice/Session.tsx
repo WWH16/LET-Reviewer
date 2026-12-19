@@ -265,7 +265,7 @@ export function Session() {
           )}
           <div className="quiz-row">
             <button type="button" className="quiz-close" aria-label="End quiz" data-tip="End quiz" onClick={() => (results.length ? setEnding(true) : setDone(true))}>
-              <Icon name="cross" size={20} />
+              <Icon name="cross" />
             </button>
             <h2 ref={qHeading} tabIndex={-1} className="quiz-count">
               {items.length > 1 ? (
@@ -278,7 +278,7 @@ export function Session() {
             </h2>
             {timed ? (
               <span className={`quiz-timer num ${leftMs < 60000 ? 'is-low' : ''}`} role="timer" aria-label={`Time left ${mmss(leftMs)}`}>
-                <Icon name="timer" size={16} /> {mmss(leftMs)}
+                <Icon name="timer" /> {mmss(leftMs)}
               </span>
             ) : (
               <span className="quiz-timer" />
@@ -286,13 +286,13 @@ export function Session() {
           </div>
         </div>
         <div className="row">
-          <span className="meta">
+          <span className="caption">
             {subareaName(q.subarea)}
           </span>
         </div>
 
         <Stem id={`stem-${q.id}`} lang={q.lang} text={q.stem} />
-        {q.media && <p className="notice">Figure: {q.media.alt}</p>}
+        {q.media && <p className="kn-notice">Figure: {q.media.alt}</p>}
 
         <ChoiceGroup
           key={q.id}
@@ -320,7 +320,7 @@ export function Session() {
           <p className="muted">
             The{' '}
             <span className="inline-icon">
-              <Icon name="strike" size={16} />
+              <Icon name="strike" />
             </span>
             <span className="sr-only">Eliminate</span> button beside a choice crosses it out while you think.
           </p>
@@ -337,7 +337,7 @@ export function Session() {
             <div className="stack-sm">
               {/* Beside the button she pressed: on phones the choices' end is out of sight behind this bar. */}
               {needChoice && !chosen && (
-                <p id="need-choice" role="alert" className="field-error">
+                <p id="need-choice" role="alert" className="kn-error">
                   Choose an answer first.
                 </p>
               )}
@@ -351,7 +351,7 @@ export function Session() {
           ) : (
             <div className={correct ? 'feedback stack is-right' : 'feedback stack is-wrong'}>
               <h3 ref={fbHeading} tabIndex={-1} className={correct ? "stamp" : "stamp is-miss"}>
-                <Icon name={correct ? 'check' : 'cross'} size={20} />
+                <Icon name={correct ? 'check' : 'cross'} />
                 {correct ? 'Correct' : `Incorrect. The answer is ${q.answer}.`}
               </h3>
               <p lang={q.lang}>{q.explanation || 'No explanation saved for this question.'}</p>

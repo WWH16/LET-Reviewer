@@ -16,7 +16,7 @@ export function SignOutButton({ className }: { className: string }) {
         announce('Signed out');
       }}
     >
-      <Icon name="sign-out" size={18} />
+      <Icon name="sign-out" />
       Sign out
     </AsyncButton>
   );

@@ -83,7 +83,7 @@ function Clock({
   return (
     <>
       <span role="timer" aria-live="off" aria-label={limit === null ? 'Time used' : 'Time remaining'} className="timer">
-        <Icon name="clock" size={14} /> {formatClock(limit === null ? ms : limit - ms)}
+        <Icon name="clock" /> {formatClock(limit === null ? ms : limit - ms)}
       </span>
       <span className="sr-only" role="status" aria-live="polite">
         {milestone}
@@ -132,7 +132,7 @@ const Item = memo(function Item({
         </button>
       </div>
       <Stem id={`item-s-${n}`} lang={q.lang} text={q.stem} />
-      {q.media && <p className="notice">Figure: {q.media.alt}</p>}
+      {q.media && <p className="kn-notice">Figure: {q.media.alt}</p>}
       {strict ? (
         <ol className="plain-choices" lang={q.lang}>
           {q.choices.map((c) => (
@@ -442,7 +442,7 @@ export function MockExam() {
       </div>
 
       {restored && (
-        <p className="notice spread">
+        <p className="kn-notice spread">
           <span>{restored}</span>
           <button type="button" className={btn.quiet} onClick={() => setRestored(null)}>
             Dismiss

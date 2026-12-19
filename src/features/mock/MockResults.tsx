@@ -124,25 +124,25 @@ export function MockResults() {
         { to: '/mock/results', label: 'Mock results' },
       ]}
     >
-      {timeUp && <p className="notice">Time is up. Your answers were submitted.</p>}
+      {timeUp && <p className="kn-notice">Time is up. Your answers were submitted.</p>}
       {/* One summary strip, as the quiz results: the score and its standing first, the next step at its end.
           The subjects sit under it. */}
-      <section className="tile tile-inverse summary-strip" aria-labelledby="mr-score">
+      <section className="tile summary-strip" aria-labelledby="mr-score">
         <div className="stack-sm">
           <h2 id="mr-score" className="label">
             {PARTS[exam.part].name}, {exam.form === 'digital' ? 'digital' : 'printed'} exam
           </h2>
           <p ref={scoreRef} tabIndex={-1} className="score">
-            <span className="display">
+            <span className="figure">
               {s.correct}/{s.total}
             </span>{' '}
-            <span className="display-unit">{s.pct.toFixed(1)}%</span>
+            <span className="figure-unit">{s.pct.toFixed(1)}%</span>
           </p>
           <p>
             {s.pct >= PART_FLOOR ? `Above the ${PART_FLOOR}% minimum for a part.` : `Below the ${PART_FLOOR}% minimum. Any part under ${PART_FLOOR}% fails the whole exam.`}
             {weight ? ` This part is ${Math.round(weight * 100)}% of your rating.` : ''}
           </p>
-          <p className="meta">
+          <p className="caption">
             Time {exam.form === 'digital' ? formatClock(exam.elapsedMs) : exam.totalMin !== null ? `${exam.totalMin} min (entered)` : 'not entered'}
             {exam.timeLimitMin !== null && ` of ${exam.timeLimitMin} min`}
           </p>
@@ -184,7 +184,7 @@ export function MockResults() {
                 <tr key={x.id}>
                   <th scope="row">
                     {x.name}
-                    {weakest?.id === x.id && <span className="meta">, weakest</span>}
+                    {weakest?.id === x.id && <span className="caption">, weakest</span>}
                   </th>
                   <td className="num">
                     {x.right} / {x.total}
@@ -203,22 +203,22 @@ export function MockResults() {
         {bySubject.length > 1 && (
           <section className="tile" aria-labelledby="mr-retake">
             <h2 id="mr-retake">Retake some subjects</h2>
-            <p className="meta">The picked subjects' questions in a new order, with the choices shuffled again.</p>
+            <p className="caption">The picked subjects' questions in a new order, with the choices shuffled again.</p>
             <fieldset className="stack-sm" aria-describedby={pickError ? 'mr-pick-error' : undefined}>
               <legend className="sr-only">Subjects to retake</legend>
               {bySubject.map((x) => (
-                <label key={x.id} className="check">
+                <label key={x.id} className="kn-check">
                   <input
                     type="checkbox"
                     checked={again.includes(x.id)}
                     onChange={() => (setPickError(''), setRetakeSubs(bySubject.map((y) => y.id).filter((y) => (y === x.id ? !again.includes(y) : again.includes(y)))))}
                   />
-                  {x.name} <span className="meta">({x.total} items)</span>
+                  {x.name} <span className="caption">({x.total} items)</span>
                 </label>
               ))}
             </fieldset>
             {pickError && (
-              <p id="mr-pick-error" role="alert" className="field-error">
+              <p id="mr-pick-error" role="alert" className="kn-error">
                 {pickError}
               </p>
             )}
@@ -268,7 +268,7 @@ export function MockResults() {
             Keep it
           </button>
           <AsyncButton
-            className={btn.danger}
+            className={btn.primary}
             onClick={async () => {
               await updateExam(exam.id, { deleted: true });
               announce('Exam removed', () => updateExam(exam.id, { deleted: false }));
@@ -281,7 +281,7 @@ export function MockResults() {
       </Dialog>
       {scrolled && (
         <button type="button" className={`${btn.primary} to-top`} aria-label="Back to top" data-tip="Back to top" onClick={toTop}>
-          <Icon name="arrow-up" size={20} />
+          <Icon name="arrow-up" />
         </button>
       )}
     </Page>

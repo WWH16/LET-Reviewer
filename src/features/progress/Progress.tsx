@@ -79,14 +79,14 @@ export function Progress() {
     <Page title="Stats" wide>
       <div className="bento">
         {/* The screen's yellow block: one ring for how often you are right, as on a phone exam-prep app. */}
-        <section className="tile tile-inverse stats-hero" aria-label="Your score">
+        <section className="tile stats-hero" aria-label="Your score">
           <Gauge pct={answered ? (right / answered) * 100 : null} label="correct" />
           <div className="stats-side">
             <div>
               <p className="stats-count">
                 <span className="num">{right}</span> of <span className="num">{answered}</span> answered correctly
               </p>
-              <p className="meta">From your last 150 answers in each part.</p>
+              <p className="caption">From your last 150 answers in each part.</p>
             </div>
             <dl className="stat-row">
               <div>
@@ -119,7 +119,7 @@ export function Progress() {
                   <span className="meter" aria-hidden="true">
                     <span style={{ width: `${p ?? 0}%` }} />
                   </span>
-                  <p className="meta">
+                  <p className="caption">
                     {Math.round(LEVEL_WEIGHTS[settings.level][a]! * 100)}% of your rating.{' '}
                     {n ? `${Math.round(((p ?? 0) * n) / 100)} of your last ${n} correct.` : 'No answers yet.'}
                   </p>
@@ -154,7 +154,7 @@ export function Progress() {
                     <tr key={`${w.area}-${w.subarea}`}>
                       <th scope="row">
                         <Link to={`/quizzes/${w.area}/${w.subarea}`}>{subareaName(w.subarea)}</Link>
-                        <span className="meta">{PARTS[w.area].name}</span>
+                        <span className="caption">{PARTS[w.area].name}</span>
                       </th>
                       <td className="num">{w.tally.total}</td>
                       <td className={`num attempts-pct ${scoreTone(p)}`}>{fmt(p)}</td>

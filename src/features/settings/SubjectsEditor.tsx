@@ -124,7 +124,7 @@ function NameList({
 
   return (
     <div className="stack-sm">
-      {items.length === 0 && <p className="meta">No {word}s yet.</p>}
+      {items.length === 0 && <p className="caption">No {word}s yet.</p>}
       {items.length > 0 && (
         <ul className="list">
           {items.map((x) => {
@@ -135,7 +135,7 @@ function NameList({
                 <div className="spread name-row" inert={editing === x.id}>
                   <span className="stack-sm">
                     <span className="subject-name">{x.name}</span>
-                    <span className="meta">{n ? `${n} question${n === 1 ? '' : 's'}` : 'No quizzes yet'}</span>
+                    <span className="caption">{n ? `${n} question${n === 1 ? '' : 's'}` : 'No quizzes yet'}</span>
                   </span>
                   <span className="row">
                     <button type="button" id={`${id}-rename-${x.id}`} className={btn.quiet} aria-label={`Rename ${x.name}`} onClick={() => (setError(''), setEditing(x.id))}>
@@ -149,6 +149,7 @@ function NameList({
                 {editing === x.id && (
                   <form className="spread name-row" onSubmit={(e) => rename(e, x)}>
                     <input
+                      className="kn-input"
                       name="name"
                       type="text"
                       aria-label={`New name for ${x.name}`}
@@ -175,14 +176,15 @@ function NameList({
         </ul>
       )}
       {error && (
-        <p id={listError} role="alert" className="field-error">
+        <p id={listError} role="alert" className="kn-error">
           {error}
         </p>
       )}
-      <form className="field" onSubmit={add} noValidate>
+      <form className="kn-field" onSubmit={add} noValidate>
         <label htmlFor={newId}>New {word}</label>
         <div className="row add-row">
           <input
+            className="kn-input"
             id={newId}
             type="text"
             aria-invalid={!!addError}

@@ -4,8 +4,8 @@ import { Icon } from './Icon';
 export function FieldError({ input, text }: { input: string; text?: string }) {
   if (!text) return null;
   return (
-    <p id={`${input}-error`} className="field-error">
-      <Icon name="alert" size={16} />
+    <p id={`${input}-error`} className="kn-error">
+      <Icon name="alert" />
       {text}
     </p>
   );

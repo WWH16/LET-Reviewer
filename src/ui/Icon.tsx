@@ -1,72 +1,60 @@
-// Phosphor icons, Kumo's icon set, drawn in the current text color. Always decorative:
-// every icon sits next to words that say the same thing, or in a button whose aria-label says it.
+// Lucide icons, Kiln's icon set: a 2px line in the current text color, sized by the text beside them (kn-icon).
+// Always decorative: every icon sits next to words that say the same thing, or in a button whose aria-label says it.
 import {
-  ArrowCounterClockwiseIcon,
-  ArrowUpIcon,
-  BookOpenIcon,
-  HouseIcon,
-  CaretRightIcon,
-  ChartLineUpIcon,
-  BookOpenTextIcon,
-  CalendarBlankIcon,
-  CheckIcon,
-  ClockIcon,
-  ExamIcon,
-  EyeClosedIcon,
-  EyeIcon,
-  FireIcon,
-  FlagIcon,
-  GearSixIcon,
-  LightningIcon,
-  ListChecksIcon,
-  MoonIcon,
-  SignOutIcon,
-  SunIcon,
-  TargetIcon,
-  TextStrikethroughIcon,
-  TimerIcon,
-  WarningIcon,
-  XIcon,
-  type Icon as PhosphorIcon,
-} from '@phosphor-icons/react';
+  ArrowUp,
+  BookOpen,
+  BookOpenText,
+  ChartLine,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  ClipboardList,
+  Clock,
+  Eye,
+  EyeClosed,
+  Flag,
+  Flame,
+  LogOut,
+  Moon,
+  Strikethrough,
+  Sun,
+  Timer,
+  TriangleAlert,
+  X,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react';
 
 const ICONS = {
-  check: CheckIcon,
-  cross: XIcon,
-  flag: FlagIcon,
-  alert: WarningIcon,
-  strike: TextStrikethroughIcon,
-  clock: ClockIcon,
-  practice: BookOpenTextIcon,
-  mock: ExamIcon,
-  settings: GearSixIcon,
-  fire: FireIcon,
-  calendar: CalendarBlankIcon,
-  // tabs
-  study: BookOpenIcon,
-  home: HouseIcon,
-  stats: ChartLineUpIcon,
-  review: ListChecksIcon,
-  // Home tiles
-  lightning: LightningIcon,
-  retry: ArrowCounterClockwiseIcon,
-  target: TargetIcon,
-  timer: TimerIcon,
-  caret: CaretRightIcon,
-  'arrow-up': ArrowUpIcon,
+  check: Check,
+  cross: X,
+  flag: Flag,
+  alert: TriangleAlert,
+  strike: Strikethrough,
+  clock: Clock,
+  timer: Timer,
+  practice: BookOpenText,
+  mock: ClipboardList,
+  study: BookOpen,
+  stats: ChartLine,
+  lightning: Zap,
+  fire: Flame,
+  caret: ChevronRight,
+  'chevron-down': ChevronDown,
+  'arrow-up': ArrowUp,
   // the password field's show and hide button
-  eye: EyeIcon,
-  'eye-closed': EyeClosedIcon,
-  'sign-out': SignOutIcon,
+  eye: Eye,
+  'eye-closed': EyeClosed,
+  'sign-out': LogOut,
   // the theme toggle
-  sun: SunIcon,
-  moon: MoonIcon,
-} satisfies Record<string, PhosphorIcon>;
+  sun: Sun,
+  moon: Moon,
+} satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;
 
-/** `filled` draws the solid cut of the icon (a done day, a flag that is set). */
-export function Icon({ name, size = 16, filled }: { name: IconName; size?: number; filled?: boolean }) {
+/** `filled` fills the shape in (a streak kept today, a flag that is set). */
+export function Icon({ name, filled }: { name: IconName; filled?: boolean }) {
   const Glyph = ICONS[name];
-  return <Glyph aria-hidden="true" focusable="false" size={size} weight={filled ? 'fill' : 'regular'} />;
+  return <Glyph className="kn-icon" aria-hidden="true" focusable="false" fill={filled ? 'currentColor' : 'none'} />;
 }

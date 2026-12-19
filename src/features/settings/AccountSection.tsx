@@ -176,7 +176,7 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
           <div className="stack-sm">
             <h2 id="acc-title">Signed in</h2>
             <p className="auth-email">{signedInAs ?? 'Your account'}</p>
-            <p className="meta" role="status">
+            <p className="caption" role="status">
               {sync.lastError === ACCOUNT_FULL
                 ? 'Your account is full, so this device has stopped syncing. What is on it is safe here.'
                 : sync.lastError
@@ -207,8 +207,8 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
             </button>
           </div>
           {errors.form && (
-            <p role="alert" className="form-error">
-              <Icon name="alert" size={16} />
+            <p role="alert" className="kn-error">
+              <Icon name="alert" />
               {errors.form}
             </p>
           )}
@@ -241,9 +241,10 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
           )}
 
           {step === 'form' && (
-            <div className="field">
+            <div className="kn-field">
               <label htmlFor="acc-email">Email</label>
               <input
+                className="kn-input"
                 id="acc-email"
                 type="email"
                 autoComplete="email"
@@ -258,14 +259,14 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
             </div>
           )}
           {step !== 'form' && (
-            <div className="field">
+            <div className="kn-field">
               <label htmlFor="acc-code">Code</label>
               {/* One real input, so paste, the phone's code autofill and screen readers all work as usual; the six
                   boxes over it only show the digits. Confirming sends itself once all six are in. */}
               <div className="otp">
                 <input
                   id="acc-code"
-                  className="otp-input"
+                  className="kn-input otp-input"
                   type="text"
                   inputMode="numeric"
                   autoComplete="one-time-code"
@@ -297,13 +298,13 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
             </div>
           )}
           {step !== 'confirm' && (
-            <div className="field">
+            <div className="kn-field">
               <div className="field-head">
                 <label htmlFor="acc-password">{step === 'reset' ? 'New password' : 'Password'}</label>
                 {step === 'form' && mode === 'in' && (
                   <button
                     type="button"
-                    className="text-btn"
+                    className="kn-text-button"
                     disabled={!!busy}
                     aria-busy={busy === 'reset'}
                     onClick={() => {
@@ -317,6 +318,7 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
               </div>
               <div className="pw">
                 <input
+                  className="kn-input"
                   id="acc-password"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete={step === 'reset' || mode === 'up' ? 'new-password' : 'current-password'}
@@ -338,19 +340,19 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
                 >
                   {/* The eye matches the password: closed (lashes down) while it is hidden, open while it shows.
                       The label says what a press does next. */}
-                  <Icon name={showPassword ? 'eye' : 'eye-closed'} size={20} />
+                  <Icon name={showPassword ? 'eye' : 'eye-closed'} />
                 </button>
               </div>
               <FieldError input="acc-password" text={errors.password} />
-              <span id="acc-password-help" className="meta">
+              <span id="acc-password-help" className="kn-hint">
                 8 characters or more.
               </span>
             </div>
           )}
 
           {errors.form && (
-            <p role="alert" className="form-error">
-              <Icon name="alert" size={16} />
+            <p role="alert" className="kn-error">
+              <Icon name="alert" />
               {errors.form}
             </p>
           )}
@@ -376,7 +378,7 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
             </button>
           </div>
           )}
-          {!required && <p className="meta">What is stored: your questions, answers, mock exams and settings. Only you can read them.</p>}
+          {!required && <p className="caption">What is stored: your questions, answers, mock exams and settings. Only you can read them.</p>}
         </form>
       )}
 
@@ -388,7 +390,7 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
           </button>
           <button
             type="button"
-            className={btn.danger}
+            className={btn.primary}
             onClick={async () => {
               setOther(false);
               await (await auth()).replaceDeviceData();
@@ -406,9 +408,10 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
           This deletes your account and the copy of your questions and answers stored online. It cannot be undone.
           The data on this device stays.
         </p>
-        <div className="field">
+        <div className="kn-field">
           <label htmlFor="acc-delete-password">Type your password to confirm</label>
           <input
+            className="kn-input"
             id="acc-delete-password"
             type="password"
             autoComplete="current-password"
@@ -429,7 +432,7 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
           </button>
           {/* With no password typed it says so under the field. The dialog stays open, the button turning, until the account is gone. */}
           <AsyncButton
-            className={btn.danger}
+            className={btn.primary}
             onClick={async () => {
               if (!deletePassword) {
                 setDeleteError(NEED_PASSWORD);

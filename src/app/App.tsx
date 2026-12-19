@@ -106,7 +106,7 @@ export function App() {
                           <Avatar who={settings} size={24} />
                         </span>
                       ) : (
-                        <Icon name={item.icon} size={20} filled={on} />
+                        <Icon name={item.icon} filled={on} />
                       )}
                       {item.to === '/settings' ? (
                         <>
@@ -137,9 +137,9 @@ export function App() {
                 page you are on carries the highlight, so the gear stays an outline. */}
             <details className="nav-group only-wide" open={pathname.startsWith('/settings') || undefined}>
               <summary>
-                <Icon name="settings" size={18} />
+                <Icon name="settings" />
                 Settings
-                <Icon name="caret" size={14} />
+                <Icon name="caret" />
               </summary>
               <ul>
                 {SETTINGS_PAGES.map((pg) => (

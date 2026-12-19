@@ -49,7 +49,7 @@ export function Quizzes() {
 
   return (
     <Page title="Quizzes" wide>
-      <section className="tile tile-inverse summary-strip" aria-labelledby="qz-sum">
+      <section className="tile summary-strip" aria-labelledby="qz-sum">
         <div className="stack-sm">
           <h2 id="qz-sum" className="label">
             Your quizzes
@@ -103,12 +103,12 @@ export function Quizzes() {
                   <tr key={s.id}>
                     <th scope="row">
                       <Link to={`/quizzes/${area}/${s.id}`}>{s.name}</Link>
-                      <span className="meta">
+                      <span className="caption">
                         {count(s.quizzes.length, 'quiz')}, {count(s.questions, 'question')}
                       </span>
                     </th>
                     <td className={`num attempts-pct ${s.acc.pct === null ? '' : scoreTone(s.acc.pct)}`}>
-                      {s.acc.pct === null ? <span className="meta">Not taken</span> : `${Math.round(s.acc.pct)}%`}
+                      {s.acc.pct === null ? <span className="caption">Not taken</span> : `${Math.round(s.acc.pct)}%`}
                     </td>
                   </tr>
                 ))}

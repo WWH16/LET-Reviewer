@@ -37,22 +37,22 @@ export function TakeResults({
 
   return (
     <>
-      <section className="tile tile-inverse summary-strip" aria-labelledby="tr-score">
+      <section className="tile summary-strip" aria-labelledby="tr-score">
         <div className="stack-sm">
           <h2 id="tr-score" className="label">
             {heading}
           </h2>
           <p ref={scoreRef} tabIndex={-1} className="score">
-            <span className="display">
+            <span className="figure">
               {correct}/{answered.length}
             </span>{' '}
-            <span className="display-unit">{pct.toFixed(1)}%</span>
+            <span className="figure-unit">{pct.toFixed(1)}%</span>
           </p>
           <p>
             {correct} right, {answered.length - correct} wrong{unreached > 0 && `, ${unreached} not reached and not scored`}.{' '}
             {pct >= PASSING_AVERAGE ? `At or above ${PASSING_AVERAGE}%, the LET passing average.` : `Below ${PASSING_AVERAGE}%, the LET passing average.`}
           </p>
-          <p className="meta">
+          <p className="caption">
             Time {formatClock(timeMs)}
             {limitMs ? ` of ${Math.round(limitMs / 60000)} min` : ''}
           </p>

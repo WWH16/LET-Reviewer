@@ -54,7 +54,7 @@ export function QuizHistory() {
   return (
     <Page title="Quiz results" wide crumbs={[{ to: '/quizzes', label: 'Quizzes' }]}>
       <div className="bento">
-        <section className="tile tile-inverse" aria-label="All quiz takes">
+        <section className="tile" aria-label="All quiz takes">
           <dl className="stat-row">
             <div>
               <dt>Takes</dt>
@@ -133,7 +133,7 @@ export function PastTakeResults() {
               </Link>
             </>
           ) : (
-            <p className="meta">This quiz was removed.</p>
+            <p className="caption">This quiz was removed.</p>
           )
         }
       />

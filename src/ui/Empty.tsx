@@ -7,13 +7,13 @@ import { Icon, type IconName } from './Icon';
  */
 export function Empty({ icon, title, children, text }: { icon: IconName; title: string; text: ReactNode; children?: ReactNode }) {
   return (
-    <div className="empty">
-      <span className="mode-icon" aria-hidden="true">
-        <Icon name={icon} size={20} />
+    <div className="tile empty">
+      <span className="kn-icon-tile">
+        <Icon name={icon} />
       </span>
       <div className="stack-sm">
         <h2>{title}</h2>
-        <p className="meta">{text}</p>
+        <p className="muted">{text}</p>
       </div>
       {children && <div className="row">{children}</div>}
     </div>

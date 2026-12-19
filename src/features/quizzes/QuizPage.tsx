@@ -48,7 +48,7 @@ export function QuizPage() {
   return (
     <Page title={`${subject}, ${z.name}`} wide crumbs={[{ to: '/quizzes', label: 'Quizzes' }, { to: back, label: `${subject} quizzes` }]}>
       {/* One strip, as on the subject page: the quiz's figures, then Take and the timed take at its end. */}
-      <section className="tile tile-inverse summary-strip" aria-labelledby="qp-sum">
+      <section className="tile summary-strip" aria-labelledby="qp-sum">
         <div className="stack-sm">
           <h2 id="qp-sum" className="label">
             Made {fmtDate(z.createdAt)}
@@ -67,7 +67,7 @@ export function QuizPage() {
               <dd className="num">{acc.pct === null ? 'None yet' : `${Math.round(acc.pct)}%`}</dd>
             </div>
           </dl>
-          <p className="meta">Every take shuffles the questions and their choices.</p>
+          <p className="caption">Every take shuffles the questions and their choices.</p>
         </div>
         <div className="stack-sm summary-actions">
           <Link className={btn.primary} to={take}>
@@ -75,7 +75,7 @@ export function QuizPage() {
           </Link>
           {/* A timed take: she sets the minutes; blank takes the default time for these questions. */}
           <form
-            className="field"
+            className="kn-field"
             // The app says what is wrong under the field, not the browser in a bubble.
             noValidate
             onSubmit={(e) => {
@@ -87,6 +87,7 @@ export function QuizPage() {
             <label htmlFor="qp-min">Minutes for a timed take</label>
             <div className="row timed-take">
               <input
+                className="kn-input"
                 id="qp-min"
                 type="number"
                 inputMode="numeric"
@@ -100,7 +101,7 @@ export function QuizPage() {
                 Take with timer
               </button>
             </div>
-            <span id="qp-min-help" className="meta">
+            <span id="qp-min-help" className="kn-hint">
               Leave it blank for {pace} minutes.
             </span>
           </form>
@@ -121,7 +122,7 @@ export function QuizPage() {
         <section className={`tile align-start ${takes.length ? 'span-4' : ''}`} aria-labelledby="qp-list">
           <div className="spread">
             <h2 id="qp-list">Questions</h2>
-            <span className="meta">Open one to edit or remove it.</span>
+            <span className="caption">Open one to edit or remove it.</span>
           </div>
           <table className="attempts questions-table">
             <thead>
@@ -135,7 +136,7 @@ export function QuizPage() {
             <tbody>
               {z.questions.map((q, i) => (
                 <tr key={q.id}>
-                  <td className="num meta">{i + 1}</td>
+                  <td className="num caption">{i + 1}</td>
                   <th scope="row">
                     <Link className="clamp-2" to={`/question/${encodeURIComponent(q.id)}`} lang={q.lang}>
                       {q.stem}
@@ -162,7 +163,7 @@ export function QuizPage() {
             Keep it
           </button>
           <AsyncButton
-            className={btn.danger}
+            className={btn.primary}
             onClick={async () => {
               const ids = await removeQuiz(z.id);
               announce('Quiz removed', () => restoreQuestions(ids));

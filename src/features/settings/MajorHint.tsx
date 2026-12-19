@@ -5,7 +5,7 @@ import type { Level } from '../../domain/types';
 export function MajorHint({ level }: { level: Level }) {
   if (level === 'secondary') return null;
   return (
-    <p className="meta">
+    <p className="caption">
       Taking a major? Your major and its subjects show up once your level is Secondary.{' '}
       <Link to="/settings/exam" state={{ focus: 's-level' }}>
         Set your level and major

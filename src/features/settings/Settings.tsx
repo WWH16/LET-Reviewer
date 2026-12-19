@@ -68,9 +68,9 @@ export function Settings() {
               <Link className="list-link settings-row" to={`/settings/${x.id}`}>
                 <span className="stack-sm">
                   <span className="settings-row-name">{x.label}</span>
-                  <span className="meta">{x.line}</span>
+                  <span className="caption">{x.line}</span>
                 </span>
-                <Icon name="caret" size={16} />
+                <Icon name="caret" />
               </Link>
             </li>
           ))}
@@ -136,7 +136,7 @@ export function Settings() {
                 </SettingRow>
                 {s.level === 'secondary' && (
                   <SettingRow htmlFor="s-major" label="Major">
-                    <input id="s-major" type="text" placeholder="For example, Filipino" value={s.major} onChange={(e) => saveSettings({ major: e.target.value })} />
+                    <input className="kn-input" id="s-major" type="text" placeholder="For example, Filipino" value={s.major} onChange={(e) => saveSettings({ major: e.target.value })} />
                   </SettingRow>
                 )}
                 <SettingRow htmlFor="s-date" label="Target exam date" hint="Home counts the days down to it.">
@@ -149,12 +149,12 @@ export function Settings() {
               <h2 id="set-mock">Mock exams</h2>
               <div className="setting-list">
                 <SettingRow toggle label="Strict answer sheet" hint="In on-screen mock exams, answer on the answer sheet only.">
-                  <span className="check">
+                  <span className="kn-check">
                     <input type="checkbox" checked={s.strictSheet} onChange={(e) => saveSettings({ strictSheet: e.target.checked })} />
                   </span>
                 </SettingRow>
                 <SettingRow toggle label="One item at a time" hint="In on-screen mock exams, show one item per screen.">
-                  <span className="check">
+                  <span className="kn-check">
                     <input type="checkbox" checked={s.oneAtATime} onChange={(e) => saveSettings({ oneAtATime: e.target.checked })} />
                   </span>
                 </SettingRow>
@@ -252,7 +252,7 @@ export function Settings() {
               hint={`Removes every quiz, answer, mock exam, subject and setting on this device. Your name, avatar, level and major stay${sync?.signedIn ? ', and so does your sign-in' : ''}. Export a backup first if you might want them back.`}
             >
               <div className="row">
-                <AsyncButton className={btn.dangerOutline} onClick={async () => setErase(await deviceCounts())}>
+                <AsyncButton className={btn.secondary} onClick={async () => setErase(await deviceCounts())}>
                   Erase everything
                 </AsyncButton>
               </div>
@@ -260,7 +260,7 @@ export function Settings() {
           </div>
         </section>
         {/* Which deploy this device runs: after an Update, the version changes here. */}
-        <p className="meta">
+        <p className="caption">
           Version {__APP_VERSION__}, built {new Date(__BUILT_AT__).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}.
         </p>
         </>
@@ -281,7 +281,7 @@ export function Settings() {
                 Keep my data
               </button>
               <AsyncButton
-                className={btn.danger}
+                className={btn.primary}
                 onClick={async () => {
                   await eraseDevice();
                   // Start again on an empty Study, with nothing in memory from before.
@@ -311,7 +311,7 @@ export function Settings() {
                 Cancel
               </button>
               <AsyncButton
-                className={btn.danger}
+                className={btn.primary}
                 onClick={async () => {
                   await restoreBackup(restore.backup);
                   // The restored records are old by date but may be new to the account: sync from the start.

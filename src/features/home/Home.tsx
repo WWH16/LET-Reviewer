@@ -81,7 +81,7 @@ export function Home() {
                 {/* She is greeted as the teacher she is about to be: a Licensed Professional Teacher. */}
                 {name ? `Welcome, ${name}, LPT` : 'Welcome, LPT'}
               </h2>
-              <p className="meta">
+              <p className="caption">
                 {toExam === null ? (
                   <Link to="/settings/exam" state={{ focus: 's-date' }}>
                     Set your exam date
@@ -126,14 +126,14 @@ export function Home() {
               const body = (
                 <>
                   <span className="mode-icon">
-                    <Icon name={m.icon} size={20} />
+                    <Icon name={m.icon} />
                   </span>
                   <span className="mode-text">
                     <span className="mode-name">{m.name}</span>
-                    <span className="meta">{m.line}</span>
+                    <span className="caption">{m.line}</span>
                   </span>
                   {m.count !== undefined && <span className="mode-count num">{m.count}</span>}
-                  {m.to && <Icon name="caret" size={18} />}
+                  {m.to && <Icon name="caret" />}
                 </>
               );
               return (

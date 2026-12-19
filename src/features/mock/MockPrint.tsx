@@ -40,7 +40,7 @@ export function MockPrint() {
           {paper.columns > 1 ? 's' : ''}
           {paper.large ? ', large print' : ''}
         </p>
-        <p className="notice">In the print dialog, set the paper size to {size.name} and margins to Default. Choose Save as PDF to print at a shop.</p>
+        <p className="kn-notice">In the print dialog, set the paper size to {size.name} and margins to Default. Choose Save as PDF to print at a shop.</p>
         <div className="row">
           <button type="button" className={btn.primary} onClick={() => window.print()}>
             Print

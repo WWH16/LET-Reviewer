@@ -25,7 +25,7 @@ export function WeekStrip({ days, today }: { days: ReadonlyMap<string, number>; 
                 {d.toLocaleDateString(undefined, { weekday: 'narrow' })}
               </span>
               <span className="week-dot">
-                {done && <Icon name="check" size={14} />}
+                {done && <Icon name="check" />}
                 <span className="sr-only">
                   {d.toLocaleDateString(undefined, { weekday: 'long' })}: {done ? 'studied' : day > today ? 'still ahead' : 'not studied'}
                 </span>
@@ -37,15 +37,15 @@ export function WeekStrip({ days, today }: { days: ReadonlyMap<string, number>; 
       {/* Loss aversion: a streak not yet kept today is framed as about to be lost, and leads to a quiz. */}
       {run > 0 && !doneToday ? (
         <Link className="week-streak is-at-risk" to="/quizzes">
-          <Icon name="fire" size={18} />
+          <Icon name="fire" />
           <span>
             Your <strong className="num">{run}</strong>-day streak ends tonight. Keep it
           </span>
-          <Icon name="caret" size={14} />
+          <Icon name="caret" />
         </Link>
       ) : (
         <p className="week-streak">
-          <Icon name="fire" size={18} filled={doneToday} />
+          <Icon name="fire" filled={doneToday} />
           <span>
             <strong className="num">{run}</strong> {run === 1 ? 'day' : 'days'} in a row
           </span>

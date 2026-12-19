@@ -311,3 +311,499 @@ td.num {
     margin-top: 0;
   }
 }
+
+/* ---------- Buttons ---------- */
+/* An icon on its own: square, the button's height. */
+.icon-btn {
+  flex: none;
+  width: var(--size-control);
+  padding: 0;
+  font-size: 1.05rem;
+}
+.kn-btn--sm.icon-btn {
+  width: var(--size-control-sm);
+}
+.kn-btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-soft-ink);
+}
+.kn-btn[aria-busy='true']::before {
+  content: '';
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+/* Filters are words, not Kiln's two-letter codes, so they get room, and a narrow screen scrolls them. */
+.kn-segmented {
+  max-width: 100%;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.kn-segmented button {
+  flex: none;
+  padding-inline: 0.75em;
+}
+
+/* ---------- Fields ---------- */
+.kn-input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+textarea.kn-input {
+  min-height: 9rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+textarea.kn-input.mono {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+textarea.kn-input.choice-edit {
+  min-height: var(--size-field);
+  field-sizing: content;
+}
+.kn-notice {
+  font-size: 0.89rem;
+}
+.kn-notice .kn-text-button {
+  color: inherit;
+}
+/* A field with its buttons on the same line. */
+.add-row {
+  flex-wrap: nowrap;
+}
+.add-row > .kn-input {
+  flex: 1;
+  min-width: 0;
+}
+.add-row > .kn-btn {
+  flex: none;
+  min-height: var(--size-field);
+}
+/* A long form's Save stays in sight at the bottom of the screen while the form scrolls. */
+.form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 0 calc(-1 * clamp(var(--pad-card), 2.6vw, var(--pad-dialog))) calc(-1 * clamp(var(--pad-card), 2.6vw, var(--pad-dialog)));
+  padding: 0.8rem clamp(var(--pad-card), 2.6vw, var(--pad-dialog)) calc(0.8rem + var(--safe-bottom));
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: var(--surface);
+}
+
+/* ---------- Settings rows ---------- */
+.setting-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  padding-block: 0.85rem;
+}
+.setting-row + .setting-row {
+  border-top: 1px solid var(--border);
+}
+.setting-row:first-child {
+  padding-top: 0;
+}
+.setting-row:last-child {
+  padding-bottom: 0;
+}
+.setting-row.kn-toggle {
+  flex-wrap: nowrap;
+}
+.setting-text {
+  display: grid;
+  flex: 1 1 16rem;
+  min-width: 0;
+  max-width: 60ch;
+}
+.kn-toggle .setting-text {
+  flex-basis: 0;
+}
+.setting-name {
+  font-weight: 700;
+}
+.setting-control:empty {
+  display: none;
+}
+.setting-control > :is(.kn-input, .kn-select) {
+  width: 14rem;
+  max-width: 100%;
+}
+
+/* ---------- Dialogs ---------- */
+/* A modal dialog sits in the middle of the screen, however far the page under it is scrolled. */
+dialog.kn-dialog {
+  position: fixed;
+  margin: auto;
+}
+.kn-dialog .row > .kn-btn {
+  flex: 1 1 auto;
+}
+.kn-dialog__close::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+dialog.command {
+  top: 12vh;
+  margin-top: 0;
+}
+.command-list {
+  max-height: 50vh;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.command-list > li {
+  padding: 0.6rem 0.7rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.command-list > li[aria-selected='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-soft-ink);
+}
+
+/* ---------- Toast, update notice, tooltip ---------- */
+.toast,
+.update-notice {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: calc(1rem + var(--safe-bottom));
+  z-index: var(--z-toast);
+  width: min(100vw - 2rem, 24rem);
+}
+.toast {
+  align-items: center;
+}
+.toast > .kn-icon {
+  margin-top: 0;
+}
+.kn-toast__close {
+  position: relative;
+  font-size: 1rem;
+}
+.kn-toast__close::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.kn-toast__action {
+  min-height: 2rem;
+  margin-top: 0;
+}
+@media (max-width: 500px) {
+  .toast,
+  .update-notice {
+    right: 50%;
+    translate: 50% 0;
+  }
+}
+.tooltip {
+  position: fixed;
+  inset: auto;
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 16px));
+  margin: 0;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--inverse-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-inverse);
+  color: var(--ink-inverse);
+  font-size: 0.82rem;
+  pointer-events: none;
+}
+.tooltip.is-on {
+  display: flex;
+}
+.tooltip-keys {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+kbd {
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-tag);
+  font: 500 0.78rem/1.35 var(--font-mono);
+}
+.tooltip kbd {
+  border-color: var(--inverse-border);
+}
+/* A key named inside a button, shown only where there is a keyboard to press it. */
+.kbd-inline {
+  border-color: currentColor;
+  opacity: 0.8;
+}
+@media (hover: none) {
+  .kbd-inline,
+  .kbd-hint {
+    display: none;
+  }
+}
+
+/* ---------- Breadcrumb ---------- */
+.back ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  list-style: none;
+}
+.back li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.back a {
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+.back a:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+.back-link {
+  align-self: flex-start;
+}
+.back-link svg {
+  rotate: 180deg;
+}
+
+/* ---------- Empty and loading ---------- */
+.empty {
+  align-items: flex-start;
+}
+.empty .muted {
+  max-width: 46ch;
+}
+.skeleton {
+  display: grid;
+  gap: var(--gap-card);
+}
+.sk {
+  height: 5.5rem;
+  border-radius: var(--radius-card);
+  background: var(--track);
+  animation: sk-pulse 1.2s ease-out infinite alternate;
+}
+.sk-line {
+  width: 40%;
+  height: 1rem;
+  border-radius: var(--radius-sm);
+}
+.sk-short {
+  width: 70%;
+  height: 3.25rem;
+}
+@keyframes sk-pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* ---------- Figures ---------- */
+.figure {
+  font: 800 clamp(2.6rem, 6vw, 3.55rem) / 1 var(--font-display);
+  letter-spacing: -0.035em;
+}
+.figure-unit {
+  color: var(--ink-muted);
+  font: 750 1.43rem/1.05 var(--font-display);
+}
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.2rem;
+  margin: 0;
+}
+.stat-row > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.stat-row dt {
+  color: var(--ink-muted);
+  font: 500 0.78rem/1.35 var(--font-mono);
+}
+.stat-row dd {
+  margin: 0;
+  font: 750 1.65rem/1.15 var(--font-display);
+  letter-spacing: -0.035em;
+}
+/* A page's figures on one side and its next step on the other. */
+.summary-strip {
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+.summary-strip > :first-child {
+  flex: 1 1 18rem;
+  max-width: 60ch;
+}
+
+/* ---------- Questions and answers ---------- */
+.stem {
+  display: grid;
+  gap: 0.7em;
+  max-width: 60ch;
+}
+/* The last paragraph is the question itself. */
+.stem > p:last-child {
+  font: 750 clamp(1.15rem, 2.2vw, 1.4rem) / 1.3 var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+/* Answers are sentences, so they read down one column. */
+.answers {
+  grid-template-columns: minmax(0, 1fr);
+}
+.answer-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.55em;
+}
+.answer-row > .kn-answer {
+  flex: 1;
+}
+.answer-row > .eliminate {
+  min-height: 0;
+}
+.kn-answer__radio {
+  margin-block-start: 0.28em;
+}
+.answer-key {
+  flex: none;
+  color: var(--ink-muted);
+  font: 600 0.86em/1.63 var(--font-mono);
+}
+.answer-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.answer-note {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  margin-top: 0.15rem;
+  color: var(--accent-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.answer-note.is-pass {
+  color: var(--game-green);
+}
+.kn-answer.is-eliminated:not([data-selected='true']) .answer-text {
+  color: var(--ink-disabled);
+  text-decoration: line-through;
+}
+
+/* ---------- Item-by-item review, and the map of numbered squares ---------- */
+.review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-heading);
+}
+.review-nav h2 {
+  font-size: 1.65rem;
+}
+.review-items {
+  max-width: var(--size-callout);
+}
+.result-item,
+.item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 20rem;
+}
+.result-item > h3 {
+  scroll-margin-top: 1rem;
+  color: var(--ink-muted);
+  font: 600 0.8rem/1.35 var(--font-mono);
+  letter-spacing: 0;
+}
+.qmap {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qmap-cell {
+  position: relative;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 0.8rem var(--font-mono);
+  cursor: pointer;
+}
+.qmap-cell:hover {
+  border-color: var(--accent);
+}
+.qmap-cell.is-right,
+.qmap-cell.is-answered {
+  border-color: var(--success-border);
+  background: var(--success-soft);
+  color: var(--success);
+}
+.qmap-cell.is-wrong {
+  border-color: var(--accent);
+  background: var(--retry-soft);
+  color: var(--accent-text);
+}
+.qmap-cell.is-current {
+  box-shadow: inset 0 0 0 1px var(--accent);
+  border-color: var(--accent);
+}
+.qmap-cell.is-flagged::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--plum-ink);
+}
+@media (min-width: 80rem) {
+  .review {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    align-items: start;
+  }
+  .review-nav {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100dvh - 2rem);
+    padding: 0.4rem;
+    overflow-y: auto;
+  }
+}
+
+/* ---------- Histories: search and filter over the table ---------- */
+.history-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--gap-card);
+}

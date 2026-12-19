@@ -189,9 +189,9 @@ export function NewQuiz() {
     <Page title="New quiz" wide crumbs={[{ to: '/quizzes', label: 'Quizzes' }, ...(sub ? [{ to: back, label: `${sub.name} quizzes` }] : [])]}>
       {/* Steps 1 and 2 side by side on wide screens, so the prompt updates beside the choices; step 3 runs below. */}
       {restored && (
-        <p className="notice">
+        <p className="kn-notice">
           Your unsaved quiz is back as you left it.{' '}
-          <button type="button" className="text-btn" onClick={startOver}>
+          <button type="button" className="kn-text-button" onClick={startOver}>
             Start over
           </button>
         </p>
@@ -201,7 +201,7 @@ export function NewQuiz() {
         <h2 id="nq-1">1. Pick the subject and topic</h2>
         <MajorHint level={settings.level} />
         <div className="quiz-pick-fields">
-          <div className="field">
+          <div className="kn-field">
             <label htmlFor="nq-area">Part</label>
             <Select
               id="nq-area"
@@ -220,10 +220,11 @@ export function NewQuiz() {
           </div>
           {adding ? (
             // In place of the Subject list, the same size: the name, Add and Cancel. Enter adds, Escape cancels.
-            <form className="field" onSubmit={addSubject} noValidate>
+            <form className="kn-field" onSubmit={addSubject} noValidate>
               <label htmlFor="nq-new">New subject in {PARTS[area].name}</label>
               <div className="row add-row">
                 <input
+                  className="kn-input"
                   id="nq-new"
                   type="text"
                   autoFocus
@@ -245,7 +246,7 @@ export function NewQuiz() {
               <FieldError input="nq-new" text={draftError} />
             </form>
           ) : sub ? (
-            <div className="field">
+            <div className="kn-field">
               <label htmlFor="nq-sub">Subject</label>
               {/* The last option turns the list into a field for the new subject's name; the picked subject stays until she adds one. */}
               <Select id="nq-sub" value={sub.id} onChange={(v) => (v === NEW ? openAdd() : setSubPick(v))}>
@@ -258,7 +259,7 @@ export function NewQuiz() {
               </Select>
             </div>
           ) : (
-            <div className="field">
+            <div className="kn-field">
               <span className="label">Subject</span>
               {/* The button sits where the select would, so it lines up with Part; the note hangs below like a help line. */}
               <div>
@@ -267,15 +268,16 @@ export function NewQuiz() {
                 </button>
               </div>
               <FieldError input="nq-add" text={subError} />
-              <span id="nq-sub-help" className="meta">
+              <span id="nq-sub-help" className="kn-hint">
                 No subjects in {PARTS[area].name} yet.
               </span>
             </div>
           )}
-          <div className="field">
+          <div className="kn-field">
             <label htmlFor="nq-n">Number of questions</label>
             {/* Text, not type="number": a number field also takes "e", "-" and decimals. The arrow keys still step. */}
             <input
+              className="kn-input"
               id="nq-n"
               type="text"
               inputMode="numeric"
@@ -301,19 +303,20 @@ export function NewQuiz() {
                 <option key={x} value={x} />
               ))}
             </datalist>
-            <span id="nq-n-help" className="meta">
+            <span id="nq-n-help" className="kn-hint">
               From {MIN} to {MAX}.
             </span>
           </div>
           {/* Its own row: a topic is a phrase, wider than the count's narrow track. Copy prompt waits for it. */}
           {/* First, so the field below already reads right for the choice. The chat reads the file, not the app. */}
-          <label className="check quiz-pick-topic">
+          <label className="kn-check quiz-pick-topic">
             <input type="checkbox" checked={fromFile} onChange={(e) => (setFromFile(e.target.checked), setTopicError(''))} />
             Questions from a file I&rsquo;ll attach in the chat
           </label>
-          <div className="field quiz-pick-topic">
+          <div className="kn-field quiz-pick-topic">
             <label htmlFor="nq-topic">{fromFile ? 'File name (optional)' : 'Topic'}</label>
             <input
+              className="kn-input"
               id="nq-topic"
               type="text"
               required={!fromFile}
@@ -325,7 +328,7 @@ export function NewQuiz() {
               aria-describedby={describedBy('nq-topic', topicError, 'nq-topic-help')}
             />
             <FieldError input="nq-topic" text={topicError} />
-            <span id="nq-topic-help" className="meta">
+            <span id="nq-topic-help" className="kn-hint">
               {fromFile
                 ? 'What the file covers, like Module 3 handout. It becomes the quiz name; left blank, the quiz is called From a file.'
                 : 'One topic in the subject, like Subject-verb agreement for English. Type a topic to copy the prompt.'}
@@ -336,10 +339,10 @@ export function NewQuiz() {
 
       <section className="tile stack span-3 prompt-tile" aria-labelledby="nq-2">
         <h2 id="nq-2">2. Ask Claude</h2>
-        <div className="field">
+        <div className="kn-field">
           <label htmlFor="nq-prompt">Prompt</label>
-          <textarea id="nq-prompt" className="mono" readOnly rows={8} value={prompt} aria-describedby="nq-prompt-help" />
-          <span id="nq-prompt-help" className="meta">
+          <textarea id="nq-prompt" className="kn-input mono" readOnly rows={8} value={prompt} aria-describedby="nq-prompt-help" />
+          <span id="nq-prompt-help" className="kn-hint">
             {fromFile
               ? 'Press Copy prompt, then paste it into a new Claude chat, attach your file, and send it. The reply comes back as one code block.'
               : 'Press Copy prompt, then paste it into a new Claude chat and send it. The reply comes back as one code block.'}
@@ -359,7 +362,7 @@ export function NewQuiz() {
           >
             {copiedPrompt === prompt ? (
               <>
-                <Icon name="check" size={16} />
+                <Icon name="check" />
                 Copied
               </>
             ) : (
@@ -373,7 +376,7 @@ export function NewQuiz() {
       <section className="tile stack" aria-labelledby="nq-3">
         <h2 id="nq-3">3. Paste the reply</h2>
         {/* Selecting the text by hand misses brackets or picks up the chat's own words; the code block's button copies exactly the JSON. */}
-        <p className="meta">
+        <p className="caption">
           In the chat, press <strong>Copy</strong> at the top right of the code block. Do not select the text by hand.
         </p>
         <div className="row">
@@ -382,9 +385,10 @@ export function NewQuiz() {
           </button>
         </div>
         {clipError && <p role="alert">{clipError}</p>}
-        <div className="field">
+        <div className="kn-field">
           <label htmlFor="nq-paste">Claude&rsquo;s reply</label>
           <textarea
+            className="kn-input"
             id="nq-paste"
             value={text}
             spellCheck={false}
@@ -420,7 +424,7 @@ export function NewQuiz() {
             </p>
           )}
           {parsed.kind === 'questions' && parsed.answerCount !== undefined && parsed.answerCount !== parsed.items.length && (
-            <p className="notice">
+            <p className="kn-notice">
               The chat wrote {parsed.items.length} questions but {parsed.answerCount} answers, so some answers may sit on the wrong
               question. Any with no answer, or an answer that does not match its choices, is left out below. For a clean quiz, ask
               the chat: &ldquo;Write exactly one answer for every
@@ -429,7 +433,7 @@ export function NewQuiz() {
           )}
         </div>
         {parsed.kind === 'questions' && parsed.truncatedAfter !== null && (
-          <p className="notice">
+          <p className="kn-notice">
             The reply was cut off after item {parsed.truncatedAfter}. Ask Claude to &ldquo;continue from item {parsed.truncatedAfter + 1}&rdquo; and
             make a second quiz from it.
           </p>

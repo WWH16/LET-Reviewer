@@ -130,9 +130,10 @@ export function ProfileEditor({ s, footer }: { s: Settings; footer?: ReactNode }
       </div>
 
       <div className="stack profile-fields">
-        <div className="field">
+        <div className="kn-field">
           <label htmlFor="s-name">Name</label>
           <input
+            className="kn-input"
             id="s-name"
             type="text"
             autoComplete="given-name"
@@ -141,7 +142,7 @@ export function ProfileEditor({ s, footer }: { s: Settings; footer?: ReactNode }
             value={s.name}
             onChange={(e) => saveSettings({ name: e.target.value })}
           />
-          <p id="s-name-hint" className="muted">
+          <p id="s-name-hint" className="kn-hint">
             Home greets you by this name, with LPT after it.
           </p>
         </div>

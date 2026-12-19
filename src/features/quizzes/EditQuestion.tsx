@@ -55,7 +55,7 @@ export function EditQuestion() {
   if (q === null)
     return (
       <Page title="Question not found">
-        <Empty icon="review" title="This question is not on this device" text="It may have been removed with its quiz.">
+        <Empty icon="study" title="This question is not on this device" text="It may have been removed with its quiz.">
           <Link className={btn.primary} to="/quizzes">
             Back to Quizzes
           </Link>
@@ -109,9 +109,9 @@ export function EditQuestion() {
       </p>
 
       {restored && (
-        <p className="notice">
+        <p className="kn-notice">
           Your unsaved edits are back as you left them.{' '}
-          <button type="button" className="text-btn" onClick={discard}>
+          <button type="button" className="kn-text-button" onClick={discard}>
             Discard edits
           </button>
         </p>
@@ -127,11 +127,11 @@ export function EditQuestion() {
         }}
       >
         <h2>Question and choices</h2>
-        <div className="field">
+        <div className="kn-field">
           <label htmlFor="eq-stem">Question</label>
           <textarea
             id="eq-stem"
-            className="prose"
+            className="kn-input prose"
             lang={q.lang}
             value={q.stem}
             aria-invalid={!!errors['eq-stem']}
@@ -144,11 +144,11 @@ export function EditQuestion() {
         {q.choices.map((c, i) => {
           const f = `eq-c${c.key}`;
           return (
-            <div className="field" key={c.key}>
+            <div className="kn-field" key={c.key}>
               <label htmlFor={f}>Choice {c.key}</label>
               <textarea
                 id={f}
-                className="choice-edit"
+                className="kn-input choice-edit"
                 rows={1}
                 lang={q.lang}
                 value={c.text}
@@ -170,7 +170,7 @@ export function EditQuestion() {
         })}
 
         <h2>Grading</h2>
-        <div className="field">
+        <div className="kn-field">
           <label htmlFor="eq-answer">Answer key</label>
           <Select id="eq-answer" value={q.answer ?? 'A'} onChange={(v) => set({ answer: v as Key })}>
             {KEYS.map((k) => (
@@ -180,15 +180,15 @@ export function EditQuestion() {
             ))}
           </Select>
         </div>
-        <div className="field">
+        <div className="kn-field">
           <label htmlFor="eq-expl">
             Explanation <span className="muted">(optional)</span>
           </label>
-          <textarea id="eq-expl" className="prose" lang={q.lang} value={q.explanation} onChange={(e) => set({ explanation: e.target.value })} />
+          <textarea id="eq-expl" className="kn-input prose" lang={q.lang} value={q.explanation} onChange={(e) => set({ explanation: e.target.value })} />
         </div>
 
         <h2>Details</h2>
-        <div className="field">
+        <div className="kn-field">
           <label htmlFor="eq-lang">Language</label>
           <Select id="eq-lang" value={q.lang} onChange={(v) => set({ lang: v as Question['lang'] })}>
             <option value="en">English</option>
@@ -210,7 +210,7 @@ export function EditQuestion() {
         <h2 id="eq-h-remove">Remove question</h2>
         <p className="muted">It comes off this quiz and new mock exams. Your past answers to it still count in Stats.</p>
         <div className="row">
-          <button type="button" className={btn.dangerOutline} onClick={() => setConfirm(true)}>
+          <button type="button" className={btn.secondary} onClick={() => setConfirm(true)}>
             Remove question
           </button>
         </div>
@@ -227,7 +227,7 @@ export function EditQuestion() {
             Keep it
           </button>
           <AsyncButton
-            className={btn.danger}
+            className={btn.primary}
             onClick={async () => {
               await removeQuestion(q.id);
               clearDraft(DRAFT);

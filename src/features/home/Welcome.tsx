@@ -44,18 +44,19 @@ export function Welcome({ settings }: { settings: Settings }) {
               <fieldset className="stack-sm">
                 <legend className="label">Your LET</legend>
                 <div className="grid-2">
-                  <div className="field">
+                  <div className="kn-field">
                     <label htmlFor="w-level">Level</label>
                     <Select id="w-level" value={level} onChange={(v) => setLevel(v as Level)}>
                       <option value="elementary">Elementary</option>
                       <option value="secondary">Secondary</option>
                     </Select>
-                    <span className="meta">{level === 'secondary' ? 'Secondary adds your major as a third part.' : 'Pick Secondary if you take a major.'}</span>
+                    <span className="caption">{level === 'secondary' ? 'Secondary adds your major as a third part.' : 'Pick Secondary if you take a major.'}</span>
                   </div>
                   {level === 'secondary' && (
-                    <div className="field">
+                    <div className="kn-field">
                       <label htmlFor="w-major">Major</label>
                       <input
+                        className="kn-input"
                         id="w-major"
                         type="text"
                         required

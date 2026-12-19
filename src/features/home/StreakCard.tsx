@@ -79,8 +79,8 @@ export function StreakCard({
         </div>
       </div>
       <p className="streak-figure">
-        <Icon name="fire" size={24} filled={doneToday} />
-        <span className="display">{run}</span>
+        <Icon name="fire" filled={doneToday} />
+        <span className="figure">{run}</span>
         <span>{run === 1 ? 'day' : 'days'}</span>
       </p>
       <p className="muted">{status}</p>
@@ -107,12 +107,12 @@ export function StreakCard({
           <div className="cal-head">
             <button type="button" className={btn.quiet} aria-label="Previous month" disabled={atStart} onClick={() => step(-1)}>
               <span className="flip">
-                <Icon name="caret" size={18} />
+                <Icon name="caret" />
               </span>
             </button>
             <h3 aria-live="polite">{monthName}</h3>
             <button type="button" className={btn.quiet} aria-label="Next month" disabled={atEnd} onClick={() => step(1)}>
-              <Icon name="caret" size={18} />
+              <Icon name="caret" />
             </button>
           </div>
           <table className="cal-grid">

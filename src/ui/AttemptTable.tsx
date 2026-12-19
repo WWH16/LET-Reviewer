@@ -43,9 +43,9 @@ export function AttemptTable({ rows, nameHead }: { rows: AttemptRow[]; nameHead:
           <tr key={r.key}>
             <th scope="row">
               <Link to={r.to}>{r.name}</Link>
-              <span className="meta">
+              <span className="caption">
                 {fmtDateTime(r.at)}
-                {r.note ? `, ${r.note}` : ''}
+                {r.note ? ` · ${r.note}` : ''}
               </span>
             </th>
             <td className="num">
@@ -102,11 +102,12 @@ export function AttemptHistory({
   return (
     <div className="stack">
       <div className="history-tools">
-        <div className="field">
+        <div className="kn-field">
           <label htmlFor={`${id}-q`}>Search</label>
           <input
             ref={field}
             id={`${id}-q`}
+            className="kn-input"
             type="search"
             aria-keyshortcuts="/"
             value={query}
@@ -114,7 +115,7 @@ export function AttemptHistory({
           />
         </div>
         {filter && filter.groups.length > 1 && (
-          <div className="field">
+          <div className="kn-field">
             <label htmlFor={`${id}-f`}>{filter.label}</label>
             <Select id={`${id}-f`} value={group} onChange={(v) => (setGroup(v), setPage(0))}>
               <option value="">{filter.all}</option>
@@ -132,19 +133,19 @@ export function AttemptHistory({
       ) : (
         <p className="muted">
           {query.trim() ? `Nothing matches “${query.trim()}”${group ? ' in this part' : ''}.` : 'Nothing in this part.'}{' '}
-          <button type="button" className="text-btn" onClick={() => (setQuery(''), setGroup(''), field.current?.focus())}>
+          <button type="button" className="kn-text-button" onClick={() => (setQuery(''), setGroup(''), field.current?.focus())}>
             Clear search and filter
           </button>
         </p>
       )}
       <nav className="spread" aria-label="Pages">
-        <button type="button" className={btn.secondary} disabled={at === 0} onClick={() => setPage(at - 1)}>
+        <button type="button" className={btn.quiet} disabled={at === 0} onClick={() => setPage(at - 1)}>
           Previous
         </button>
-        <span className="meta" aria-live="polite">
+        <span className="caption" aria-live="polite">
           Page {at + 1} of {pages}
         </span>
-        <button type="button" className={btn.secondary} disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>
+        <button type="button" className={btn.quiet} disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>
           Next
         </button>
       </nav>

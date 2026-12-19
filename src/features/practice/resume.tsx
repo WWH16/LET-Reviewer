@@ -86,7 +86,7 @@ export function ResumeRow({ item, primary }: { item: UnfinishedItem; primary?: b
             <span style={{ width: `${item.total ? (item.answered / item.total) * 100 : 0}%` }} />
           </span>
         )}
-        <span className="meta">
+        <span className="caption">
           {item.kind}
           {item.printed ? ', printed: enter the answers from the sheet to grade it' : `, ${item.answered} of ${item.total} answered`}
           {item.timed ? ', timed' : ''}. Left {fmtDateTime(item.at)}.

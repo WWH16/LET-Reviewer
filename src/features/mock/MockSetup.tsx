@@ -126,18 +126,18 @@ export function MockSetup() {
               <label className="option">
                 <input type="radio" name="form" className="sr-only" checked={form === 'digital'} onChange={() => setForm('digital')} />
                 <span className="option-title">On screen</span>
-                <span className="meta">Booklet and bubble sheet on screen, with the timer.</span>
+                <span className="caption">Booklet and bubble sheet on screen, with the timer.</span>
               </label>
               <label className="option">
                 <input type="radio" name="form" className="sr-only" checked={form === 'printed'} onChange={() => setForm('printed')} />
                 <span className="option-title">Printed</span>
-                <span className="meta">Print it, answer with a pencil, then enter the answers.</span>
+                <span className="caption">Print it, answer with a pencil, then enter the answers.</span>
               </label>
             </div>
           </fieldset>
 
           <div className="grid-2">
-            <div className="field">
+            <div className="kn-field">
               <label htmlFor="mk-part">Part</label>
               <Select
                 id="mk-part"
@@ -154,7 +154,7 @@ export function MockSetup() {
                 ))}
               </Select>
             </div>
-            <div className="field">
+            <div className="kn-field">
               <label htmlFor="mk-len">Number of items</label>
               <Select id="mk-len" value={length} onChange={(v) => setLength(v as Length)}>
                 <option value="short">Short: {SHORT} items</option>
@@ -163,9 +163,10 @@ export function MockSetup() {
               </Select>
             </div>
             {form === 'digital' && (
-              <div className="field">
+              <div className="kn-field">
                 <label htmlFor="mk-min">Time limit, in minutes</label>
                 <input
+                  className="kn-input"
                   id="mk-min"
                   type="number"
                   inputMode="numeric"
@@ -175,7 +176,7 @@ export function MockSetup() {
                   value={minutes}
                   onChange={(e) => setMinutes(e.target.value)}
                 />
-                <span id="mk-min-help" className="meta">
+                <span id="mk-min-help" className="kn-hint">
                   {defaultLimit === null ? 'Leave it blank for no timer.' : `Leave it blank for ${defaultLimit} minutes.`} 0 turns the timer off.
                 </span>
               </div>
@@ -184,11 +185,11 @@ export function MockSetup() {
 
           <fieldset className="stack-sm">
             <legend className="label">Subjects</legend>
-            <p className="meta">Items come from your quizzes in the subjects you pick, split evenly between them.</p>
+            <p className="caption">Items come from your quizzes in the subjects you pick, split evenly between them.</p>
             {all.map((s) => (
-              <label key={s.id} className="check">
+              <label key={s.id} className="kn-check">
                 <input type="checkbox" checked={subjects.includes(s.id)} onChange={() => toggle(s.id)} />
-                {s.name} <span className="meta">({have.get(s.id) ?? 0})</span>
+                {s.name} <span className="caption">({have.get(s.id) ?? 0})</span>
               </label>
             ))}
           </fieldset>
@@ -197,7 +198,7 @@ export function MockSetup() {
             <fieldset className="stack-sm">
               <legend className="label">Paper</legend>
               <div className="grid-2">
-                <div className="field">
+                <div className="kn-field">
                   <label htmlFor="mk-size">Paper size</label>
                   <Select id="mk-size" value={paper.size} onChange={(v) => setPaper({ ...paper, size: v as PaperSize })}>
                     <option value="folio">Folio 8.5×13 (long bond)</option>
@@ -205,7 +206,7 @@ export function MockSetup() {
                     <option value="a4">A4</option>
                   </Select>
                 </div>
-                <div className="field">
+                <div className="kn-field">
                   <label htmlFor="mk-cols">Booklet columns</label>
                   <Select id="mk-cols" value={paper.columns} onChange={(v) => setPaper({ ...paper, columns: Number(v) as 1 | 2 })}>
                     <option value={2}>2 columns (saves paper)</option>
@@ -213,11 +214,11 @@ export function MockSetup() {
                   </Select>
                 </div>
               </div>
-              <label className="check">
+              <label className="kn-check">
                 <input type="checkbox" checked={paper.large} onChange={(e) => setPaper({ ...paper, large: e.target.checked })} />
                 Large print (14 pt)
               </label>
-              <label className="check">
+              <label className="kn-check">
                 <input type="checkbox" checked={paper.answerKey} onChange={(e) => setPaper({ ...paper, answerKey: e.target.checked })} />
                 Add an answer key page, to fold away
               </label>

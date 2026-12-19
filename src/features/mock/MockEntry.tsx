@@ -120,7 +120,7 @@ export function MockEntry() {
               }}
             />
           </div>
-          <p role="status" className={scanMsg ? 'notice' : undefined}>
+          <p role="status" className={scanMsg ? 'kn-notice' : undefined}>
             {scanMsg}
           </p>
         </div>
@@ -176,9 +176,9 @@ export function MockEntry() {
       </details>
 
       <div className="stack">
-        <div className="field" style={{ maxWidth: '14rem' }}>
+        <div className="kn-field" style={{ maxWidth: '14rem' }}>
           <label htmlFor="entry-min">Total time you took (minutes)</label>
-          <input id="entry-min" type="number" inputMode="numeric" min={1} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+          <input className="kn-input" id="entry-min" type="number" inputMode="numeric" min={1} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
         </div>
         <div className="row">
           <button type="button" className={btn.primary} onClick={() => setConfirm(true)}>

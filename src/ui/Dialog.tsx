@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { Icon } from './Icon';
 
 /**
  * Native modal dialog (a11y C8). The background is inert, Escape closes it,
@@ -35,6 +36,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
+      className="kn-dialog"
       aria-labelledby={id}
       onClose={() => {
         onClose();
@@ -43,8 +45,14 @@ export function Dialog({
     >
       {open && (
         <div className="stack">
-          <h2 id={id}>{title}</h2>
+          <h2 id={id} className="kn-dialog__title">
+            {title}
+          </h2>
           {children}
+          {/* Last in the tab order, first in sight: the dialog's own buttons say what closing it means. */}
+          <button type="button" className="kn-dialog__close" aria-label="Close" onClick={() => ref.current?.close()}>
+            <Icon name="cross" />
+          </button>
         </div>
       )}
     </dialog>
