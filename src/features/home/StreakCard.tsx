@@ -26,15 +26,12 @@ export function StreakCard({
   today,
   todayCount,
   todayCorrect,
-  className,
 }: {
   /** Answers per study day. */
   days: ReadonlyMap<string, number>;
   today: string;
   todayCount: number;
   todayCorrect: number;
-  /** Its place in a bento (Home: the full row under the ways to study, the default). */
-  className?: string;
 }) {
   const run = streak(days, today);
   const weeks = useMemo(() => heatWeeks(days, today, WEEKS), [days, today]);
@@ -65,14 +62,12 @@ export function StreakCard({
         : 'Answer one question to start a streak.';
 
   return (
-    <section className={`tile streak ${className ?? ''}`} aria-labelledby="streak-title">
+    <section className="tile" aria-labelledby="streak-title">
       <div className="spread">
-        <h2 id="streak-title" className="label">
-          Streak
-        </h2>
-        <div className="row" role="group" aria-label="Show study days as">
+        <h2 id="streak-title">Streak</h2>
+        <div className="kn-segmented" role="group" aria-label="Show study days as">
           {(['year', 'month'] as const).map((v) => (
-            <button key={v} type="button" className={btn.secondary} aria-pressed={(view ?? 'year') === v} onClick={() => setMeta('streakView', v)}>
+            <button key={v} type="button" aria-pressed={(view ?? 'year') === v} onClick={() => setMeta('streakView', v)}>
               {v === 'year' ? 'Year' : 'Month'}
             </button>
           ))}
@@ -105,13 +100,13 @@ export function StreakCard({
       ) : (
         <div className="cal">
           <div className="cal-head">
-            <button type="button" className={btn.quiet} aria-label="Previous month" disabled={atStart} onClick={() => step(-1)}>
+            <button type="button" className={`${btn.quiet} kn-btn--sm icon-btn`} aria-label="Previous month" disabled={atStart} onClick={() => step(-1)}>
               <span className="flip">
                 <Icon name="caret" />
               </span>
             </button>
             <h3 aria-live="polite">{monthName}</h3>
-            <button type="button" className={btn.quiet} aria-label="Next month" disabled={atEnd} onClick={() => step(1)}>
+            <button type="button" className={`${btn.quiet} kn-btn--sm icon-btn`} aria-label="Next month" disabled={atEnd} onClick={() => step(1)}>
               <Icon name="caret" />
             </button>
           </div>

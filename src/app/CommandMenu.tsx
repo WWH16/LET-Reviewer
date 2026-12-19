@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PLACES, SETTINGS_PAGES } from './nav';
+import { btn } from '../ui/btn';
 
 const COMMANDS = [
-  ...PLACES.filter((p) => p.to !== '/settings').map((p) => ({ label: p.label, to: p.to })),
+  ...PLACES.map((p) => ({ label: p.label, to: p.to })),
   { label: 'New quiz', to: '/quizzes/new' },
   ...SETTINGS_PAGES.map((p) => ({ label: `Settings: ${p.label}`, to: `/settings/${p.id}` })),
 ];
@@ -66,22 +67,23 @@ export function CommandMenu() {
 
   return (
     <>
-      <button type="button" className="top-jump only-wide" aria-keyshortcuts={JUMP_KEYS} onClick={open}>
+      <button type="button" className={`${btn.quiet} kn-btn--sm only-wide`} aria-keyshortcuts={JUMP_KEYS} onClick={open}>
         Go to
         <kbd>{mac ? 'Cmd K' : 'Ctrl K'}</kbd>
       </button>
       <dialog
         ref={ref}
-        className="command"
+        className="kn-dialog command"
         aria-label="Go to"
         onClose={() => opener.current?.focus()}
         onClick={(e) => e.target === ref.current && ref.current?.close()}
       >
         {/* A visible name over the search, as a search field on a wide screen needs. */}
-        <label htmlFor={`${id}-q`} className="command-label">
+        <label htmlFor={`${id}-q`} className="kn-field">
           Go to a screen
         </label>
         <input
+          className="kn-input"
           id={`${id}-q`}
           type="text"
           role="combobox"
@@ -111,7 +113,7 @@ export function CommandMenu() {
               {c.label}
             </li>
           ))}
-          {!items.length && <li className="command-empty">No screen matches.</li>}
+          {!items.length && <li className="muted">No screen matches.</li>}
         </ul>
       </dialog>
     </>

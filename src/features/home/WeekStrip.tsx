@@ -4,7 +4,7 @@ import { Icon } from '../../ui/Icon';
 
 /**
  * This week, Monday to Sunday: a filled dot on each day she studied, a ring on today, and the streak
- * beside it. The full activity grid lives on Stats.
+ * under it, on the dark hero.
  */
 export function WeekStrip({ days, today }: { days: ReadonlyMap<string, number>; today: string }) {
   const monday = addDays(today, -((parseDay(today).getDay() + 6) % 7));
@@ -36,7 +36,7 @@ export function WeekStrip({ days, today }: { days: ReadonlyMap<string, number>; 
       </ol>
       {/* Loss aversion: a streak not yet kept today is framed as about to be lost, and leads to a quiz. */}
       {run > 0 && !doneToday ? (
-        <Link className="week-streak is-at-risk" to="/quizzes">
+        <Link className="kn-btn kn-btn--link" to="/quizzes">
           <Icon name="fire" />
           <span>
             Your <strong className="num">{run}</strong>-day streak ends tonight. Keep it

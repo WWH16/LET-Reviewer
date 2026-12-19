@@ -807,3 +807,431 @@ kbd {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: var(--gap-card);
 }
+
+/* ---------- Header ---------- */
+/* On phones the links take a row of their own under the name, as Kiln does on the narrowest screens. */
+@media (max-width: 700px) {
+  .kn-header__inner {
+    padding-block: calc(0.5rem + var(--safe-top)) 0.2rem;
+  }
+  .kn-nav {
+    flex-basis: 100%;
+    order: 3;
+    justify-content: space-between;
+  }
+}
+/* A running exam or quiz has the small screen to itself. */
+@media (max-width: 900px) {
+  .kn-header.in-exam,
+  #root:has(.quiz) .kn-header {
+    display: none;
+  }
+}
+.kn-brand__mark {
+  padding: 0.42rem;
+}
+.kn-brand__mark svg {
+  width: 100%;
+  height: 100%;
+}
+.nav-count {
+  margin-left: 0.4em;
+}
+.account-link {
+  gap: 0.45em;
+}
+.account-link[aria-current] {
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+}
+.avatar {
+  flex: none;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+/* ---------- Home ---------- */
+.hero .kn-display,
+.auth .kn-display {
+  font-size: clamp(2.5rem, 5.3vw, 4.6rem);
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+}
+.hero .kn-lead,
+.auth .kn-lead {
+  margin-top: 1.1rem;
+  color: var(--ink-inverse-muted);
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem clamp(2rem, 6vw, 5rem);
+}
+.hero-actions {
+  margin-top: 1.5rem;
+}
+@media (min-width: 901px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+  }
+}
+.list-plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list-plain > li {
+  display: grid;
+}
+.steps {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+.steps > li::marker {
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+}
+
+/* This week on the hero: a check on each day studied, a ring on today. */
+.week {
+  display: grid;
+  gap: 1rem;
+  padding: 1.15rem;
+  border: 1px solid var(--inverse-border);
+  border-radius: var(--radius-panel);
+}
+.week-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.week-day {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  color: var(--ink-inverse-muted);
+  font: 500 0.78rem/1.35 var(--font-mono);
+}
+.week-dot {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border: 1px solid var(--inverse-border);
+  border-radius: 50%;
+  font-size: 0.85rem;
+}
+.week-day.is-done .week-dot {
+  border-color: transparent;
+  background: var(--coral);
+  color: var(--on-coral);
+}
+.week-day[aria-current] .week-name {
+  color: var(--ink-inverse);
+}
+.week-day[aria-current] .week-dot {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+.week-streak {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-inverse-muted);
+}
+.week .kn-btn--link {
+  justify-content: flex-start;
+  min-height: 0;
+  padding-inline: 0;
+  text-align: left;
+}
+
+/* ---------- Streak: the year as a grid of days, the month as a calendar ---------- */
+.streak-figure {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-muted);
+}
+.streak-figure svg {
+  color: var(--accent-text);
+  font-size: 1.65rem;
+}
+.streak-figure .figure {
+  color: var(--ink);
+}
+.heat {
+  --cell: 0.8rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 3px;
+  overflow: hidden;
+}
+.heat-week {
+  display: grid;
+  flex: none;
+  grid-template-rows: 1rem;
+  grid-auto-rows: var(--cell);
+  gap: 3px;
+  width: var(--cell);
+}
+.heat-month {
+  width: 0;
+  color: var(--ink-muted);
+  font: 500 0.68rem/1rem var(--font-mono);
+  white-space: nowrap;
+}
+.heat-day {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 3px;
+}
+[data-level='0'] {
+  background: var(--heat-0);
+}
+[data-level='1'] {
+  background: var(--heat-1);
+}
+[data-level='2'] {
+  background: var(--heat-2);
+}
+[data-level='3'] {
+  background: var(--heat-3);
+}
+[data-level='4'] {
+  background: var(--heat-4);
+}
+.heat-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  color: var(--ink-muted);
+  font: 500 0.68rem/1rem var(--font-mono);
+}
+.heat-legend .heat-day:first-of-type {
+  margin-left: 0.4em;
+}
+.heat-legend .heat-day:last-of-type {
+  margin-right: 0.4em;
+}
+.cal {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 30rem;
+}
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cal-head h3 {
+  font-size: 1.15rem;
+}
+.flip {
+  display: inline-flex;
+  rotate: 180deg;
+}
+.cal-grid {
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 3px;
+}
+.cal-grid :is(th, td) {
+  padding: 0;
+  border: 0;
+  text-align: center;
+}
+.cal-grid td {
+  height: 2.25rem;
+  border-radius: var(--radius-sm);
+  font: 500 0.78rem var(--font-mono);
+}
+.cal-grid td[data-level='4'] {
+  color: var(--on-accent);
+}
+.cal-grid td.is-today {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.cal-grid td.is-later {
+  color: var(--ink-disabled);
+}
+
+/* ---------- Sign in ---------- */
+.auth {
+  --crowd: clamp(110px, 12vw, 180px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow: clip;
+}
+.auth-frame {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  gap: 1.6rem clamp(2rem, 6vw, 5rem);
+  padding-block: calc(4.2rem + var(--safe-top)) 1.6rem;
+}
+.auth-theme {
+  position: absolute;
+  top: calc(1rem + var(--safe-top));
+  right: max(1rem, env(safe-area-inset-right, 0px));
+}
+.auth-card {
+  width: 100%;
+  max-width: 27rem;
+  color: var(--ink);
+}
+.auth .auth-card {
+  z-index: 1;
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-dialog);
+}
+.auth-card h1 {
+  font-size: 1.65rem;
+}
+.auth-card .kn-btn--primary[type='submit'] {
+  width: 100%;
+}
+.auth-email {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 901px) {
+  .auth-frame {
+    grid-template-columns: minmax(0, 1fr) 27rem;
+  }
+}
+@media (max-width: 900px) {
+  .auth-card {
+    justify-self: center;
+  }
+}
+@media (max-width: 700px) {
+  .auth .kn-display {
+    font-size: 2.2rem;
+  }
+  .auth .kn-lead {
+    display: none;
+  }
+}
+/* The crowd stands on the bottom edge, its middle in the middle of the screen. */
+.auth-crowd {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  align-items: flex-end;
+  height: calc(var(--crowd) * 0.78);
+}
+.auth-fan {
+  flex: none;
+  width: var(--crowd);
+  margin-inline: calc(var(--crowd) * -0.13);
+  translate: 0 calc(var(--crowd) * (0.14 + var(--i) * 0.02));
+}
+.auth-fan > .avatar {
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transition: translate 0.16s;
+}
+.auth-fan:hover > .avatar {
+  translate: 0 -8%;
+}
+.seg {
+  width: 100%;
+}
+.seg button {
+  flex: 1;
+  min-height: var(--size-field);
+}
+.field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.field-head .kn-text-button {
+  min-height: 0;
+  padding: 0;
+  font-size: 0.82rem;
+}
+.pw {
+  position: relative;
+}
+.pw > .kn-input {
+  padding-right: 3rem;
+}
+.pw-toggle {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-muted);
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.pw-toggle:hover {
+  color: var(--ink);
+}
+.pw-toggle:focus-visible {
+  outline-offset: -3px;
+}
+/* The code field: one real, invisible input over six boxes that show its digits. */
+.otp {
+  position: relative;
+}
+.otp-boxes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.otp-box {
+  display: grid;
+  place-items: center;
+  height: 3.2rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  font: 600 1.3rem var(--font-mono);
+}
+.otp-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: transparent;
+  caret-color: transparent;
+}
+.otp-input::selection {
+  background: none;
+  color: transparent;
+}
+.otp:focus-within .otp-box.is-next {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.otp:has([aria-invalid='true']) .otp-box {
+  border-color: var(--danger);
+}

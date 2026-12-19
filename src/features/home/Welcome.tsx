@@ -24,7 +24,7 @@ export function Welcome({ settings }: { settings: Settings }) {
     <Page title="Welcome, LPT">
       <p className="muted">Set your name, avatar and the LET you are taking, then make your first quiz. All of it can change later in Settings.</p>
       <form
-        className="stack-lg"
+        className="tile"
         // The app says what is wrong under the field, not the browser in a bubble.
         noValidate
         onSubmit={(e) => {
@@ -42,7 +42,7 @@ export function Welcome({ settings }: { settings: Settings }) {
           footer={
             <>
               <fieldset className="stack-sm">
-                <legend className="label">Your LET</legend>
+                <legend>Your LET</legend>
                 <div className="grid-2">
                   <div className="kn-field">
                     <label htmlFor="w-level">Level</label>
@@ -50,7 +50,7 @@ export function Welcome({ settings }: { settings: Settings }) {
                       <option value="elementary">Elementary</option>
                       <option value="secondary">Secondary</option>
                     </Select>
-                    <span className="caption">{level === 'secondary' ? 'Secondary adds your major as a third part.' : 'Pick Secondary if you take a major.'}</span>
+                    <span className="kn-hint">{level === 'secondary' ? 'Secondary adds your major as a third part.' : 'Pick Secondary if you take a major.'}</span>
                   </div>
                   {level === 'secondary' && (
                     <div className="kn-field">
@@ -72,7 +72,7 @@ export function Welcome({ settings }: { settings: Settings }) {
                   )}
                 </div>
               </fieldset>
-              <div className="welcome-action">
+              <div className="form-actions">
                 <button type="submit" className={btn.primary}>
                   Start reviewing
                 </button>

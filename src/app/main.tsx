@@ -18,7 +18,7 @@ import { btn } from '../ui/btn';
 function Crashed() {
   return (
     <main id="main">
-      <div className="stack-lg">
+      <div className="kn-frame page page--narrow">
         <Empty icon="study" title="Something went wrong" text="This screen could not open. Reload the app, or go back to Home.">
           <button type="button" className={btn.primary} onClick={() => location.reload()}>
             Reload

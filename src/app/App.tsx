@@ -1,20 +1,17 @@
 import { Link, Route, Routes, useLocation, useMatch } from 'react-router-dom';
 import { Page } from '../ui/Page';
 import { Avatar } from '../ui/Avatar';
-import { Icon } from '../ui/Icon';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { Home } from '../features/home/Home';
 import { useMeta, useSettings, useUnfinishedCount } from '../db/hooks';
 import { CommandMenu } from './CommandMenu';
-import { PLACES, SETTINGS_PAGES } from './nav';
-import mark from '../ui/mark.svg';
-import { SignOutButton } from '../features/settings/SignOutButton';
+import { PLACES } from './nav';
 import { Welcome } from '../features/home/Welcome';
 import { lazy, Suspense, useEffect } from 'react';
 import { Skeleton } from '../ui/Skeleton';
 
 // Study (the first screen) and Welcome load with the app; every other screen loads when first opened, so
-// the date picker, the select menus and the exam screens stay out of the first download. The service
+// the exam screens stay out of the first download. The service
 // worker precaches every chunk, so this costs nothing offline.
 const EditQuestion = lazy(() => import('../features/quizzes/EditQuestion').then((m) => ({ default: m.EditQuestion })));
 const Session = lazy(() => import('../features/practice/Session').then((m) => ({ default: m.Session })));
@@ -77,89 +74,53 @@ export function App() {
 
   return (
     <>
-      <a className="skip" href="#main">
+      <a className="kn-skip" href="#main">
         Skip to main content
       </a>
-      <header className={inExam ? 'shell-top in-exam' : 'shell-top'}>
-        <div className="top">
-          {/* The name, and the theme toggle at the far end of its row: the phone's top bar, the side menu's top. */}
-          <div className="top-row">
-            <Link className="brand" to="/" aria-label="LET Prep, home">
-              <img className="brand-mark" src={mark} alt="" width={24} height={24} />
-              LET Prep
-            </Link>
-            <ThemeToggle />
-          </div>
-          {/* Wide screens: the jump box sits under the name, like a search field, above the menu. */}
-          <CommandMenu />
-          <nav className="nav" aria-label="Main">
-            <ul>
-              {PLACES.map((item) => {
-                const on = item.here(pathname, search);
-                return (
-                  <li key={item.to} className={item.wideOnly ? 'only-wide' : item.narrowOnly ? 'only-narrow' : undefined}>
-                    <Link to={item.to} aria-current={on ? 'page' : undefined}>
-                      {/* The phone's last tab is hers: her face, "You", as Instagram and WhatsApp do, leading to
-                          the same Settings list with Profile first. */}
-                      {item.to === '/settings' && settings ? (
-                        <span className="nav-avatar">
-                          <Avatar who={settings} size={24} />
-                        </span>
-                      ) : (
-                        <Icon name={item.icon} filled={on} />
-                      )}
-                      {item.to === '/settings' ? (
-                        <>
-                          You<span className="sr-only">: profile and settings</span>
-                        </>
-                      ) : item.short ? (
-                        <>
-                          <span className="only-wide">{item.label}</span>
-                          <span className="only-narrow">{item.short}</span>
-                        </>
-                      ) : (
-                        item.label
-                      )}
-                      {item.to === '/unfinished' && unfinished ? (
-                        <span className="nav-count num">
-                          {unfinished}
-                          <span className="sr-only"> to continue</span>
-                        </span>
-                      ) : null}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            {/* Wide screens list the Settings pages themselves; phones reach them from the Settings tab. */}
-            {/* As in Cloudflare's dashboard: Settings is one item with a chevron; its pages fold out beneath it,
-                indented, and it opens by itself on a settings page. It sits apart at the foot of the menu. The
-                page you are on carries the highlight, so the gear stays an outline. */}
-            <details className="nav-group only-wide" open={pathname.startsWith('/settings') || undefined}>
-              <summary>
-                <Icon name="settings" />
-                Settings
-                <Icon name="caret" />
-              </summary>
-              <ul>
-                {SETTINGS_PAGES.map((pg) => (
-                  <li key={pg.id}>
-                    <Link to={`/settings/${pg.id}`} aria-current={pathname === `/settings/${pg.id}` ? 'page' : undefined}>
-                      {pg.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </details>
-            {/* Sign out under Settings, always one click away on wide screens. */}
-            {syncAvailable && <SignOutButton className="nav-signout only-wide" />}
+      <header className={inExam ? 'kn-header in-exam' : 'kn-header'}>
+        <div className="kn-frame kn-header__inner">
+          <Link className="kn-brand" to="/" aria-label="LET Prep, home">
+            <span className="kn-brand__mark" aria-hidden="true">
+              {/* The logo's small cut: an L and a P sharing one stem, the P's bowl a shaded answer bubble. */}
+              <svg viewBox="30 57 160 178" fill="currentColor">
+                <path d="M42 69H82V183H178V223H42Z" />
+                <circle cx="126" cy="119" r="50" />
+              </svg>
+            </span>
+            <span>
+              LET <span className="kn-brand__light">Prep</span>
+            </span>
+          </Link>
+          <nav className="kn-nav" aria-label="Main">
+            {PLACES.map((item) => (
+              <Link key={item.to} to={item.to} className={item.wideOnly ? 'only-wide' : undefined} aria-current={item.here(pathname, search) ? 'page' : undefined}>
+                {item.label}
+                {item.to === '/unfinished' && unfinished ? (
+                  <span className="kn-badge kn-badge--accent nav-count">
+                    {unfinished}
+                    <span className="sr-only"> to continue</span>
+                  </span>
+                ) : null}
+              </Link>
+            ))}
           </nav>
+          <div className="kn-header__actions">
+            <CommandMenu />
+            <ThemeToggle className={`${btn.quiet} kn-btn--sm`} />
+            {/* Her face leads to her profile and the other settings pages. */}
+            <Link className={`${btn.quiet} kn-btn--sm account-link`} to="/settings" aria-current={pathname.startsWith('/settings') ? 'page' : undefined}>
+              {settings && <Avatar who={settings} size={24} />}
+              You<span className="sr-only">: profile and settings</span>
+            </Link>
+          </div>
         </div>
       </header>
       <Suspense
         fallback={
           <main id="main">
-            <Skeleton />
+            <div className="kn-frame page">
+              <Skeleton />
+            </div>
           </main>
         }
       >

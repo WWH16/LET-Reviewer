@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { AccountSection } from '../features/settings/AccountSection';
 import { Avatar } from '../ui/Avatar';
 import { ThemeToggle } from '../ui/ThemeToggle';
+import { btn } from '../ui/btn';
 import type { Settings } from '../domain/types';
 
 type Who = Pick<Settings, 'avatarBase' | 'avatarParts'>;
@@ -31,29 +32,33 @@ const ROW = [...CROWD.keys()]
 const MIDDLE = ROW.indexOf(CROWD[0]);
 
 /**
- * The first screen of a build with an account service, until she signs in. A crowd of fellow reviewers stands
- * on a golden rise along the bottom edge, behind the form; point at (or tap) one and they rise a little. All of
- * it is decoration, hidden from screen readers, and nothing moves under reduced motion.
+ * The first screen of a build with an account service, until she signs in: Kiln's dark hero with the form on a
+ * card beside it, and a crowd of fellow reviewers along the bottom edge. Point at one and they rise a little.
+ * The crowd is decoration, hidden from screen readers, and nothing moves under reduced motion.
  */
 export function SignInScreen() {
   return (
-    <main id="main" className="auth">
-      {/* The same toggle as beside the app's name, so the theme can be set before signing in. */}
-      <div className="auth-theme">
-        <ThemeToggle />
-      </div>
-      <div className="auth-party" aria-hidden="true">
-        <div className="auth-rise" />
-        <div className="auth-crowd">
-          {ROW.map((who, i) => (
-            <span key={i} className="auth-fan" style={{ '--i': Math.abs(i - MIDDLE) } as CSSProperties}>
-              <Avatar who={who} size={200} />
-            </span>
-          ))}
+    <main id="main" className="kn-inverse auth">
+      <div className="kn-frame auth-frame">
+        {/* The same toggle as in the header, so the theme can be set before signing in. */}
+        <div className="auth-theme">
+          <ThemeToggle className={`${btn.inverse} kn-btn--sm`} />
         </div>
-      </div>
-      <div className="auth-col">
+        <div>
+          <p className="kn-eyebrow kn-eyebrow--dot">LET Prep</p>
+          <p className="kn-display">
+            Make quizzes. <em>Take mock exams.</em>
+          </p>
+          <p className="kn-lead">Practice for the Licensure Examination for Teachers, online or offline.</p>
+        </div>
         <AccountSection required />
+      </div>
+      <div className="auth-crowd" aria-hidden="true">
+        {ROW.map((who, i) => (
+          <span key={i} className="auth-fan" style={{ '--i': Math.abs(i - MIDDLE) } as CSSProperties}>
+            <Avatar who={who} size={200} />
+          </span>
+        ))}
       </div>
     </main>
   );

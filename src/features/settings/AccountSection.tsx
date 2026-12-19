@@ -111,7 +111,7 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
    * Password, or to a control that starts over (the tabs, Back), checks nothing: she has not left the form.
    */
   const left = (field: Field, value: string) => (e: FocusEvent<HTMLInputElement>) => {
-    if ((e.relatedTarget as HTMLElement | null)?.closest('.pw, .seg, .field-head, [data-restart]')) return;
+    if ((e.relatedTarget as HTMLElement | null)?.closest('.pw, .kn-segmented, .field-head, [data-restart]')) return;
     const found = checkAccountFields({ [field]: value });
     if (found[field]) setErrors((all) => ({ ...all, [field]: found[field] }));
   };
@@ -169,8 +169,8 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
   };
 
   return (
-    // In Settings it is the same clay card as on the sign-in screen, so the account looks one way wherever it is.
-    <section className={required ? 'tile auth-card' : 'tile span-3 auth-card'} aria-labelledby={signedIn ? 'acc-title' : undefined}>
+    // In Settings it is the same card as on the sign-in screen, so the account looks one way wherever it is.
+    <section className="tile auth-card" aria-labelledby={signedIn ? 'acc-title' : undefined}>
       {signedIn ? (
         <>
           <div className="stack-sm">
@@ -186,7 +186,7 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
                     : 'Syncing for the first time.'}
             </p>
           </div>
-          <div className="row auth-actions">
+          <div className="row">
             <button
               type="button"
               className={btn.primary}
@@ -221,7 +221,7 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
             </h1>
           )}
           {step === 'form' && (
-            <div className="seg" role="group" aria-label="Account">
+            <div className="kn-segmented seg" role="group" aria-label="Account">
               <button type="button" aria-pressed={mode === 'in'} disabled={!!busy} onClick={() => pick('in')}>
                 Sign in
               </button>
@@ -266,7 +266,7 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
               <div className="otp">
                 <input
                   id="acc-code"
-                  className="kn-input otp-input"
+                  className="otp-input"
                   type="text"
                   inputMode="numeric"
                   autoComplete="one-time-code"
@@ -357,7 +357,7 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
             </p>
           )}
 
-          <button type="submit" className={`${btn.primary} auth-submit`} disabled={!!busy} aria-busy={busy === 'submit'}>
+          <button type="submit" className={btn.primary} disabled={!!busy} aria-busy={busy === 'submit'}>
             {step === 'form' ? (mode === 'up' ? 'Create account' : 'Sign in') : step === 'confirm' ? 'Confirm' : 'Save password'}
           </button>
           {step !== 'form' && (

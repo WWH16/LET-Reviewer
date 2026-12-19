@@ -70,15 +70,17 @@ export function UpdateNotice() {
 
   if (!needRefresh || inExam || now < snoozedUntil) return null;
   return (
-    <div className="update-notice" role="status">
-      <p>A new version of LET Prep is ready.</p>
-      <div className="row">
-        <button type="button" className={btn.primary} onClick={() => updateServiceWorker(true)}>
-          Update
-        </button>
-        <button type="button" className={btn.quiet} onClick={later}>
-          Later
-        </button>
+    <div className="kn-toast update-notice" role="status">
+      <div className="kn-toast__body stack-sm">
+        <p className="kn-toast__title">A new version of LET Prep is ready.</p>
+        <div className="row">
+          <button type="button" className={`${btn.coral} kn-btn--sm`} onClick={() => updateServiceWorker(true)}>
+            Update
+          </button>
+          <button type="button" className={`${btn.inverse} kn-btn--sm`} onClick={later}>
+            Later
+          </button>
+        </div>
       </div>
     </div>
   );
