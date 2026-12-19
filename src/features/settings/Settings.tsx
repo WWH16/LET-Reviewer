@@ -22,7 +22,7 @@ import { SETTINGS_PAGES } from '../../app/nav';
 import { AsyncButton } from '../../ui/AsyncButton';
 import { Icon } from '../../ui/Icon';
 import { SignOutButton } from './SignOutButton';
-import { SettingRow } from '../../ui/SettingRow';
+import { SettingRow, SettingToggle } from '../../ui/SettingRow';
 
 
 export function Settings() {
@@ -58,25 +58,28 @@ export function Settings() {
   }, [loaded, focus]);
 
   if (!s) return <Page title={page?.label ?? 'Settings'}>{null}</Page>;
-  // No page named: the list of them (the phone's Settings tab; the sidebar lists them on wide screens).
+  // No page named: the list of them.
   if (!page)
     return (
-      <Page title="Settings">
-        <ul className="list">
+      <Page title="Settings" wide>
+        <ul className="kn-card-grid list-plain">
           {SETTINGS_PAGES.map((x) => (
             <li key={x.id}>
-              <Link className="list-link settings-row" to={`/settings/${x.id}`}>
-                <span className="stack-sm">
-                  <span className="settings-row-name">{x.label}</span>
-                  <span className="caption">{x.line}</span>
+              <Link className="kn-card" to={`/settings/${x.id}`}>
+                <span className="kn-card__title">{x.label}</span>
+                <span className="kn-card__text">{x.line}</span>
+                <span className="kn-btn kn-btn--link kn-card__action" aria-hidden="true">
+                  Open {x.label.toLowerCase()} <Icon name="caret" />
                 </span>
-                <Icon name="caret" />
               </Link>
             </li>
           ))}
         </ul>
-        {/* Phones: Sign out under the list. Wide screens have it at the foot of the side menu. */}
-        {syncAvailable && <SignOutButton className={`${btn.secondary} settings-signout only-narrow`} />}
+        {syncAvailable && (
+          <div>
+            <SignOutButton className={btn.quiet} />
+          </div>
+        )}
       </Page>
     );
   const show = (id: string) => page.id === id;
@@ -115,6 +118,13 @@ export function Settings() {
 
   return (
     <Page title={page.label} wide crumbs={[{ to: '/settings', label: 'Settings' }]}>
+      <nav className="kn-tabs" aria-label="Settings">
+        {SETTINGS_PAGES.map((x) => (
+          <Link key={x.id} className="kn-tab" to={`/settings/${x.id}`} aria-current={x.id === page.id ? 'page' : undefined}>
+            {x.label}
+          </Link>
+        ))}
+      </nav>
       <div className="stack">
         {show('subjects') && <SubjectsEditor s={s} />}
         {show('profile') && (
@@ -127,7 +137,7 @@ export function Settings() {
           <>
             <section className="tile" aria-labelledby="set-let">
               <h2 id="set-let">Your LET</h2>
-              <div className="setting-list">
+              <div>
                 <SettingRow htmlFor="s-level" label="Level" hint={s.level === 'secondary' ? 'Adds your major as a third part.' : 'Pick Secondary if you take a major.'}>
                   <Select id="s-level" value={s.level} onChange={(v) => saveSettings({ level: v as S['level'] })}>
                     <option value="elementary">Elementary</option>
@@ -147,17 +157,9 @@ export function Settings() {
 
             <section className="tile" aria-labelledby="set-mock">
               <h2 id="set-mock">Mock exams</h2>
-              <div className="setting-list">
-                <SettingRow toggle label="Strict answer sheet" hint="In on-screen mock exams, answer on the answer sheet only.">
-                  <span className="kn-check">
-                    <input type="checkbox" checked={s.strictSheet} onChange={(e) => saveSettings({ strictSheet: e.target.checked })} />
-                  </span>
-                </SettingRow>
-                <SettingRow toggle label="One item at a time" hint="In on-screen mock exams, show one item per screen.">
-                  <span className="kn-check">
-                    <input type="checkbox" checked={s.oneAtATime} onChange={(e) => saveSettings({ oneAtATime: e.target.checked })} />
-                  </span>
-                </SettingRow>
+              <div>
+                <SettingToggle label="Strict answer sheet" hint="In on-screen mock exams, answer on the answer sheet only." checked={s.strictSheet} onChange={(strictSheet) => saveSettings({ strictSheet })} />
+                <SettingToggle label="One item at a time" hint="In on-screen mock exams, show one item per screen." checked={s.oneAtATime} onChange={(oneAtATime) => saveSettings({ oneAtATime })} />
               </div>
             </section>
           </>
@@ -170,7 +172,7 @@ export function Settings() {
         <>
         <section className="tile" aria-labelledby="set-backup">
           <h2 id="set-backup">Backup</h2>
-          <div className="setting-list">
+          <div>
             <SettingRow
               label="Backup file"
               hint={
@@ -192,7 +194,7 @@ export function Settings() {
               </div>
             </SettingRow>
             {restoreMsg && (
-              <p role="alert">
+              <p role="alert" className="kn-error">
                 {restoreMsg.text} {restoreMsg.questions && <Link to="/quizzes/new">Make a quiz from it instead.</Link>}
               </p>
             )}
@@ -213,7 +215,7 @@ export function Settings() {
 
         <section className="tile" aria-labelledby="set-device">
           <h2 id="set-device">This device</h2>
-          <div className="setting-list">
+          <div>
             <SettingRow
               label="Sample answers"
               hint={
@@ -246,7 +248,7 @@ export function Settings() {
         {/* Last and apart, in the destructive colour: the one action here that cannot be undone. */}
         <section className="tile danger-zone" aria-labelledby="set-danger">
           <h2 id="set-danger">Danger zone</h2>
-          <div className="setting-list">
+          <div>
             <SettingRow
               label="Erase this device"
               hint={`Removes every quiz, answer, mock exam, subject and setting on this device. Your name, avatar, level and major stay${sync?.signedIn ? ', and so does your sign-in' : ''}. Export a backup first if you might want them back.`}

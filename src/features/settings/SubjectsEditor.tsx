@@ -29,11 +29,11 @@ export function SubjectsEditor({ s }: { s: Settings }) {
       </p>
       <MajorHint level={s.level} />
       {/* The parts pair up on wide screens, as on Quizzes. */}
-      <div className="bento pairs">
+      <div className="bento">
       {partsFor(s.level).map((area) => {
         const list = subjectsOf(area, s.subjects, live);
         return (
-          <section key={area} className="tile stack-sm span-3 align-start" aria-labelledby={`sj-${area}`}>
+          <section key={area} className="tile span-3" aria-labelledby={`sj-${area}`}>
             <h2 id={`sj-${area}`}>
               {PARTS[area].name}
               {area === 'Major' && s.major ? `: ${s.major}` : ''}
@@ -134,14 +134,14 @@ function NameList({
                 {/* The row stays in the cell, hidden, under its rename field: the cell keeps its height, so no row moves. */}
                 <div className="spread name-row" inert={editing === x.id}>
                   <span className="stack-sm">
-                    <span className="subject-name">{x.name}</span>
+                    <span className="setting-name">{x.name}</span>
                     <span className="caption">{n ? `${n} question${n === 1 ? '' : 's'}` : 'No quizzes yet'}</span>
                   </span>
                   <span className="row">
-                    <button type="button" id={`${id}-rename-${x.id}`} className={btn.quiet} aria-label={`Rename ${x.name}`} onClick={() => (setError(''), setEditing(x.id))}>
+                    <button type="button" id={`${id}-rename-${x.id}`} className={`${btn.quiet} kn-btn--sm`} aria-label={`Rename ${x.name}`} onClick={() => (setError(''), setEditing(x.id))}>
                       Rename
                     </button>
-                    <button type="button" className={btn.quiet} aria-label={`Remove ${x.name}`} onClick={() => remove(x, n)}>
+                    <button type="button" className={`${btn.quiet} kn-btn--sm`} aria-label={`Remove ${x.name}`} onClick={() => remove(x, n)}>
                       Remove
                     </button>
                   </span>

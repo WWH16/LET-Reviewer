@@ -148,18 +148,18 @@ legend {
 }
 
 /* ---------- Page layout ---------- */
-.page {
+.screen {
   padding-block: 2.1rem calc(var(--pad-section-end) + var(--safe-bottom));
 }
 /* Reading and form screens: one column, as wide as Kiln's callout. */
-.page--narrow {
+.screen--narrow {
   max-width: var(--size-callout);
 }
-.page h1 {
+.screen h1 {
   font-size: clamp(2.2rem, 5vw, 3.55rem);
 }
 /* The page's lead line sits close under its title. */
-.page h1:not(.sr-only) + :is(.muted, .caption) {
+.screen h1:not(.sr-only) + :is(.muted, .caption) {
   max-width: 60ch;
   margin-top: -0.6rem;
 }
@@ -1575,6 +1575,237 @@ summary {
   cursor: pointer;
 }
 
+/* ---------- Stats ---------- */
+.stats-strip {
+  justify-content: flex-start;
+}
+.stats-strip > .gauge {
+  flex: none;
+}
+.stats-count {
+  font: 750 1.43rem/1.2 var(--font-display);
+  letter-spacing: -0.035em;
+}
+.gauge {
+  position: relative;
+  width: 8.5rem;
+  aspect-ratio: 1;
+}
+.gauge svg {
+  width: 100%;
+  rotate: 135deg;
+}
+.gauge circle {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.gauge-track {
+  stroke: var(--track);
+}
+.gauge-fill {
+  stroke: var(--accent);
+}
+.gauge-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.gauge-figure {
+  font: 800 2.1rem/1.05 var(--font-display);
+  letter-spacing: -0.035em;
+}
+.gauge-label {
+  color: var(--ink-muted);
+  font: 500 0.78rem/1.35 var(--font-mono);
+}
+
+/* ---------- Settings ---------- */
+.kn-tabs {
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.kn-tab {
+  margin-bottom: 0;
+  text-decoration: none;
+}
+.kn-tab[aria-current] {
+  border-bottom-color: var(--accent);
+  color: var(--ink);
+}
+.kn-tab:focus-visible {
+  outline-offset: -3px;
+}
+.danger-zone h2 {
+  color: var(--danger);
+}
+/* A subject's row and its rename form share one grid cell, so renaming keeps the row's height. */
+.name-cell {
+  display: grid;
+}
+.name-cell > * {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+.name-cell > [inert] {
+  visibility: hidden;
+}
+form.name-row {
+  flex-wrap: nowrap;
+}
+form.name-row > .kn-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+form.name-row > .row {
+  flex: none;
+  flex-wrap: nowrap;
+}
+
+/* ---------- Profile and avatar ---------- */
+.profile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.6rem 2.5rem;
+}
+.profile-face {
+  display: grid;
+  justify-items: center;
+  gap: var(--gap-card);
+  margin-inline: auto;
+}
+.profile-face .avatar {
+  width: min(13rem, 60vw);
+  height: auto;
+}
+.profile-fields {
+  flex: 1;
+  min-width: min(100%, 18rem);
+}
+.profile-fields legend {
+  margin-bottom: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.legend-value {
+  margin-left: 0.5em;
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+/* The face stays in sight while its parts are picked. */
+.profile:has(.part-strips) .profile-face {
+  position: sticky;
+  top: 1rem;
+}
+@media (max-width: 700px) {
+  .profile:has(.part-strips) .profile-face {
+    top: 0;
+    z-index: 1;
+    grid-auto-flow: column;
+    align-items: center;
+    width: 100%;
+    padding-block: calc(0.5rem + var(--safe-top)) 0.5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .profile:has(.part-strips) .profile-face .avatar {
+    width: 5rem;
+  }
+}
+.avatar-pick {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--border-choice);
+  border-radius: var(--radius-choice);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.avatar-pick:hover {
+  border-color: var(--accent);
+}
+.avatar-pick:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-soft-ink);
+  font-weight: 700;
+}
+.part-strip {
+  position: relative;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.part-option {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  align-content: start;
+  gap: 0.3rem;
+  width: 4.75rem;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+.part-option:has(input:checked) {
+  color: var(--ink);
+  font-weight: 700;
+}
+.part-thumb {
+  display: block;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--border);
+}
+.part-thumb .avatar {
+  box-shadow: none;
+}
+.part-thumb.face .avatar {
+  scale: 2;
+  transform-origin: 50% 46%;
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline: -6px;
+}
+.swatch {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  cursor: pointer;
+}
+.swatch > span {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.swatch:has(input:checked) > span,
+.part-option:has(input:checked) .part-thumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.swatch:has(input:focus-visible) > span,
+.part-option:has(input:focus-visible) .part-thumb,
+.avatar-pick:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
 /* ---------- Print (mock exam booklet and answer sheet) ---------- */
 
 .paper {
@@ -1683,7 +1914,7 @@ summary {
   .kn-toast,
   .back,
   .back-link,
-  .page > h1,
+  .screen > h1,
   .no-print {
     display: none !important;
   }
@@ -1694,7 +1925,7 @@ summary {
     background: #fff;
     color: #000;
   }
-  .page {
+  .screen {
     display: block;
     width: auto;
     max-width: none;

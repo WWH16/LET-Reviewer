@@ -40,7 +40,7 @@ export function Page({
           <div className="kn-frame">{hero}</div>
         </section>
       )}
-      <div className={`kn-frame page stack-lg${wide ? '' : ' page--narrow'}`}>
+      <div className={`kn-frame screen stack-lg${wide ? '' : ' screen--narrow'}`}>
         {crumbs && (
           <>
             {/* Phones and tablets: one back link to the nearest parent. Wide screens keep the full trail. */}

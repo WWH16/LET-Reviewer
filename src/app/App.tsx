@@ -118,7 +118,7 @@ export function App() {
       <Suspense
         fallback={
           <main id="main">
-            <div className="kn-frame page">
+            <div className="kn-frame screen">
               <Skeleton />
             </div>
           </main>

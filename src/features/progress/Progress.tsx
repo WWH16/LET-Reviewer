@@ -69,7 +69,7 @@ export function Progress() {
       .filter((e) => e.status === 'graded')
       .map((e) => {
         const sc = examScore(e, qmap);
-        return { key: e.id, to: `/mock/${e.id}/results`, name: e.label, note: `mock exam, ${PARTS[e.part].name}`, at: e.submittedAt ?? e.updatedAt, correct: sc.correct, total: sc.total, pct: sc.pct };
+        return { key: e.id, to: `/mock/${e.id}/results`, name: e.label, note: `mock exam · ${PARTS[e.part].name}`, at: e.submittedAt ?? e.updatedAt, correct: sc.correct, total: sc.total, pct: sc.pct };
       }),
   ]
     .sort((a, b) => (a.at < b.at ? 1 : -1))
@@ -78,10 +78,10 @@ export function Progress() {
   return (
     <Page title="Stats" wide>
       <div className="bento">
-        {/* The screen's yellow block: one ring for how often you are right, as on a phone exam-prep app. */}
-        <section className="tile stats-hero" aria-label="Your score">
+        {/* One ring for how often you are right, and the counts behind it. */}
+        <section className="tile summary-strip stats-strip" aria-label="Your score">
           <Gauge pct={answered ? (right / answered) * 100 : null} label="correct" />
-          <div className="stats-side">
+          <div className="stack">
             <div>
               <p className="stats-count">
                 <span className="num">{right}</span> of <span className="num">{answered}</span> answered correctly
@@ -101,35 +101,32 @@ export function Progress() {
           </div>
         </section>
 
-        {/* Two tiles that read as one table: each part's figure on the left, every subject behind it on the
-            right, weakest first, each row opening that subject's quizzes. Both top-align, so the shorter parts
-            tile never carries an empty stretch. */}
-        <section className="tile span-3 align-start" aria-labelledby="pr-subjects">
+        {/* Two tiles that read as one: each part's figure on the left, every subject behind it on the right, weakest
+            first, each row opening that subject's quizzes. */}
+        <section className="tile span-3" aria-labelledby="pr-subjects">
           <h2 id="pr-subjects">By part</h2>
-          <ul className="subjects">
+          <ul className="list">
             {levelParts.map((a) => {
               const p = parts[a]?.pct ?? null;
               const n = parts[a]?.total ?? 0;
               return (
-                <li key={a} className="subject">
-                  <div className="subject-head">
-                    <span className="subject-name">{PARTS[a].name}</span>
-                    <span className={`subject-pct num ${p === null ? '' : scoreTone(p)}`}>{fmt(p)}</span>
+                <li key={a} className="stack-sm">
+                  <div className="spread">
+                    <span className="setting-name">{PARTS[a].name}</span>
+                    <span className={`num attempts-pct ${p === null ? '' : scoreTone(p)}`}>{fmt(p)}</span>
                   </div>
-                  <span className="meter" aria-hidden="true">
-                    <span style={{ width: `${p ?? 0}%` }} />
-                  </span>
-                  <p className="caption">
-                    {Math.round(LEVEL_WEIGHTS[settings.level][a]! * 100)}% of your rating.{' '}
-                    {n ? `${Math.round(((p ?? 0) * n) / 100)} of your last ${n} correct.` : 'No answers yet.'}
-                  </p>
+                  <div className="kn-progress kn-progress--block">
+                    <progress value={p ?? 0} max={100} aria-hidden="true" />
+                    {n ? `${Math.round(((p ?? 0) * n) / 100)} of your last ${n} correct` : 'No answers yet'} ·{' '}
+                    {Math.round(LEVEL_WEIGHTS[settings.level][a]! * 100)}% of your rating
+                  </div>
                 </li>
               );
             })}
           </ul>
         </section>
 
-        <section className="tile span-3 align-start" aria-labelledby="pr-weak">
+        <section className="tile span-3" aria-labelledby="pr-weak">
           <h2 id="pr-weak">By subject, weakest first</h2>
           {bySubject.length === 0 ? (
             <p className="muted">Subjects appear here after 3 or more answers each.</p>

@@ -6,7 +6,7 @@ const ARC = 0.75; // three quarters of a circle, open at the bottom
 const LEN = 2 * Math.PI * R * ARC;
 
 /**
- * A ring gauge for one percentage, one near-black arc on the yellow block whatever the score.
+ * A ring gauge for one percentage, one accent arc whatever the score.
  * The number is the accessible text; the ring is decoration.
  */
 export function Gauge({ pct, label }: { pct: number | null; label: string }) {
