@@ -33,7 +33,7 @@ Every file is pure vector shapes: no live text, no images inside, and no white p
 | Pencil yellow | `#FDCA3A` | 253 202 58 | 0 20 77 1 | 123 C |
 | Paper | `#FBFAF6` | 251 250 246 | 0 0 2 2 | (paper white) |
 
-These are the app's own `--color-ink`, `--color-inverse` and `--color-paper` tokens.
+These are the logo's own colours. Inside the app the mark takes the Kiln design system's colours instead: warm white on rust (`#FFFDFA` on `#AD3C27`).
 
 Approved combinations:
 
@@ -66,7 +66,7 @@ The masters come from `build.py`, so change the geometry there, not in the SVGs.
 python brand/build.py
 ```
 
-The variants and web icons were exported with the `logo-design` skill's `export_variants.py`. Use the full symbol for the app icons and the small cut for favicons. Then copy `web/apple-touch-icon.png` to `public/icon-180.png`, and `web/icon-192.png`, `icon-512.png`, `maskable-512.png`, `favicon.ico` and `favicon.svg` to `public/`. The side menu uses a copy of `logo/let-prep-symbol-favicon.svg` at `src/ui/mark.svg`, so copy that file again too.
+The variants and web icons were exported with the `logo-design` skill's `export_variants.py`. Use the full symbol for the app icons and the small cut for favicons. Then copy `web/apple-touch-icon.png` to `public/icon-180.png`, and `web/icon-192.png`, `icon-512.png`, `maskable-512.png`, `favicon.ico` and `favicon.svg` to `public/`. The icons in `public/` are recoloured to Kiln's warm white on rust, so recolour them again after copying. The header draws the small cut inline in `src/app/App.tsx`.
 
 ## Open items
 
