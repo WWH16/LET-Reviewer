@@ -1094,20 +1094,20 @@ kbd {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--gap-heading);
 }
-/* Up to four filters in a narrow column: two to a row, so none is cut off. */
-.review-nav .kn-segmented {
+/* Up to four filters, sometimes in a narrow column: they wrap, so none is cut off. */
+.review-filters {
   flex-wrap: wrap;
   gap: 1px;
   width: 100%;
   background: var(--border);
 }
-.review-nav .kn-segmented button {
-  flex: 1 1 45%;
+.review-filters button {
+  flex: 1 1 auto;
   border: 0;
   background: var(--surface);
 }
-.review-nav .kn-segmented button:hover,
-.review-nav .kn-segmented button[aria-pressed='true'] {
+.review-filters button:hover,
+.review-filters button[aria-pressed='true'] {
   background: var(--hover-fill-strong);
 }
 .review-nav h2 {
@@ -1998,6 +1998,58 @@ textarea.edit-stem {
 .lengths .figure {
   font-size: 2.6rem;
 }
+/* A score on one bar, with the LET's 50% minimum and 75% passing average marked under it. */
+.pass-line {
+  position: relative;
+  padding-block: 1.8rem 1.6rem;
+  font: 600 0.82rem/1.35 var(--font-mono);
+}
+.pass-line strong {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.pass-track {
+  position: relative;
+  height: 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--track);
+}
+.pass-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--game-hint-bar);
+}
+.pass-track i.is-pass {
+  background: var(--success);
+}
+.pass-track i.is-low {
+  background: var(--danger);
+}
+.pass-line > span {
+  position: absolute;
+  top: 1.5rem;
+  bottom: 0;
+  align-content: end;
+  padding-inline: 0.4rem;
+  white-space: nowrap;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+@media (max-width: 500px) {
+  .pass-line > span {
+    padding-inline: 0.25rem;
+    font-size: 0.72rem;
+  }
+}
+.pass-line > .is-floor {
+  border-right: 2px solid var(--ink);
+}
+.pass-line > .is-average {
+  border-left: 2px solid var(--ink);
+}
 /* One line that says the usual setting, and opens to change it. */
 .fold {
   display: block;
@@ -2021,9 +2073,6 @@ textarea.edit-stem {
 .tile > fieldset > legend {
   font-size: 0.9rem;
   font-weight: 700;
-}
-.weakest {
-  margin-left: 0.5em;
 }
 .exam-count,
 .timer {

@@ -4,7 +4,7 @@ import { Page } from '../../ui/Page';
 import { AnswerReview } from '../../ui/AnswerReview';
 import { useExam, useExams, useQuestionMap, useSettings } from '../../db/hooks';
 import { formatClock } from '../../domain/dates';
-import { LEVEL_WEIGHTS, PARTS, PART_FLOOR } from '../../domain/let-config';
+import { LEVEL_WEIGHTS, PARTS, PART_FLOOR, PASSING_AVERAGE } from '../../domain/let-config';
 import { examItem, examScore } from '../../domain/scoring';
 import type { Area } from '../../domain/types';
 import { counts } from '../../domain/quiz';
@@ -13,6 +13,7 @@ import { shuffle } from '../../domain/examDraw';
 import { saveExam, updateExam } from '../../db/repo';
 import { examLink, newExam } from './newExam';
 import { btn } from '../../ui/btn';
+import { scoreTone } from '../../ui/Gauge';
 import { Icon } from '../../ui/Icon';
 import { Dialog } from '../../ui/Dialog';
 import { AsyncButton } from '../../ui/AsyncButton';
@@ -30,7 +31,7 @@ export function MockResults() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const announce = useAnnounce();
   const navigate = useNavigate();
-  const scoreRef = useRef<HTMLParagraphElement>(null);
+  const scoreRef = useRef<HTMLHeadingElement>(null);
   const timeUp = (location.state as { timeUp?: boolean } | null)?.timeUp;
 
   useEffect(() => {
@@ -84,7 +85,14 @@ export function MockResults() {
   const bySubject = subjectsOf(exam.part, settings.subjects, [...tally.keys()].map((subarea) => ({ area: exam.part, subarea })))
     .filter((s) => tally.has(s.id))
     .map((s) => ({ id: s.id, name: s.name, ...tally.get(s.id)!, pct: (tally.get(s.id)!.right / tally.get(s.id)!.total) * 100 }));
-  const weakest = bySubject.length > 1 ? bySubject.reduce((w, x) => (x.pct < w.pct ? x : w)) : null;
+  const gap = Math.round(s.pct) - PASSING_AVERAGE;
+  const points = `${Math.abs(gap)} point${Math.abs(gap) === 1 ? '' : 's'}`;
+  const standing =
+    s.pct < PART_FLOOR
+      ? `Under the ${PART_FLOOR}% minimum, which fails the whole LET.`
+      : gap === 0
+        ? 'Right at the passing average.'
+        : `${points} ${gap > 0 ? 'over' : 'under'} the passing average.`;
 
   const again = retakeSubs ?? bySubject.map((x) => x.id);
   const againIds = exam.itemIds.filter((id) => {
@@ -95,11 +103,12 @@ export function MockResults() {
     const q = qmap.get(id);
     return q && counts(q);
   });
-  // Items not answered right: wrong or left blank, and still in her quizzes.
+  // Items not answered right: wrong or left blank, and still in a quiz.
   const missedIds = exam.itemIds.filter((id, i) => {
     const q = examItem(exam, i, qmap);
     return q && counts(q) && exam.answers[String(i + 1)] !== q.answer;
   });
+  const someMissed = missedIds.length > 0 && missedIds.length < allIds.length;
   const retake = async (ids: string[]) => {
     const next = newExam({
       part: exam.part,
@@ -125,120 +134,50 @@ export function MockResults() {
       ]}
     >
       {timeUp && <p className="kn-notice">Time is up. Your answers were submitted.</p>}
-      {/* One summary strip, as the quiz results: the score and its standing first, the next step at its end.
-          The subjects sit under it. */}
-      <section className="tile summary-strip" aria-labelledby="mr-score">
-        <div className="stack-sm">
-          <h2 id="mr-score" className="kn-eyebrow">
-            {PARTS[exam.part].name}, {exam.form === 'digital' ? 'digital' : 'printed'} exam
-          </h2>
-          <p ref={scoreRef} tabIndex={-1}>
-            <span className="figure">
-              {s.correct}/{s.total}
-            </span>{' '}
-            <span className="figure-unit">{s.pct.toFixed(1)}%</span>
-          </p>
-          <p>
-            {s.pct >= PART_FLOOR ? `Above the ${PART_FLOOR}% minimum for a part.` : `Below the ${PART_FLOOR}% minimum. Any part under ${PART_FLOOR}% fails the whole exam.`}
-            {weight ? ` This part is ${Math.round(weight * 100)}% of your rating.` : ''}
-          </p>
-          <p className="caption">
-            Time {exam.form === 'digital' ? formatClock(exam.elapsedMs) : exam.totalMin !== null ? `${exam.totalMin} min (entered)` : 'not entered'}
-            {exam.timeLimitMin !== null && ` of ${exam.timeLimitMin} min`}
-          </p>
+      {/* The score against the LET's two lines, then what to do about it. */}
+      <section className="tile" aria-labelledby="mr-score">
+        <div className="spread">
+          <div>
+            <h2 id="mr-score" ref={scoreRef} tabIndex={-1}>
+              {s.correct} of {s.total} right. {standing}
+            </h2>
+            <p className="caption">
+              {PARTS[exam.part].name}, {exam.form === 'digital' ? 'on screen' : 'printed'}. Time{' '}
+              {exam.form === 'digital' ? formatClock(exam.elapsedMs) : exam.totalMin !== null ? `${exam.totalMin} minutes` : 'not entered'}
+              {exam.timeLimitMin !== null && ` of ${Math.round(exam.timeLimitMin)} minutes`}.
+              {weight ? ` This part is ${Math.round(weight * 100)}% of your rating.` : ''}
+            </p>
+          </div>
+          <div className="row">
+            {someMissed && (
+              <button type="button" className={btn.primary} onClick={() => retake(missedIds)}>
+                Only the {missedIds.length} missed
+              </button>
+            )}
+            {allIds.length > 0 && (
+              <button type="button" className={someMissed ? btn.secondary : btn.primary} onClick={() => retake(allIds)}>
+                Retake {allIds.length} items
+              </button>
+            )}
+          </div>
         </div>
-        <div className="row">
-          {allIds.length > 0 && (
-            <button type="button" className={btn.primary} onClick={() => retake(allIds)}>
-              Retake {allIds.length} items
-            </button>
-          )}
-          {missedIds.length > 0 && missedIds.length < allIds.length && (
-            <button type="button" className={btn.secondary} onClick={() => retake(missedIds)}>
-              Only the {missedIds.length} missed
-            </button>
-          )}
-          <Link className={btn.secondary} to="/mock">
-            New mock exam
-          </Link>
+        <div
+          className="pass-line"
+          role="img"
+          aria-label={`You, ${Math.round(s.pct)}%. The minimum for a part is ${PART_FLOOR}%, and the passing average is ${PASSING_AVERAGE}%.`}
+        >
+          <strong style={{ left: `clamp(2.7rem, ${s.pct}%, 100% - 2.7rem)` }}>You, {Math.round(s.pct)}%</strong>
+          <div className="pass-track">
+            <i className={scoreTone(s.pct)} style={{ width: `${s.pct}%` }} />
+          </div>
+          <span className="is-floor" style={{ right: `${100 - PART_FLOOR}%` }}>
+            {PART_FLOOR}% minimum
+          </span>
+          <span className="is-average" style={{ left: `${PASSING_AVERAGE}%` }}>
+            {PASSING_AVERAGE}% passing
+          </span>
         </div>
       </section>
-
-      <div className="bento">
-        <section className="tile" aria-labelledby="mr-subjects">
-          <h2 id="mr-subjects">By subject</h2>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Subject</th>
-                <th scope="col" className="num">
-                  Correct
-                </th>
-                <th scope="col" className="num">
-                  Score
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {bySubject.map((x) => (
-                <tr key={x.id}>
-                  <th scope="row">
-                    {x.name}
-                    {weakest?.id === x.id && <span className="kn-badge kn-badge--accent weakest">weakest</span>}
-                  </th>
-                  <td className="num">
-                    {x.right} / {x.total}
-                  </td>
-                  <td className="num">{Math.round(x.pct)}%</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {weakest && (
-            <Link to={`/quizzes/${exam.part}/${weakest.id}`}>Practice {weakest.name} in Quizzes</Link>
-          )}
-        </section>
-
-        {/* One subject has nothing to pick, so the strip's Retake covers it. */}
-        {bySubject.length > 1 && (
-          <section className="tile" aria-labelledby="mr-retake">
-            <h2 id="mr-retake">Retake some subjects</h2>
-            <p className="caption">The picked subjects' questions in a new order, with the choices shuffled again.</p>
-            <fieldset className="stack-sm" aria-describedby={pickError ? 'mr-pick-error' : undefined}>
-              <legend className="sr-only">Subjects to retake</legend>
-              {bySubject.map((x) => (
-                <label key={x.id} className="kn-check">
-                  <input
-                    type="checkbox"
-                    checked={again.includes(x.id)}
-                    onChange={() => (setPickError(''), setRetakeSubs(bySubject.map((y) => y.id).filter((y) => (y === x.id ? !again.includes(y) : again.includes(y)))))}
-                  />
-                  {x.name} <span className="caption">({x.total} items)</span>
-                </label>
-              ))}
-            </fieldset>
-            {pickError && (
-              <p id="mr-pick-error" role="alert" className="kn-error">
-                {pickError}
-              </p>
-            )}
-            <div className="row">
-              <button
-                type="button"
-                className={btn.secondary}
-                onClick={() => {
-                  if (againIds.length) return retake(againIds);
-                  setPickError('Pick at least one subject to retake.');
-                  document.querySelector<HTMLInputElement>('[aria-labelledby="mr-retake"] input[type="checkbox"]')?.focus();
-                }}
-              >
-                Retake {againIds.length} items
-              </button>
-            </div>
-          </section>
-        )}
-
-      </div>
 
       <AnswerReview
         idPrefix="mr"
@@ -247,14 +186,84 @@ export function MockResults() {
           const q = examItem(exam, i, qmap);
           return q ? [{ n: i + 1, q, chosen: exam.answers[String(i + 1)] ?? null, flagged: exam.flags.includes(i + 1) }] : [];
         })}
+        beside={
+          <div className="stack">
+            <section className="tile" aria-labelledby="mr-subjects">
+              <h2 id="mr-subjects">By subject</h2>
+              <ul className="list">
+                {bySubject.map((x) => (
+                  <li key={x.id} className="stack-sm">
+                    <div className="spread">
+                      <Link className="row-name" to={`/quizzes/${exam.part}/${x.id}`}>
+                        {x.name}
+                      </Link>
+                      <span>
+                        <span className="caption">
+                          {x.right} of {x.total}
+                        </span>{' '}
+                        <strong className={`num ${scoreTone(x.pct)}`}>{Math.round(x.pct)}%</strong>
+                      </span>
+                    </div>
+                    <div className="kn-progress kn-progress--block">
+                      <progress value={x.right} max={x.total} aria-hidden="true" />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {/* One subject has nothing to pick, so Retake above covers it. */}
+            {bySubject.length > 1 && (
+              <details className="tile fold">
+                <summary>
+                  <span id="mr-retake">Retake some subjects</span>
+                  <span className={btn.quiet} aria-hidden="true">
+                    Pick
+                  </span>
+                </summary>
+                <div className="stack" role="group" aria-labelledby="mr-retake">
+                  <p className="caption">The picked subjects' questions in a new order, with the choices shuffled again.</p>
+                  <fieldset className="stack-sm" aria-describedby={pickError ? 'mr-pick-error' : undefined}>
+                    <legend className="sr-only">Subjects to retake</legend>
+                    {bySubject.map((x) => (
+                      <label key={x.id} className="kn-check">
+                        <input
+                          type="checkbox"
+                          checked={again.includes(x.id)}
+                          onChange={() => (setPickError(''), setRetakeSubs(bySubject.map((y) => y.id).filter((y) => (y === x.id ? !again.includes(y) : again.includes(y)))))}
+                        />
+                        {x.name} <span className="caption">({x.total} items)</span>
+                      </label>
+                    ))}
+                  </fieldset>
+                  {pickError && (
+                    <p id="mr-pick-error" role="alert" className="kn-error">
+                      {pickError}
+                    </p>
+                  )}
+                  <div className="row">
+                    <button
+                      type="button"
+                      className={btn.secondary}
+                      onClick={() => {
+                        if (againIds.length) return retake(againIds);
+                        setPickError('Pick at least one subject to retake.');
+                        document.querySelector<HTMLInputElement>('[aria-labelledby="mr-retake"] input[type="checkbox"]')?.focus();
+                      }}
+                    >
+                      Retake {againIds.length} items
+                    </button>
+                  </div>
+                </div>
+              </details>
+            )}
+          </div>
+        }
       />
 
       <div className="row">
         <Link className={btn.secondary} to="/mock">
           New exam
-        </Link>
-        <Link className={btn.quiet} to="/">
-          Home
         </Link>
         <button type="button" className={btn.quiet} onClick={() => setConfirmDelete(true)}>
           Remove exam

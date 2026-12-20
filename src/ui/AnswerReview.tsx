@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ChoiceGroup } from './ChoiceGroup';
 import { Stem } from './Stem';
 import type { Key, Question } from '../domain/types';
@@ -18,9 +18,10 @@ const status = (x: ReviewItem) => (x.chosen === null ? 'blank' : x.chosen === x.
  * Item-by-item review, as Moodle's quiz review and the exam banks lay it out: a map of numbered squares
  * coloured by result (sticky beside the items on wide screens, above them on phones) that jumps to any
  * item, the filters, then every item with its choices, the key and the explanation.
- * Mock results and quiz results share it, so both check the same way.
+ * Mock results and quiz results share it, so both check the same way. With `beside`, the map is a card next to
+ * that, and the items take the full width under both.
  */
-export function AnswerReview({ items, idPrefix, blankLabel }: { items: ReviewItem[]; idPrefix: string; blankLabel: string }) {
+export function AnswerReview({ items, idPrefix, blankLabel, beside }: { items: ReviewItem[]; idPrefix: string; blankLabel: string; beside?: ReactNode }) {
   const [filter, setFilter] = useState<Filter>('all');
   const count = (f: Filter) => items.filter((x) => (f === 'flagged' ? x.flagged : status(x) === f)).length;
   const shows = (x: ReviewItem) => filter === 'all' || (filter === 'flagged' ? !!x.flagged : status(x) === filter);
@@ -43,29 +44,40 @@ export function AnswerReview({ items, idPrefix, blankLabel }: { items: ReviewIte
     });
   };
 
-  return (
-    <section className="review" aria-labelledby={`${idPrefix}-check`}>
-      <div className="review-nav stack-sm">
-        <h2 id={`${idPrefix}-check`}>Item by item</h2>
-        <ol className="qmap" aria-label="Jump to an item">
-          {items.map((x) => (
-            <li key={x.n}>
-              <button type="button" className={`qmap-cell is-${status(x)}${x.flagged ? ' is-flagged' : ''}`} aria-label={label(x)} data-tip={label(x)} onClick={() => jump(x)}>
-                {x.n}
-              </button>
-            </li>
+  const nav = (
+    <>
+      <h2 id={`${idPrefix}-check`}>Item by item</h2>
+      <ol className="qmap" aria-label="Jump to an item">
+        {items.map((x) => (
+          <li key={x.n}>
+            <button type="button" className={`qmap-cell is-${status(x)}${x.flagged ? ' is-flagged' : ''}`} aria-label={label(x)} data-tip={label(x)} onClick={() => jump(x)}>
+              {x.n}
+            </button>
+          </li>
+        ))}
+      </ol>
+      <div className="kn-segmented review-filters" role="group" aria-label="Show">
+        {filters
+          .filter(([f, , n]) => f === 'all' || n > 0)
+          .map(([f, text, n]) => (
+            <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+              {text} <span className="num">{n}</span>
+            </button>
           ))}
-        </ol>
-        <div className="kn-segmented" role="group" aria-label="Show">
-          {filters
-            .filter(([f, , n]) => f === 'all' || n > 0)
-            .map(([f, text, n]) => (
-              <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>
-                {text} <span className="num">{n}</span>
-              </button>
-            ))}
-        </div>
       </div>
+    </>
+  );
+
+  return (
+    <section className={beside ? 'stack-lg' : 'review'} aria-labelledby={`${idPrefix}-check`}>
+      {beside ? (
+        <div className="halves">
+          {beside}
+          <div className="tile">{nav}</div>
+        </div>
+      ) : (
+        <div className="review-nav stack-sm">{nav}</div>
+      )}
 
       <div className="review-items stack-lg">
         {items.filter(shows).map((x) => (
