@@ -2101,18 +2101,24 @@ textarea.edit-stem {
 .sheet h2 {
   font-size: var(--type-card);
 }
-/* The answer sheet opens from the bottom on phones, and from the side on wider screens. */
-.sheet-drawer {
-  position: fixed;
-  inset: auto 0 0;
-  z-index: var(--z-sheet);
-  align-content: start;
-  max-height: 70dvh;
-  padding-bottom: calc(var(--pad-card) + var(--safe-bottom));
-  overflow: auto;
-  border-radius: var(--radius-window) var(--radius-window) 0 0;
-  box-shadow: var(--shadow-dialog);
-  transition: transform 0.16s;
+/* The bubble sheet stays open beside the booklet, as on paper. Where it does not fit, it opens as a drawer: from the
+   bottom on phones, from the side on tablets. */
+@media (max-width: 900px) {
+  .exam-wide {
+    display: none !important;
+  }
+  .sheet-drawer {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--z-sheet);
+    align-content: start;
+    max-height: 70dvh;
+    padding-bottom: calc(var(--pad-card) + var(--safe-bottom));
+    overflow: auto;
+    border-radius: var(--radius-window) var(--radius-window) 0 0;
+    box-shadow: var(--shadow-dialog);
+    transition: transform 0.16s;
+  }
 }
 .sheet-grab {
   display: grid;
@@ -2130,33 +2136,31 @@ textarea.edit-stem {
   background: var(--border-strong);
 }
 @media (min-width: 701px) {
+  .sheet-grab {
+    display: none;
+  }
+}
+@media (min-width: 701px) and (max-width: 900px) {
   .sheet-drawer {
     inset: 1rem 1rem 1rem auto;
     width: min(26rem, calc(100vw - 2rem));
     max-height: none;
     border-radius: var(--radius-window);
   }
-  .sheet-grab {
-    display: none;
-  }
 }
-@media (max-width: 79.99rem) {
-  .exam-wide {
-    display: none !important;
-  }
-}
-@media (min-width: 80rem) {
+@media (min-width: 901px) {
   .exam-narrow {
     display: none !important;
   }
   .exam {
-    grid-template-columns: minmax(0, 1fr) 19rem;
+    grid-template-columns: minmax(0, 1fr) 17rem;
   }
-  .exam > .sheet:not(.sheet-drawer) {
+  .exam > .sheet {
     position: sticky;
     top: 4.6rem;
     max-height: calc(100dvh - 5.6rem);
     overflow: auto;
+    scrollbar-width: thin;
   }
 }
 .to-top {
@@ -2188,6 +2192,18 @@ textarea.edit-stem {
   width: 2.4rem;
   color: var(--ink-muted);
   font: 500 0.8rem var(--font-mono);
+}
+.bubble-jump {
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.bubble-jump:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
 }
 .bubble-row.is-flagged > .num {
   color: var(--plum-ink);

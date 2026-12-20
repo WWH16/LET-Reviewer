@@ -1,4 +1,4 @@
-import { memo, useRef, useState, type KeyboardEvent } from 'react';
+import { memo, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { KEYS, type Key } from '../domain/types';
 
 interface Props {
@@ -9,6 +9,8 @@ interface Props {
   onSelect: (item: number, key: Key | null) => void;
   flags?: readonly number[];
   current?: number;
+  /** Makes each number a button that goes to its item. The left arrow reaches it from A. */
+  onJump?: (item: number) => void;
   /** Adds a "Blank" target per row (tap entry). */
   withBlank?: boolean;
   className?: string;
@@ -36,15 +38,25 @@ function sameProps(a: Props, b: Props) {
   );
 }
 
-export const BubbleGrid = memo(function BubbleGrid({ label, count, answers, onSelect, flags, current, withBlank, className }: Props) {
+export const BubbleGrid = memo(function BubbleGrid({ label, count, answers, onSelect, flags, current, onJump, withBlank, className }: Props) {
   const cols: readonly (Key | null)[] = withBlank ? [...KEYS, null] : KEYS;
   const [pos, setPos] = useState({ row: (current ?? 1) - 1, col: 0 });
   const root = useRef<HTMLDivElement>(null);
   const flagSet = new Set(flags);
 
+  // Inside a sheet that scrolls on its own, the current item's row stays in sight.
+  useEffect(() => {
+    const el = root.current?.querySelector<HTMLElement>(`[data-item="${current}"]`);
+    const box = el?.closest<HTMLElement>('.sheet');
+    if (!el || !box || box.scrollHeight <= box.clientHeight) return;
+    const at = el.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    if (at < 0 || at > box.clientHeight - el.offsetHeight) box.scrollTop += at - box.clientHeight / 2;
+  }, [current]);
+
+  const first = onJump ? -1 : 0;
   const row = Math.min(pos.row, count - 1);
   const move = (r: number, c: number) => {
-    const next = { row: Math.max(0, Math.min(count - 1, r)), col: Math.max(0, Math.min(cols.length - 1, c)) };
+    const next = { row: Math.max(0, Math.min(count - 1, r)), col: Math.max(first, Math.min(cols.length - 1, c)) };
     setPos(next);
     root.current?.querySelector<HTMLElement>(`[data-cell="${next.row}-${next.col}"]`)?.focus();
   };
@@ -73,9 +85,23 @@ export const BubbleGrid = memo(function BubbleGrid({ label, count, answers, onSe
         const cls = ['bubble-row', current === n && 'is-current', flagSet.has(n) && 'is-flagged'].filter(Boolean).join(' ');
         return (
           <div className={cls} key={n} data-item={n}>
-            <span className="num" aria-hidden="true">
-              {n}
-            </span>
+            {onJump ? (
+              <button
+                type="button"
+                className="num bubble-jump"
+                data-cell={`${r}--1`}
+                tabIndex={r === row && pos.col === -1 ? 0 : -1}
+                aria-label={`Go to item ${n}`}
+                onFocus={() => setPos({ row: r, col: -1 })}
+                onClick={() => onJump(n)}
+              >
+                {n}
+              </button>
+            ) : (
+              <span className="num" aria-hidden="true">
+                {n}
+              </span>
+            )}
             {cols.map((k, c) => (
               <button
                 key={k ?? 'blank'}

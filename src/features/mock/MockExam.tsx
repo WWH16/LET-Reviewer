@@ -166,6 +166,7 @@ export function MockExam() {
   const [current, setCurrent] = useState<number | null>(null);
   // Keys listen on the window, so they work wherever focus is; each render sets the handler with fresh values.
   const keyHandler = useRef<((e: KeyboardEvent) => void) | null>(null);
+  const jump = useRef<(n: number) => void>(() => {});
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => keyHandler.current?.(e);
     window.addEventListener('keydown', onKey);
@@ -184,6 +185,8 @@ export function MockExam() {
   // so back closes the sheet instead of leaving the exam.
   useEffect(() => {
     if (!sheetOpen) return;
+    // It opens at its top, where Close and the jumps are, wherever its bubbles were scrolled to.
+    sheetRef.current?.scrollTo(0, 0);
     const CW = (window as unknown as { CloseWatcher?: new () => { onclose: (() => void) | null; destroy(): void } }).CloseWatcher;
     if (CW) {
       const w = new CW();
@@ -305,6 +308,8 @@ export function MockExam() {
     h?.scrollIntoView({ block: 'start' });
     h?.focus({ preventScroll: true });
   };
+  // The sheet re-renders only when a bubble changes, so it reads the latest goTo through a ref.
+  jump.current = goTo;
   const nextWhere = (test: (n: number) => boolean) => {
     for (let k = 1; k <= total; k++) {
       const n = ((cursor.current + k - 1) % total) + 1;
@@ -337,8 +342,9 @@ export function MockExam() {
       count={total}
       answers={exam.answers}
       flags={exam.flags}
-      current={one ? at : undefined}
+      current={cur}
       onSelect={onAnswer}
+      onJump={(n) => jump.current(n)}
     />
   );
 
@@ -385,7 +391,13 @@ export function MockExam() {
                 : k === 'U'
                   ? nextUnanswered
                   : k === 'S'
-                    ? () => (sheetOpen ? closeSheet() : setSheetOpen(true))
+                    ? // Beside the booklet the sheet is always open, so S moves into it; on a phone it opens the drawer.
+                      () =>
+                        sheetToggle.current?.offsetParent
+                          ? sheetOpen
+                            ? closeSheet()
+                            : setSheetOpen(true)
+                          : sheetRef.current?.querySelector<HTMLElement>(`[data-item="${cur}"] .bubble`)?.focus()
                     : null;
     // Arrows on a choice move between its options, as radio buttons do; the item keys wait for the heading.
     if (!act || (t.matches('input[type=radio]') && e.key.startsWith('Arrow'))) return;
@@ -409,8 +421,8 @@ export function MockExam() {
 
   return (
     <Page title={`${exam.label}, ${PARTS[exam.part].name}`} wide>
-      {/* One row: time, the answer sheet (with the count until the items column shows, at 80rem), Submit. Jumps live in
-        the sheet until then. */}
+      {/* One row: time, the count, the jumps and Submit. Where the sheet does not fit beside the booklet, a button with the
+        count opens it as a drawer, with the jumps in it. */}
       <div className="exam-bar no-print">
         <Clock exam={exam} elapsed={elapsed as MutableRefObject<number>} onTimeUp={onTimeUp} />
         <span className="exam-count exam-wide">
@@ -419,7 +431,7 @@ export function MockExam() {
         <button
           ref={sheetToggle}
           type="button"
-          className={btn.secondary}
+          className={`${btn.secondary} exam-narrow`}
           aria-expanded={sheetOpen}
           aria-controls="answer-sheet"
           aria-keyshortcuts={settings.shortcuts ? 'S' : undefined}
@@ -427,10 +439,9 @@ export function MockExam() {
           onClick={() => setSheetOpen((o) => !o)}
         >
           <Icon name="mock" />
-          <span className="num exam-narrow">
+          <span className="num">
             {answered}/{total}
           </span>
-          <span className="exam-wide">Answer sheet</span>
         </button>
         <span className="exam-bar-actions">
           <span className="row exam-wide">{jumps}</span>
@@ -505,20 +516,23 @@ export function MockExam() {
           className={`sheet stack-sm ${sheetOpen ? 'sheet-drawer' : 'exam-wide'}`}
           aria-label="Answer sheet"
         >
-          {sheetOpen && <div className="sheet-grab" aria-hidden="true" {...grab} />}
+          {sheetOpen && <div className="sheet-grab exam-narrow" aria-hidden="true" {...grab} />}
           <div className="spread">
-            <h2>{sheetOpen ? 'Answer sheet' : 'Items'}</h2>
+            <h2>Answer sheet</h2>
             {sheetOpen && (
-              <button type="button" className={`${btn.quiet} kn-btn--sm`} onClick={closeSheet}>
+              <button type="button" className={`${btn.quiet} kn-btn--sm exam-narrow`} onClick={closeSheet}>
                 Close
               </button>
             )}
           </div>
-          {sheetOpen && <div className="row exam-narrow">{jumps}</div>}
-          {/* With the items column (80rem up) the panel holds the bubbles only; without it, the sheet keeps the map. */}
-          {sheetOpen ? <div className="exam-narrow">{map}</div> : map}
-          {/* The bubbles open on their own (Answer sheet in the bar), so the items map has the column to itself. */}
-          {sheetOpen && sheet}
+          {/* The drawer also has the jumps and the map of squares, since a phone shows only a few rows of bubbles. */}
+          {sheetOpen && (
+            <div className="stack-sm exam-narrow">
+              <div className="row">{jumps}</div>
+              {map}
+            </div>
+          )}
+          {sheet}
         </aside>
       </div>
 
