@@ -90,3 +90,15 @@ test('does not take evenly spaced answers for the corner markers', () => {
   const cutOff: Pt[] = [[-40, 90], [800, 120], [770, 720], [-60, 690]];
   expect(readSheet(photo(cutOff, same, 75), 75).ok).toBe(false);
 });
+
+// Dark bubbles in a regular pattern look like markers too, sometimes better spaced than the real ones.
+test('reads a sheet answered all the way down in a repeating pattern', () => {
+  const key = (n: number) => KEYS[n % 4];
+  const shaded = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [i + 1, { keys: [key(i + 1)], gray: INK }]));
+  for (const quad of [TILTED, [[65, 65], [800, 65], [800, 711], [65, 711]] as Pt[]]) {
+    const r = readSheet(photo(quad, shaded, 30), 30);
+    if (!r.ok) throw new Error('not read');
+    expect(r.unclear).toEqual([]);
+    for (let n = 1; n <= 30; n++) expect(r.answers[n], `item ${n}`).toBe(key(n));
+  }
+});

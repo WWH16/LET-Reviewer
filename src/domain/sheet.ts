@@ -98,7 +98,10 @@ function findBlobs(g: Uint8Array, w: number, h: number): Pt[] {
   return blobs.sort((a, b) => b.area - a.area).slice(0, 12).map((b) => b.at);
 }
 
-/** Every choice of four blobs, each clockwise around its own centre. */
+/**
+ * Every choice of four blobs that makes a real four-cornered shape, each clockwise around its own centre. In a straight
+ * scan the three top marks lie on one line, and a "sheet" with a flat corner there can pass every later check.
+ */
 function* quads(blobs: Pt[]): Generator<Pt[]> {
   for (let a = 0; a < blobs.length; a++)
     for (let b = a + 1; b < blobs.length; b++)
@@ -107,7 +110,13 @@ function* quads(blobs: Pt[]): Generator<Pt[]> {
           const four = [blobs[a], blobs[b], blobs[c], blobs[d]];
           const cx = four.reduce((t, m) => t + m[0], 0) / 4, cy = four.reduce((t, m) => t + m[1], 0) / 4;
           const angle = ([x, y]: Pt) => Math.atan2(y - cy, x - cx);
-          yield four.sort((m, n) => angle(m) - angle(n));
+          four.sort((m, n) => angle(m) - angle(n));
+          const sharp = four.every(([x, y], i) => {
+            const [px, py] = four[(i + 3) % 4], [nx, ny] = four[(i + 1) % 4];
+            const turn = (x - px) * (ny - y) - (y - py) * (nx - x);
+            return turn > 0.3 * Math.hypot(x - px, y - py) * Math.hypot(nx - x, ny - y);
+          });
+          if (sharp) yield four;
         }
 }
 
