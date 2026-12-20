@@ -61,3 +61,15 @@ export function groupQuizzes(questions: Iterable<Question>): Quiz[] {
   }
   return dated;
 }
+
+/**
+ * The quiz to offer next from a list: one never taken (the newest), else the one taken longest ago.
+ * `quizzes` come oldest first and `takes` newest first, as groupQuizzes and pastTakes return them.
+ */
+export function nextQuiz<T extends { id: string }>(quizzes: readonly T[], takes: readonly { quizId: string }[]): T | undefined {
+  const takesSince = (z: T) => {
+    const i = takes.findIndex((t) => t.quizId === z.id);
+    return i < 0 ? Infinity : i;
+  };
+  return quizzes.reduce<T | undefined>((best, z) => (!best || takesSince(z) >= takesSince(best) ? z : best), undefined);
+}

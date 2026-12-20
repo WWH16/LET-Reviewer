@@ -13,6 +13,7 @@ import { Empty } from '../../ui/Empty';
 import { loadDemoData } from '../../db/repo';
 import { AsyncButton } from '../../ui/AsyncButton';
 import { subareaName } from '../../domain/subjects';
+import { StreakCard } from './StreakCard';
 
 const fmt = (p: number | null) => (p === null ? 'No answers' : `${Math.round(p)}%`);
 
@@ -22,7 +23,7 @@ export function Progress() {
   const quizData = useQuizzes();
   const announce = useAnnounce();
   if (!stats || !exams || !quizData) return <Page title="Stats">{null}</Page>;
-  const { attempts, qmap, settings, parts, days } = stats;
+  const { attempts, qmap, settings, parts, days, today, todayAttempts, todayCorrect } = stats;
 
   if (!attempts.length)
     return (
@@ -162,6 +163,9 @@ export function Progress() {
             </table>
           )}
         </section>
+
+        {/* Study days: the streak, and the Year and Month views of every day with answers. */}
+        <StreakCard days={days} today={today} todayCount={todayAttempts.length} todayCorrect={todayCorrect} />
 
         {recentRows.length > 0 && (
           <section className="tile" aria-labelledby="pr-recent">

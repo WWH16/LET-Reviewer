@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { batchQuizId, groupQuizzes, newQuizId, quizQuestionId, topicTag, upgradeQuestion } from './quiz';
+import { batchQuizId, groupQuizzes, newQuizId, nextQuiz, quizQuestionId, topicTag, upgradeQuestion } from './quiz';
 import type { Question } from './types';
 
 const old = (over: Partial<Question> & { importBatchId?: string }) => ({ id: 'x', subarea: 'english', importBatchId: 'batch-2026-11-01T08:00:00.000Z', ...over }) as Question;
@@ -90,5 +90,20 @@ describe('past quiz takes', () => {
       ['legacy-a3', 'a3'],
       ['legacy-a1', 'a1 a2'],
     ]);
+  });
+});
+
+describe('nextQuiz', () => {
+  const quizzes = [{ id: 'old' }, { id: 'mid' }, { id: 'new' }];
+  it('offers a quiz never taken before any other, the newest one first', () => {
+    expect(nextQuiz(quizzes, [])).toEqual({ id: 'new' });
+    expect(nextQuiz(quizzes, [{ quizId: 'new' }])).toEqual({ id: 'mid' });
+  });
+  it('then the quiz taken longest ago, by its latest take', () => {
+    // Takes come newest first. "old" was taken first, then again last.
+    expect(nextQuiz(quizzes, [{ quizId: 'old' }, { quizId: 'mid' }, { quizId: 'new' }, { quizId: 'old' }])).toEqual({ id: 'new' });
+  });
+  it('has nothing to offer without quizzes', () => {
+    expect(nextQuiz([], [{ quizId: 'old' }])).toBeUndefined();
   });
 });

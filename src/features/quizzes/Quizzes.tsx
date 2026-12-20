@@ -5,8 +5,7 @@ import { scoreTone } from '../../ui/Gauge';
 import { useSettings } from '../../db/hooks';
 import { PARTS, partsFor } from '../../domain/let-config';
 import { btn } from '../../ui/btn';
-import { subjectsOf } from '../../domain/subjects';
-import { accuracy, count, useQuizzes } from './useQuizzes';
+import { accuracy, count, subjectStats, useQuizzes } from './useQuizzes';
 
 /**
  * Every quiz by part and subject: a strip with the totals, New quiz and Past results, then each part as a
@@ -18,17 +17,9 @@ export function Quizzes() {
   const settings = useSettings();
   if (!data || !settings) return <Page title="Quizzes">{null}</Page>;
 
+  const all = subjectStats(data, settings);
   const parts = partsFor(settings.level)
-    .map((area) => ({
-      area,
-      subjects: subjectsOf(area, settings.subjects, data.qmap.values())
-        .map((s) => {
-          const quizzes = data.quizzes.filter((z) => z.area === area && z.subarea === s.id);
-          const ids = quizzes.flatMap((z) => z.questions.map((q) => q.id));
-          return { ...s, quizzes, questions: ids.length, acc: accuracy(ids, data.last) };
-        })
-        .filter((s) => s.quizzes.length > 0),
-    }))
+    .map((area) => ({ area, subjects: all.filter((s) => s.area === area) }))
     .filter((p) => p.subjects.length > 0);
 
   if (!parts.length)

@@ -2,6 +2,9 @@ import { useMemo } from 'react';
 import { useAttempts, useQuestionMap } from '../../db/hooks';
 import { groupQuizzes } from '../../domain/quiz';
 import { lastResults, pastTakes } from '../../domain/scoring';
+import { partsFor } from '../../domain/let-config';
+import { subjectsOf } from '../../domain/subjects';
+import type { Settings } from '../../domain/types';
 
 /** Every quiz, each question's latest result, and every past take, for the Quizzes screens. `undefined` while loading. */
 export function useQuizzes() {
@@ -11,6 +14,19 @@ export function useQuizzes() {
     if (!qmap || !attempts) return undefined;
     return { quizzes: groupQuizzes(qmap.values()), last: lastResults(attempts, qmap), takes: pastTakes(attempts, qmap), qmap };
   }, [qmap, attempts]);
+}
+
+/** Every subject that has a quiz, part by part, with its quizzes and how often its latest answers were right. */
+export function subjectStats(data: NonNullable<ReturnType<typeof useQuizzes>>, settings: Settings) {
+  return partsFor(settings.level).flatMap((area) =>
+    subjectsOf(area, settings.subjects, data.qmap.values())
+      .map((s) => {
+        const quizzes = data.quizzes.filter((z) => z.area === area && z.subarea === s.id);
+        const ids = quizzes.flatMap((z) => z.questions.map((q) => q.id));
+        return { ...s, area, quizzes, questions: ids.length, acc: accuracy(ids, data.last) };
+      })
+      .filter((s) => s.quizzes.length > 0),
+  );
 }
 
 /** "1 question", "3 questions". */

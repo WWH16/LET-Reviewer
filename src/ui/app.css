@@ -962,35 +962,86 @@ kbd {
 }
 
 /* ---------- Home ---------- */
-.hero .kn-display,
 .auth .kn-display {
   font-size: var(--type-hero);
   line-height: 1.02;
   letter-spacing: -0.045em;
   overflow-wrap: anywhere;
 }
-.hero .kn-lead,
 .auth .kn-lead {
   margin-top: 0.6rem;
   color: var(--ink-inverse-muted);
   font-size: 1rem;
 }
-/* A banner, not a landing page: the cards under it start on the first screen. */
-.hero {
-  padding-block: 1.6rem;
-}
-.hero-grid {
+/* The first row: the countdown, the streak and what is left to finish, side by side. */
+.home-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: 2rem clamp(2rem, 6vw, 5rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-card);
 }
-.hero-actions {
-  margin-top: 1rem;
+.home-left {
+  grid-column: 1 / -1;
 }
 @media (min-width: 901px) {
-  .hero-grid {
-    grid-template-columns: minmax(0, 1fr) 18.5rem;
+  .home-top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.8fr);
+  }
+  .home-left {
+    grid-column: auto;
+  }
+}
+@media (max-width: 360px) {
+  .home-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.countdown {
+  border-color: transparent;
+  background: var(--surface-inverse);
+  color: var(--ink-inverse-muted);
+}
+.countdown :is(h2, .figure) {
+  color: var(--ink-inverse);
+}
+.countdown .figure {
+  font-size: 3rem;
+}
+.countdown .figure-unit {
+  margin-left: 0.15em;
+  color: var(--coral-text);
+}
+/* A subject: its name and ring on one line, the quiz under them. */
+.subject-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto;
+  align-items: start;
+  justify-items: start;
+  gap: 0.75rem;
+}
+.subject-card .kn-card__text {
+  margin: 0;
+}
+.subject-card a:not(.kn-btn) {
+  color: var(--ink);
+  text-decoration: none;
+}
+.subject-card a:not(.kn-btn):hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+.subject-card .kn-btn {
+  grid-column: 1 / -1;
+}
+/* Four ways to study: four across, two by two, then one column. */
+@media (min-width: 501px) {
+  .modes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 901px) {
+  .modes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 .list-plain {
@@ -1012,61 +1063,41 @@ kbd {
   font-family: var(--font-mono);
 }
 
-/* This week on the hero: a check on each day studied, a ring on today. */
-.week {
+/* The last five days: a check on each day studied, a ring on today. */
+.five-days {
   display: grid;
-  gap: 0.75rem;
-  padding: 0.9rem;
-  border: 1px solid var(--inverse-border);
-  font-size: var(--type-text);
-  border-radius: var(--radius-panel);
-}
-.week-days {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.week-day {
+.five-days > li {
   display: grid;
   justify-items: center;
   gap: 0.35rem;
-  color: var(--ink-inverse-muted);
-  font: 500 0.78rem/1.35 var(--font-mono);
+  color: var(--ink-muted);
+  font: 500 0.72rem/1.35 var(--font-mono);
 }
-.week-dot {
+.day-dot {
   display: grid;
   place-items: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  border: 1px solid var(--inverse-border);
+  width: min(1.6rem, 80%);
+  aspect-ratio: 1;
+  border: 1px solid var(--border-strong);
   border-radius: 50%;
   font-size: 0.85rem;
 }
-.week-day.is-done .week-dot {
+.five-days .is-done .day-dot {
   border-color: transparent;
   background: var(--coral);
   color: var(--on-coral);
 }
-.week-day[aria-current] .week-name {
-  color: var(--ink-inverse);
+.five-days [aria-current] {
+  color: var(--ink);
 }
-.week-day[aria-current] .week-dot {
-  outline: 2px solid var(--coral);
+.five-days [aria-current] .day-dot {
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-.week-streak {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--ink-inverse-muted);
-}
-.week .kn-btn--link {
-  justify-content: flex-start;
-  min-height: 0;
-  padding-inline: 0;
-  text-align: left;
 }
 
 /* ---------- Streak: the year as a grid of days, the month as a calendar ---------- */
@@ -1750,6 +1781,14 @@ summary {
 .gauge-label {
   color: var(--ink-muted);
   font: 500 0.78rem/1.35 var(--font-mono);
+}
+
+.gauge--sm {
+  flex: none;
+  width: 2.9rem;
+}
+.gauge--sm .gauge-figure {
+  font-size: 0.75rem;
 }
 
 /* ---------- Settings ---------- */
