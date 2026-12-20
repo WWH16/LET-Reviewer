@@ -4,6 +4,8 @@ import { Page } from '../../ui/Page';
 import { BubbleGrid } from '../../ui/BubbleGrid';
 import { Dialog } from '../../ui/Dialog';
 import { useExam, useSettings } from '../../db/hooks';
+import { clearDraft, readDraft } from '../../db/draft';
+import { paperClockKey } from './newExam';
 import { answerExam, gradeExam, updateExam } from '../../db/repo';
 import { MAX_SCAN_ITEMS, readSheet } from '../../domain/sheet';
 import { KEYS, type Key } from '../../domain/types';
@@ -23,6 +25,11 @@ export function MockEntry() {
   const navigate = useNavigate();
   const [picked, setCurrent] = useState<number | null>(null);
   const [typedMinutes, setMinutes] = useState<string | null>(null);
+  // Coming here with the paper clock still running counts as stopping it now.
+  const [clockMin] = useState(() => {
+    const start = id ? readDraft<number>(paperClockKey(id)) : null;
+    return start === null ? null : Math.max(1, Math.round((Date.now() - start) / 60000));
+  });
   const [confirm, setConfirm] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const [scanError, setScanError] = useState(false);
@@ -34,7 +41,7 @@ export function MockEntry() {
   // Opens on the first item with nothing entered. Every tap sets `picked`, so this only places the start.
   const firstOpen = exam ? exam.itemIds.findIndex((_, i) => !(String(i + 1) in exam.answers)) : -1;
   const current = picked ?? (exam ? (firstOpen === -1 ? total : firstOpen + 1) : null);
-  const minutes = typedMinutes ?? (exam && exam.totalMin !== null ? String(exam.totalMin) : '');
+  const minutes = typedMinutes ?? String(clockMin ?? exam?.totalMin ?? '');
   const unsure = scanned && exam ? scanned.unclear.filter((n) => !(String(n) in exam.answers)) : [];
   const set = (n: number, key: Key | null) => {
     if (!exam) return;
@@ -74,6 +81,7 @@ export function MockEntry() {
     const m = Number(minutes);
     await updateExam(exam.id, { totalMin: minutes && m > 0 ? Math.round(m) : null });
     await gradeExam({ ...exam, answers: Object.fromEntries(exam.itemIds.map((_, i) => [String(i + 1), exam.answers[String(i + 1)] ?? null])) });
+    clearDraft(paperClockKey(exam.id));
     requestSync();
     navigate(`/mock/${exam.id}/results`);
   };

@@ -85,6 +85,7 @@ export function MockResults() {
   const bySubject = subjectsOf(exam.part, settings.subjects, [...tally.keys()].map((subarea) => ({ area: exam.part, subarea })))
     .filter((s) => tally.has(s.id))
     .map((s) => ({ id: s.id, name: s.name, ...tally.get(s.id)!, pct: (tally.get(s.id)!.right / tally.get(s.id)!.total) * 100 }));
+  const time = exam.form === 'digital' ? formatClock(exam.elapsedMs) : exam.totalMin === null ? null : exam.timeLimitMin === null ? `${exam.totalMin} minutes` : String(exam.totalMin);
   const gap = Math.round(s.pct) - PASSING_AVERAGE;
   const points = `${Math.abs(gap)} point${Math.abs(gap) === 1 ? '' : 's'}`;
   const standing =
@@ -142,9 +143,8 @@ export function MockResults() {
               {s.correct} of {s.total} right. {standing}
             </h2>
             <p className="caption">
-              {PARTS[exam.part].name}, {exam.form === 'digital' ? 'on screen' : 'printed'}. Time{' '}
-              {exam.form === 'digital' ? formatClock(exam.elapsedMs) : exam.totalMin !== null ? `${exam.totalMin} minutes` : 'not entered'}
-              {exam.timeLimitMin !== null && ` of ${Math.round(exam.timeLimitMin)} minutes`}.
+              {PARTS[exam.part].name}, {exam.form === 'digital' ? 'on screen' : 'printed'}.{' '}
+              {time === null ? 'Time not entered.' : `Time ${time}${exam.timeLimitMin === null ? '' : ` of ${Math.round(exam.timeLimitMin)} minutes`}.`}
               {weight ? ` This part is ${Math.round(weight * 100)}% of your rating.` : ''}
             </p>
           </div>

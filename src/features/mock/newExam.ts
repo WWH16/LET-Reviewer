@@ -48,3 +48,6 @@ export function examLink(e: MockExam) {
   if (e.form === 'printed') return `/mock/${e.id}/print`;
   return `/mock/${e.id}`;
 }
+
+/** Where this device keeps the start time of a paper exam's clock. */
+export const paperClockKey = (examId: string) => `paper-clock:${examId}`;

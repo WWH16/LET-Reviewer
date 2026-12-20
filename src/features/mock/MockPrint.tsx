@@ -4,6 +4,7 @@ import { Page } from '../../ui/Page';
 import { useExam, useExamQuestions } from '../../db/hooks';
 import { clearDraft, readDraft, writeDraft } from '../../db/draft';
 import { updateExam } from '../../db/repo';
+import { paperClockKey } from './newExam';
 import { formatClock } from '../../domain/dates';
 import { PARTS } from '../../domain/let-config';
 import { KEYS, type MockExam, type PaperSize } from '../../domain/types';
@@ -24,7 +25,7 @@ const PAGE_SIZE: Record<PaperSize, { css: string; name: string }> = {
  * writing (the on-screen exam's clock stops with the app). Stopping it fills in the minutes that grading asks for.
  */
 function PaperClock({ exam }: { exam: MockExam }) {
-  const key = `paper-clock:${exam.id}`;
+  const key = paperClockKey(exam.id);
   const [start, setStart] = useState(() => readDraft<number>(key));
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -96,7 +97,7 @@ export function MockPrint() {
 
       <div className="lengths no-print">
         <section className="tile" aria-labelledby="step-print">
-          <h2 id="step-print">1. Print it</h2>
+          <h2 id="step-print">{graded ? 'Print it again' : '1. Print it'}</h2>
           <p>
             {PARTS[exam.part].name}, {items.length} items, {paper.columns} column{paper.columns > 1 ? 's' : ''}
             {paper.large ? ', large print' : ''}. In the print window, set the paper to {size.name} and the margins to Default. Save it as a PDF to print at a shop.
@@ -110,7 +111,7 @@ export function MockPrint() {
         {graded ? (
           <section className="tile" aria-labelledby="step-done">
             <h2 id="step-done">Graded</h2>
-            <p>This exam is done. Its answer key is at the end of the preview.</p>
+            <p>This exam is done.{paper.answerKey && ' Its answer key is at the end of the preview.'}</p>
             <div className="row">
               <Link className={btn.primary} to={`/mock/${exam.id}/results`}>
                 See results
@@ -216,16 +217,6 @@ export function MockPrint() {
           </div>
         </section>
 
-        {paper.answerKey && !graded && (
-          <section className="page key-cover" aria-labelledby="key-cover">
-            <Icon name="eye-closed" />
-            <h2 id="key-cover">The answer key is hidden</h2>
-            <p>It shows here once the exam is graded. Print leaves it out until then.</p>
-            <button type="button" className={btn.quiet} onClick={printKey}>
-              Print only the key
-            </button>
-          </section>
-        )}
         {paper.answerKey && (
           <section className={`page${graded ? '' : ' is-hidden-key'}`} aria-label="Answer key">
             <h2>Answer key for {exam.label}</h2>
@@ -248,6 +239,17 @@ export function MockPrint() {
           </section>
         )}
       </div>
+
+      {paper.answerKey && !graded && (
+        <section className="tile key-cover no-print" aria-labelledby="key-cover">
+          <Icon name="eye-closed" />
+          <h2 id="key-cover">The answer key is hidden</h2>
+          <p>It shows here once the exam is graded. Print leaves it out until then.</p>
+          <button type="button" className={btn.quiet} onClick={printKey}>
+            Print only the key
+          </button>
+        </section>
+      )}
     </Page>
   );
 }

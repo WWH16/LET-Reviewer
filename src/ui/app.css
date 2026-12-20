@@ -288,14 +288,8 @@ legend {
   .bento > * {
     grid-column: span 6;
   }
-  .bento > .span-2 {
-    grid-column: span 2;
-  }
   .bento > .span-3 {
     grid-column: span 3;
-  }
-  .bento > .span-4 {
-    grid-column: span 4;
   }
 }
 @media (max-width: 900px) {
@@ -2677,11 +2671,9 @@ form.name-row > .row {
   display: none;
 }
 .key-cover {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: var(--gap-heading);
-  min-height: 16rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 14rem;
   text-align: center;
 }
 .key-cover .kn-icon {
@@ -2690,9 +2682,6 @@ form.name-row > .row {
 }
 
 @media print {
-  .key-cover {
-    display: none;
-  }
   .print-key .paper .is-hidden-key {
     display: block;
   }
