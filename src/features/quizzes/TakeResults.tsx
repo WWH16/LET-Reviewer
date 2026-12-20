@@ -38,6 +38,8 @@ export function TakeResults({
   const correct = answered.filter((x) => x.chosen === x.q.answer).length;
   const pct = answered.length ? (correct / answered.length) * 100 : 0;
 
+  const allowed = Math.round((limitMs ?? 0) / 60000);
+  const limit = limitMs ? `${allowed} minute${allowed === 1 ? '' : 's'}` : '';
   return (
     <>
       <section className={`tile score-card ${scoreTone(pct)}`} aria-labelledby="tr-score">
@@ -50,9 +52,15 @@ export function TakeResults({
         <p className="score-time">
           <Icon name="timer" />
           <span>
-            {timeUp ? 'Time is up, ' : <span className="sr-only">Time </span>}
-            {formatClock(timeMs)}
-            {limitMs ? ` of ${Math.round(limitMs / 60000)} minutes` : ''}
+            {timeUp ? (
+              `Time is up, ${limit}`
+            ) : (
+              <>
+                <span className="sr-only">Time </span>
+                {formatClock(timeMs)}
+                {limit && ` of ${limit}`}
+              </>
+            )}
           </span>
         </p>
         <div className="row">{actions}</div>
