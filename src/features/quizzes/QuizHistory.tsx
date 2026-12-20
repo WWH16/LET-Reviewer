@@ -1,44 +1,28 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { Empty } from '../../ui/Empty';
-import { AttemptHistory, AttemptTable } from '../../ui/AttemptTable';
 import { btn } from '../../ui/btn';
 import { fmtDate } from '../../domain/dates';
 import { subareaName } from '../../domain/subjects';
-import { PARTS } from '../../domain/let-config';
+import { PARTS, PASSING_AVERAGE } from '../../domain/let-config';
+import type { Area } from '../../domain/types';
 import type { PastTake } from '../../domain/scoring';
 import type { Quiz } from '../../domain/quiz';
 import { NextSteps, TakeResults } from './TakeResults';
-import { useQuizzes } from './useQuizzes';
+import { ScoreChart } from './ScoreChart';
+import { ScoreChips, takePct } from './ScoreChips';
+import { count, useQuizzes } from './useQuizzes';
 
-const pct = (t: PastTake) => (t.total ? (t.correct / t.total) * 100 : 0);
 const quizName = (quizzes: Quiz[], id: string) => {
   const z = quizzes.find((x) => x.id === id);
   return z ? `${subareaName(z.subarea)}, ${z.name}` : 'Removed quiz';
 };
 
-/** Past takes as an attempts table, each opening that take's results. `showQuiz` names the quiz on each row. */
-const takeRows = (takes: PastTake[], quizzes: Quiz[], showQuiz?: boolean) =>
-  takes.map((t, i) => ({
-    key: t.id,
-    group: quizzes.find((z) => z.id === t.quizId)?.area,
-    to: `/quizzes/results/${encodeURIComponent(t.id)}`,
-    name: showQuiz ? quizName(quizzes, t.quizId) : `Take ${takes.length - i}`,
-    at: t.at,
-    correct: t.correct,
-    total: t.total,
-    pct: pct(t),
-  }));
-
-export function TakeList({ takes, quizzes, showQuiz }: { takes: PastTake[]; quizzes: Quiz[]; showQuiz?: boolean }) {
-  return <AttemptTable nameHead={showQuiz ? 'Quiz' : 'Take'} rows={takeRows(takes, quizzes, showQuiz)} />;
-}
-
-/** Every quiz take, newest first, with the totals across them. */
+/** Every quiz take: the latest scores as a chart, then each subject with all its scores and how far it has moved. */
 export function QuizHistory() {
   const data = useQuizzes();
   if (!data) return <Page title="Quiz results">{null}</Page>;
-  const { takes, quizzes } = data;
+  const { takes, quizzes, qmap } = data;
   if (!takes.length)
     return (
       <Page title="Quiz results" crumbs={[{ to: '/quizzes', label: 'Quizzes' }]}>
@@ -50,39 +34,57 @@ export function QuizHistory() {
       </Page>
     );
 
-  const avg = takes.reduce((s, t) => s + pct(t), 0) / takes.length;
+  // A take's subject comes from its questions, so a removed quiz still counts under its subject.
+  const subjects = new Map<string, { area: Area; subarea: string; takes: PastTake[] }>();
+  for (const t of takes) {
+    const q = qmap.get(t.attempts[0].questionId);
+    if (!q) continue;
+    const key = `${q.area}/${q.subarea}`;
+    if (!subjects.has(key)) subjects.set(key, { area: q.area, subarea: q.subarea, takes: [] });
+    subjects.get(key)!.takes.push(t);
+  }
   return (
     <Page title="Quiz results" wide crumbs={[{ to: '/quizzes', label: 'Quizzes' }]}>
-      <div className="bento">
-        <section className="tile" aria-label="All quiz takes">
-          <dl className="stat-row">
-            <div>
-              <dt>Takes</dt>
-              <dd className="num">{takes.length}</dd>
-            </div>
-            <div>
-              <dt>Average</dt>
-              <dd className="num">{Math.round(avg)}%</dd>
-            </div>
-            <div>
-              <dt>Best</dt>
-              <dd className="num">{Math.round(Math.max(...takes.map(pct)))}%</dd>
-            </div>
-          </dl>
-        </section>
-        <section className="tile" aria-labelledby="qh-list">
-          <h2 id="qh-list">Every take, newest first</h2>
-          <AttemptHistory
-            nameHead="Quiz"
-            rows={takeRows(takes, quizzes, true)}
-            filter={{
-              label: 'Part',
-              all: 'All parts',
-              groups: [...new Set(quizzes.filter((z) => takes.some((t) => t.quizId === z.id)).map((z) => z.area))].map((a) => [a, PARTS[a].name]),
-            }}
-          />
-        </section>
-      </div>
+      <section className="tile" aria-labelledby="qh-chart">
+        <div className="spread">
+          <h2 id="qh-chart">Scores over time</h2>
+          <span className="caption">The dashed line is {PASSING_AVERAGE}%, the LET passing average.</span>
+        </div>
+        <ScoreChart takes={takes} name={(t) => quizName(quizzes, t.quizId)} />
+      </section>
+      <section className="tile" aria-labelledby="qh-list">
+        <h2 id="qh-list">By subject</h2>
+        <table className="subject-scores">
+          <thead>
+            <tr>
+              <th scope="col">Subject</th>
+              <th scope="col">Scores, oldest to newest</th>
+              <th scope="col" className="num">
+                Change
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...subjects].map(([key, s]) => {
+              const points = Math.round(takePct(s.takes[0])) - Math.round(takePct(s.takes.at(-1)!));
+              return (
+                <tr key={key}>
+                  <th scope="row">
+                    {subareaName(s.subarea)}
+                    <span className="caption">
+                      {PARTS[s.area].name}, {count(s.takes.length, 'take')}
+                    </span>
+                  </th>
+                  <td>
+                    <ScoreChips takes={s.takes} />
+                  </td>
+                  <td className="num">{s.takes.length < 2 ? '–' : `${points > 0 ? '+' : ''}${points} points`}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </section>
     </Page>
   );
 }

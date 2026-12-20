@@ -416,6 +416,104 @@ legend {
     min-height: var(--tap);
   }
 }
+/* Scores over time: one column per take, its dot at the score, over faint lines at 0, 50 and 100%. */
+.score-chart {
+  margin: 0.5rem 0 0;
+}
+.score-chart figcaption {
+  margin: 0.5rem 0 0 2.6rem;
+}
+.score-plot {
+  position: relative;
+  height: 11rem;
+  margin: 0.5rem 0 0.5rem 2.6rem;
+}
+.score-grid {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid var(--border);
+  /* No height of its own, so the line sits exactly at its value with the label centred on it. */
+  height: 0;
+  color: var(--ink-muted);
+  font: 500 0.72rem/0 var(--font-mono);
+  text-indent: -2.6rem;
+}
+.score-grid.is-passing {
+  border-top: 1px dashed var(--success-border);
+}
+.score-plot svg,
+.score-plot ol {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.score-plot polyline {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.score-plot ol {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.score-plot li {
+  flex: 1;
+}
+.score-plot a {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-sm);
+}
+.score-plot a:hover {
+  background: color-mix(in srgb, var(--surface-sunken) 60%, transparent);
+}
+.score-plot i {
+  position: absolute;
+  left: 50%;
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--game-hint-bar);
+  box-sizing: content-box;
+  transform: translate(-50%, 50%);
+}
+.score-plot i.is-pass {
+  background: var(--success);
+}
+.score-plot i.is-low {
+  background: var(--danger);
+}
+@media (max-width: 620px) {
+  .subject-scores thead {
+    display: none;
+  }
+  .subject-scores tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.4rem 1rem;
+    padding-block: 0.65rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .subject-scores tr:last-child {
+    border-bottom: 0;
+  }
+  .subject-scores tr > * {
+    padding: 0;
+    border: 0;
+  }
+  .subject-scores td:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
 .row-name {
   display: block;
   color: var(--ink);
@@ -622,6 +720,18 @@ textarea.kn-input.edit-text:focus {
   .add-row > .kn-btn {
     min-height: var(--size-field);
   }
+}
+
+/* A long form's Save stays in sight at the bottom of the screen while the form scrolls. */
+.form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 0 calc(-1 * var(--pad-card)) calc(-1 * var(--pad-card));
+  padding: 0.8rem var(--pad-card) calc(0.8rem + var(--safe-bottom));
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: var(--surface);
 }
 
 /* ---------- Settings rows ---------- */
