@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { saveSettings } from '../../db/repo';
 import type { Settings } from '../../domain/types';
 import { AVATAR_BASES, AVATAR_PARTS, Avatar, BASE_KEYS, choicesFor, partValue, partsFor, type AvatarPart } from '../../ui/Avatar';
@@ -17,12 +17,33 @@ const carryOver = (parts: Record<string, string>, base: Settings['avatarBase']) 
     }),
   );
 
+/** The name Home greets you by. Each change is saved at once. */
+export function NameField({ s }: { s: Settings }) {
+  return (
+    <div className="kn-field">
+      <label htmlFor="s-name">Name</label>
+      <input
+        className="kn-input"
+        id="s-name"
+        type="text"
+        autoComplete="given-name"
+        maxLength={40}
+        aria-describedby="s-name-hint"
+        value={s.name}
+        onChange={(e) => saveSettings({ name: e.target.value })}
+      />
+      <p id="s-name-hint" className="kn-hint">
+        Home greets you by this name, with LPT after it.
+      </p>
+    </div>
+  );
+}
+
 /**
- * Name and avatar, shared by the welcome screen and Settings. The avatar is shown large, starts from a
- * woman or man face, and every part can be changed from there. Each change is saved at once.
- * `footer` sits at the end of the fields column (the welcome screen's Start reviewing).
+ * Name and avatar, for Settings; `avatarOnly` is the welcome screen's last step. The avatar is shown large,
+ * starts from a woman or man face, and every part can be changed from there. Each change is saved at once.
  */
-export function ProfileEditor({ s, footer }: { s: Settings; footer?: ReactNode }) {
+export function ProfileEditor({ s, avatarOnly }: { s: Settings; avatarOnly?: boolean }) {
   const announce = useAnnounce();
   const [partsOpen, setPartsOpen] = useState(false);
   const strips = useRef<HTMLDivElement>(null);
@@ -130,22 +151,7 @@ export function ProfileEditor({ s, footer }: { s: Settings; footer?: ReactNode }
       </div>
 
       <div className="stack profile-fields">
-        <div className="kn-field">
-          <label htmlFor="s-name">Name</label>
-          <input
-            className="kn-input"
-            id="s-name"
-            type="text"
-            autoComplete="given-name"
-            maxLength={40}
-            aria-describedby="s-name-hint"
-            value={s.name}
-            onChange={(e) => saveSettings({ name: e.target.value })}
-          />
-          <p id="s-name-hint" className="kn-hint">
-            Home greets you by this name, with LPT after it.
-          </p>
-        </div>
+        {!avatarOnly && <NameField s={s} />}
         <fieldset className="stack-sm">
           <legend className="label">Start from</legend>
           <div className="row">
@@ -173,7 +179,6 @@ export function ProfileEditor({ s, footer }: { s: Settings; footer?: ReactNode }
             </div>
           )}
         </details>
-        {footer}
       </div>
     </div>
   );
