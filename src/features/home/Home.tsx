@@ -1,27 +1,27 @@
 import { Link } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { useExams } from '../../db/hooks';
-import { ResumeRow, useUnfinished, type UnfinishedItem } from '../practice/resume';
+import { useUnfinished, type UnfinishedItem } from '../practice/resume';
 import { daysBetween, parseDay } from '../../domain/dates';
 import { useStats } from '../progress/useStats';
 import { count, subjectStats, useQuizzes } from '../quizzes/useQuizzes';
-import { PARTS } from '../../domain/let-config';
 import { examScore } from '../../domain/scoring';
 import { nextQuiz } from '../../domain/quiz';
 import { FirstRun } from './FirstRun';
-import { FiveDays } from './FiveDays';
+import { WeekStreak } from './WeekStreak';
 import { btn } from '../../ui/btn';
 import { Gauge } from '../../ui/Gauge';
 import { Icon, type IconName } from '../../ui/Icon';
 
-type Mode = { name: string; line: string; icon: IconName; action: string; to?: string; meta?: string };
+type Mode = { name: string; line: string; icon: IconName; to?: string };
 
-/** Subject cards on Home. The rest are one link away, on Quizzes. */
+/** How many of each Home shows. The rest are one link away, on Quizzes and Unfinished. */
 const SUBJECTS_SHOWN = 6;
+const LEFT_SHOWN = 3;
 
 /**
- * Where you stand on the first row (days to the LET, the streak, what is left to finish), then a card per
- * subject with the weakest first, then every way to study.
+ * Days to the LET and this week's streak, then every way to study, then the work left midway beside a card
+ * per subject, weakest first. On a laptop it all fits one screen.
  */
 export function Home() {
   const stats = useStats();
@@ -44,27 +44,17 @@ export function Home() {
   const subjects = subjectStats(quizData, settings).sort((a, b) => (a.acc.pct ?? 101) - (b.acc.pct ?? 101));
 
   // Newest first, as useExams orders them.
-  const graded = exams.filter((e) => e.status === 'graded');
-  const latest = graded[0];
+  const latest = exams.find((e) => e.status === 'graded');
   const quizzes = quizData.quizzes.length;
 
   // A new quiz leads: it is how questions come in.
   const modes: Mode[] = [
-    { name: 'New quiz', line: 'Pick a subject, ask Claude, then take it.', action: 'Make a quiz', icon: 'lightning', to: '/quizzes/new' },
-    {
-      name: 'Your quizzes',
-      line: quizzes ? 'Retake any of them, by subject.' : 'Quizzes you make show up here.',
-      meta: quizzes ? count(quizzes, 'quiz') : undefined,
-      action: 'Open quizzes',
-      icon: 'practice',
-      to: '/quizzes',
-    },
-    { name: 'Mock exam', line: 'Timed, and graded only when you submit.', action: 'Set up an exam', icon: 'mock', to: '/mock' },
+    { name: 'New quiz', line: 'Pick a subject, ask Claude', icon: 'lightning', to: '/quizzes/new' },
+    { name: 'Your quizzes', line: quizzes ? `${count(quizzes, 'quiz')}, by subject` : 'None yet', icon: 'practice', to: '/quizzes' },
+    { name: 'Mock exam', line: 'Timed, graded at the end', icon: 'mock', to: '/mock' },
     {
       name: 'Mock results',
-      line: latest ? `Latest: ${latest.label}, ${Math.round(examScore(latest, qmap).pct)}%.` : 'Scores from your mock exams show up here.',
-      meta: graded.length ? count(graded.length, 'exam') : undefined,
-      action: 'See results',
+      line: latest ? `Latest: ${Math.round(examScore(latest, qmap).pct)}%` : 'None yet',
       icon: 'stats',
       to: latest ? '/mock/results' : undefined,
     },
@@ -75,66 +65,24 @@ export function Home() {
     <Page title="Home" heading={name ? `Welcome, ${name}, LPT` : 'Welcome, LPT'} wide>
       <div className="home-top">
         <Countdown examDate={settings.examDate} today={today} />
-        <FiveDays days={days} today={today} />
-        <LeftToFinish pending={pending} />
+        <WeekStreak days={days} today={today} />
       </div>
-
-      {subjects.length > 0 && (
-        <section className="stack" aria-labelledby="subjects-title">
-          <div className="spread">
-            <h2 id="subjects-title" className="kn-section__title">
-              By subject
-            </h2>
-            {subjects.length > SUBJECTS_SHOWN && <Link to="/quizzes">See all {subjects.length}</Link>}
-          </div>
-          <ul className="kn-card-grid list-plain">
-            {subjects.slice(0, SUBJECTS_SHOWN).map((s) => (
-              <li key={`${s.area}-${s.id}`}>
-                <div className="kn-card subject-card">
-                  <div>
-                    <h3 className="kn-card__title">
-                      <Link to={`/quizzes/${s.area}/${s.id}`}>{s.name}</Link>
-                    </h3>
-                    <p className="kn-card__text">
-                      {PARTS[s.area].name} · {count(s.quizzes.length, 'quiz')}
-                    </p>
-                  </div>
-                  <Gauge small pct={s.acc.pct} label={s.acc.pct === null ? 'Not taken yet' : 'correct'} />
-                  <Link
-                    className={btn.secondary}
-                    to={`/session?mode=quiz&quiz=${encodeURIComponent(nextQuiz(s.quizzes, quizData.takes)!.id)}`}
-                    aria-label={`Take a quiz in ${s.name}`}
-                  >
-                    Take a quiz
-                  </Link>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <section className="stack" aria-labelledby="modes-title">
         <h2 id="modes-title" className="kn-section__title">
           Ways to study
         </h2>
-        <ul className="kn-card-grid modes list-plain">
+        <ul className="modes list-plain">
           {modes.map((m, i) => {
             const body = (
               <>
-                <span className="kn-card__head">
-                  <span className={`kn-icon-tile ${['', 'kn-icon-tile--plum', 'kn-icon-tile--olive'][i % 3]}`}>
-                    <Icon name={m.icon} />
-                  </span>
-                  {m.meta && <span className="kn-card__meta">{m.meta}</span>}
+                <span className={`kn-icon-tile ${['', 'kn-icon-tile--plum', 'kn-icon-tile--olive'][i % 3]}`}>
+                  <Icon name={m.icon} />
                 </span>
-                <span className="kn-card__title">{m.name}</span>
-                <span className="kn-card__text">{m.line}</span>
-                {m.to && (
-                  <span className="kn-btn kn-btn--link kn-card__action" aria-hidden="true">
-                    {m.action} <Icon name="caret" />
-                  </span>
-                )}
+                <span>
+                  <span className="setting-name">{m.name}</span>
+                  <span className="caption">{m.line}</span>
+                </span>
               </>
             );
             return (
@@ -151,6 +99,39 @@ export function Home() {
           })}
         </ul>
       </section>
+
+      <div className="home-work">
+        <WorkLeft pending={pending} />
+        {subjects.length > 0 && (
+          <section className="stack" aria-labelledby="subjects-title">
+            <div className="spread">
+              <h2 id="subjects-title" className="kn-section__title">
+                By subject
+              </h2>
+              {subjects.length > SUBJECTS_SHOWN && <Link to="/quizzes">See all {subjects.length}</Link>}
+            </div>
+            <ul className="subject-cards list-plain">
+              {subjects.slice(0, SUBJECTS_SHOWN).map((s) => (
+                <li key={`${s.area}-${s.id}`}>
+                  <div className="tile">
+                    <h3>
+                      <Link to={`/quizzes/${s.area}/${s.id}`}>{s.name}</Link>
+                    </h3>
+                    <Gauge small pct={s.acc.pct} label={s.acc.pct === null ? 'Not taken yet' : 'correct'} />
+                    <Link
+                      className={`${btn.quiet} kn-btn--sm`}
+                      to={`/session?mode=quiz&quiz=${encodeURIComponent(nextQuiz(s.quizzes, quizData.takes)!.id)}`}
+                      aria-label={`Take a quiz in ${s.name}`}
+                    >
+                      Take a quiz
+                    </Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
     </Page>
   );
 }
@@ -184,32 +165,50 @@ function Countdown({ examDate, today }: { examDate: string | null; today: string
   );
 }
 
-/** Exams and quizzes left midway: how many of each, and the latest one ready to continue. */
-function LeftToFinish({ pending }: { pending: UnfinishedItem[] }) {
-  const mocks = pending.filter((p) => p.kind === 'Mock exam').length;
-  const quizzes = pending.length - mocks;
-  const kinds = [mocks && count(mocks, 'mock exam'), quizzes && count(quizzes, 'quiz')].filter(Boolean).join(', ');
+/** The exams and quizzes left midway, latest first, each ready to continue. */
+function WorkLeft({ pending }: { pending: UnfinishedItem[] }) {
   return (
-    <section className="tile home-left" aria-labelledby="left-title">
+    <section className="stack" aria-labelledby="left-title">
       <div className="spread">
-        <h2 id="left-title">Left to finish</h2>
-        {pending.length > 1 && <Link to="/unfinished">See all {pending.length}</Link>}
+        <h2 id="left-title" className="kn-section__title">
+          Work left
+        </h2>
+        {pending.length > LEFT_SHOWN && <Link to="/unfinished">See all {pending.length}</Link>}
       </div>
-      {pending.length ? (
-        <>
-          <p className="muted">{kinds}</p>
-          <ResumeRow item={pending[0]} primary />
-        </>
-      ) : (
-        <>
-          <p className="muted">No exams or quizzes left midway.</p>
-          <div className="row">
-            <Link className={btn.secondary} to="/mock">
-              Take a mock exam
-            </Link>
-          </div>
-        </>
-      )}
+      <div className="tile">
+        {pending.length ? (
+          <ul className="list">
+            {pending.slice(0, LEFT_SHOWN).map((p, i) => {
+              const cta = p.printed ? 'Enter answers' : 'Continue';
+              return (
+                <li key={p.key} className="work-row">
+                  <div>
+                    <p className="setting-name">{p.name}</p>
+                    <p className="caption">{p.printed ? 'Printed, not graded yet' : `${p.kind}, ${p.answered} of ${p.total} answered`}</p>
+                  </div>
+                  <Link className={i === 0 ? btn.primary : btn.secondary} to={p.to} aria-label={`${cta}: ${p.name}`}>
+                    {cta}
+                  </Link>
+                  {!p.printed && (
+                    <div className="kn-progress kn-progress--block">
+                      <progress value={p.answered} max={p.total} aria-hidden="true" />
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <>
+            <p className="muted">No exams or quizzes left midway.</p>
+            <div className="row">
+              <Link className={btn.secondary} to="/mock">
+                Take a mock exam
+              </Link>
+            </div>
+          </>
+        )}
+      </div>
     </section>
   );
 }

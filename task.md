@@ -18,7 +18,7 @@ Update the checkboxes and the "Where we left off" section at the end of every se
 
 ## Where we left off
 
-- **Redesign (2026-12-20):** Kiln replaces Cloudflare's Kumo and everything built on it. A header in place of the side menu and the phone's tab bar, a Home that opens on the days to the LET, the streak and what is left to finish, then a card per subject and the ways to study, Kiln cards, fields, answers and dialogs, Lucide icons. Light and dark.
+- **Redesign (2026-12-20):** Kiln replaces Cloudflare's Kumo and everything built on it. A header in place of the side menu and the phone's tab bar, a Home that opens on the days to the LET and the week's streak, then the ways to study, then the work left beside a card per subject, Kiln cards, fields, answers and dialogs, Lucide icons. Light and dark.
 - **Redesign (2026-11-15, second):** Dose replaced by Cloudflare's Kumo UI (`@cloudflare/kumo` 2.18.1, its precompiled stylesheet, no Tailwind). Side menu on laptop, bottom tab bar on phone. Colours: the pre-Kumo Dose palette (one green, wrong in grey) on Kumo's components. sloplint 0 FAIL; links 24/24, fields 14/14, handlers 109/109 kept.
 - **Done:** F0–F9 and the verify pass. Type-check, 56 tests, and production build pass. Every main screen checked at 320 px with no sideways overflow. The running mock exam and print pages were not opened after the Kumo redesign.
 - **Not done (needs you):** Vercel deploy (sign-in and domain choice). Real print test on paper at Folio size (DX R9). Airplane-mode test on the user's phone. LET sub-area weights are still placeholders (plan §12).
