@@ -17,15 +17,21 @@ export function Page({
   wide,
   titleHidden,
   heading: shown,
+  actions,
   crumbs,
+  noTrail,
   children,
 }: {
   title: string;
   /** The full content width, for tables and grids; without it, one reading column. */
   wide?: boolean;
   titleHidden?: boolean;
-  heading?: string;
+  heading?: ReactNode;
+  /** Buttons on the title's line. */
+  actions?: ReactNode;
   crumbs?: { to: string; label: string }[];
+  /** Only the phone's back link: on a wide screen the page itself shows where it sits. */
+  noTrail?: boolean;
   children: ReactNode;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -43,21 +49,26 @@ export function Page({
               <Icon name="caret" />
               {crumbs[crumbs.length - 1].label}
             </Link>
-            <nav className="back only-wide" aria-label="Breadcrumb">
-              <ol>
-                {crumbs.map((c, i) => (
-                  <li key={c.to}>
-                    <Link to={c.to}>{c.label}</Link>
-                    {i < crumbs.length - 1 && <Icon name="caret" />}
-                  </li>
-                ))}
-              </ol>
-            </nav>
+            {!noTrail && (
+              <nav className="back only-wide" aria-label="Breadcrumb">
+                <ol>
+                  {crumbs.map((c, i) => (
+                    <li key={c.to}>
+                      <Link to={c.to}>{c.label}</Link>
+                      {i < crumbs.length - 1 && <Icon name="caret" />}
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )}
           </>
         )}
-        <h1 ref={heading} tabIndex={-1} className={titleHidden ? 'sr-only' : undefined}>
-          {shown ?? title}
-        </h1>
+        <div className={titleHidden ? 'sr-only' : 'spread page-head'}>
+          <h1 ref={heading} tabIndex={-1}>
+            {shown ?? title}
+          </h1>
+          {actions && <div className="row">{actions}</div>}
+        </div>
         {children ?? <Skeleton />}
       </div>
     </main>
