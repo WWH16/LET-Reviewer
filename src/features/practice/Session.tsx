@@ -6,10 +6,12 @@ import { Icon } from '../../ui/Icon';
 import { ChoiceGroup } from '../../ui/ChoiceGroup';
 import { Stem } from '../../ui/Stem';
 import { useQuestionMap, useSettings } from '../../db/hooks';
+import { db } from '../../db/db';
 import { dropTake, getTakes, nowIso, recordAttempt, saveTake, uuid } from '../../db/repo';
 import { shuffle } from '../../domain/examDraw';
 import { counts } from '../../domain/quiz';
 import { choiceOrder, originalKey, shown } from '../../domain/choices';
+import { missCounts } from '../../domain/scoring';
 import { paceMs } from '../../domain/let-config';
 import { KEYS, type Key, type QuizTake, type TakeResult } from '../../domain/types';
 import { btn } from '../../ui/btn';
@@ -64,7 +66,13 @@ export function Session() {
       let next: QuizTake;
       if (saved && live?.length) next = { ...saved, items: live, results: saved.results.filter((r) => live.includes(r.id)) };
       else {
-        const items = shuffle([...qmap.values()].filter((q) => counts(q) && q.quizId === quizId)).map((q) => q.id);
+        const all = [...qmap.values()].filter((q) => counts(q) && q.quizId === quizId);
+        // `&only=missed` asks the questions ever missed; `&only=<take id>` the ones missed in that take.
+        const only = params.get('only');
+        const misses = only
+          ? missCounts((await db.attempts.where('questionId').anyOf(all.map((q) => q.id)).toArray()).filter((a) => only === 'missed' || a.takeId === only), qmap)
+          : null;
+        const items = shuffle(misses?.size ? all.filter((q) => misses.has(q.id)) : all).map((q) => q.id);
         next = {
           id: uuid(),
           quizId,
