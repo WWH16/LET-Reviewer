@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { Empty } from '../../ui/Empty';
 import { btn } from '../../ui/btn';
-import { ResumeRow, useUnfinished } from './resume';
+import { PaperExams, ResumeCards, useUnfinished } from './resume';
 
-/** Every quiz and mock she started and has not finished, most recently left first, each ready to continue. */
+/** Every quiz and mock exam started and not finished, latest first, each ready to continue. */
 export function Unfinished() {
   const items = useUnfinished();
   if (!items) return <Page title="Unfinished">{null}</Page>;
@@ -23,18 +23,19 @@ export function Unfinished() {
       </Page>
     );
 
+  const open = items.filter((x) => !x.printed);
+  const paper = items.filter((x) => x.printed);
   return (
     <Page title="Unfinished" wide>
-      <section className="tile" aria-labelledby="uf-list">
-        <h2 id="uf-list">Left midway, most recent first</h2>
-        <ul className="list">
-          {items.map((x, i) => (
-            <li key={x.key}>
-              <ResumeRow item={x} primary={i === 0} />
-            </li>
-          ))}
-        </ul>
-      </section>
+      {open.length > 0 && (
+        <section aria-labelledby="uf-open">
+          <h2 id="uf-open" className="sr-only">
+            Left midway, latest first
+          </h2>
+          <ResumeCards items={open} primary />
+        </section>
+      )}
+      {paper.length > 0 && <PaperExams items={paper} />}
     </Page>
   );
 }

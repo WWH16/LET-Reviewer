@@ -12,7 +12,7 @@ import { examLink, newExam } from './newExam';
 import { btn } from '../../ui/btn';
 import { Select } from '../../ui/Select';
 import { AttemptTable } from '../../ui/AttemptTable';
-import { ResumeRow, useUnfinished } from '../practice/resume';
+import { ResumeCards, useUnfinished } from '../practice/resume';
 import { examScore } from '../../domain/scoring';
 import { Empty } from '../../ui/Empty';
 import { readDraft, writeDraft } from '../../db/draft';
@@ -83,22 +83,16 @@ export function MockSetup() {
     navigate(examLink(exam));
   };
 
-  const open = unfinished.filter((x) => x.kind === 'Mock exam');
+  const open = unfinished.filter((x) => x.kind === 'Mock exam' && !x.printed);
   const done = exams.filter((e) => e.status === 'graded').slice(0, 10);
 
   return (
     <Page title="Mock exams" wide={open.length > 0 || done.length > 0}>
       {/* An exam left midway comes first, as on Home and Unfinished: one tap back to where she stopped. */}
       {open.length > 0 && (
-        <section className="tile" aria-labelledby="mk-open">
+        <section className="stack" aria-labelledby="mk-open">
           <h2 id="mk-open">Continue where you left off</h2>
-          <ul className="list">
-            {open.map((x) => (
-              <li key={x.key}>
-                <ResumeRow item={x} />
-              </li>
-            ))}
-          </ul>
+          <ResumeCards items={open} />
         </section>
       )}
 
