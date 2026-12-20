@@ -590,9 +590,16 @@ textarea.kn-input.mono {
   font-family: var(--font-mono);
   font-size: 0.82rem;
 }
-textarea.kn-input.choice-edit {
+/* Text edited where it is read: it keeps its own type, and a dashed line says it can be typed over. */
+textarea.kn-input.edit-text {
   min-height: var(--size-field);
+  border: 1px dashed var(--border-strong);
+  background: transparent;
   field-sizing: content;
+  resize: none;
+}
+textarea.kn-input.edit-text:focus {
+  border-style: solid;
 }
 .kn-notice {
   font-size: 0.89rem;
@@ -615,17 +622,6 @@ textarea.kn-input.choice-edit {
   .add-row > .kn-btn {
     min-height: var(--size-field);
   }
-}
-/* A long form's Save stays in sight at the bottom of the screen while the form scrolls. */
-.form-actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  margin: 0 calc(-1 * var(--pad-card)) calc(-1 * var(--pad-card));
-  padding: 0.8rem var(--pad-card) calc(0.8rem + var(--safe-bottom));
-  border-top: 1px solid var(--border);
-  border-radius: 0 0 var(--radius-card) var(--radius-card);
-  background: var(--surface);
 }
 
 /* ---------- Settings rows ---------- */
@@ -1703,6 +1699,9 @@ kbd {
   align-items: center;
   gap: 0.5rem;
 }
+.kn-field .minutes {
+  font-weight: 400;
+}
 .minutes > .kn-input {
   width: 4.5rem;
 }
@@ -1736,14 +1735,59 @@ kbd {
     justify-self: start;
   }
 }
-@media (min-width: 701px) {
-  .prompt-tile {
-    align-self: stretch;
+/* Editing a question: the question as a quiz shows it, its explanation beside it and as tall. */
+.edit-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-card);
+}
+@media (min-width: 801px) {
+  .edit-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
-  .prompt-tile > .kn-field {
-    flex: 1;
-    grid-template-rows: auto 1fr auto;
-    align-content: stretch;
+}
+textarea.edit-stem {
+  font: 750 1.15rem/1.35 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.edit-layout legend {
+  margin-bottom: 0.4rem;
+}
+.edit-choice {
+  align-items: center;
+  cursor: default;
+}
+.edit-choice .answer-note {
+  flex: none;
+  margin: 0;
+}
+.edit-pick {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.55em;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  cursor: pointer;
+}
+.edit-pick .kn-answer__radio {
+  margin-block-start: 0;
+}
+.edit-why {
+  flex: 1;
+  grid-template-rows: auto 1fr;
+  align-content: stretch;
+}
+/* Two cards of equal weight side by side: what you set on the left, what comes of it on the right. */
+.halves {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--gap-card);
+}
+@media (min-width: 801px) {
+  .halves {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

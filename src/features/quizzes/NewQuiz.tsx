@@ -16,7 +16,6 @@ import { newQuizId, topicTag } from '../../domain/quiz';
 import { parsePasted, previewQuiz } from '../../domain/validate';
 import type { Area } from '../../domain/types';
 import { btn } from '../../ui/btn';
-import { Icon } from '../../ui/Icon';
 import { Select } from '../../ui/Select';
 import { MajorHint } from '../settings/MajorHint';
 
@@ -24,15 +23,15 @@ const NEW = '__new';
 /** A quiz asks for 10 to 150 questions: 150 is the size of one part of the LET. */
 const MIN = 10;
 const MAX = 150;
+const SIZES = [10, 20, 50];
 const NEED_TOPIC = 'Type a topic, like Subject-verb agreement.';
 const DRAFT = 'new-quiz';
 /** What she has picked and typed so far, kept on this device until the quiz is saved or cancelled. */
 type QuizDraft = { area: Area | null; sub: string; n: string; topic: string; fromFile: boolean; text: string };
 
 /**
- * Making a quiz is where questions come from: pick the part and the subject, copy the prompt to Claude,
- * paste the reply.
- * Nothing is saved until she confirms.
+ * Making a quiz is where questions come from: say what it is about on the left, copy the prompt on the right,
+ * and paste Claude's reply in the same place. Nothing is saved until you confirm.
  */
 export function NewQuiz() {
   const settings = useSettings();
@@ -52,17 +51,19 @@ export function NewQuiz() {
   // Digits only, never above MAX while she types; below MIN it is read as MIN and set to it when she leaves the field.
   const [nText, setNText] = useState(last?.n ?? String(MIN));
   const n = Math.min(MAX, Math.max(MIN, Number(nText) || MIN));
+  /** The count is typed instead of picked. */
+  const [otherSize, setOtherSize] = useState(!SIZES.includes(n));
   const [topic, setTopic] = useState(last?.topic ?? '');
   const [fromFile, setFromFile] = useState(last?.fromFile ?? false);
   const [text, setText] = useState(last?.text ?? '');
+  /** The right card's step: the prompt to copy, or the reply to paste. A saved reply comes back on its own step. */
+  const [step, setStep] = useState<'ask' | 'paste'>(last?.text ? 'paste' : 'ask');
   const [clipError, setClipError] = useState('');
   const [subError, setSubError] = useState('');
   const [topicError, setTopicError] = useState('');
   const [pasteError, setPasteError] = useState('');
   /** The save under way: `take` for Save and take it, `only` for Save only. That button shows the spinner. */
   const [busy, setBusy] = useState<'take' | 'only' | null>(null);
-  /** The prompt last copied, so the button says Copied until the prompt changes or two seconds pass. */
-  const [copiedPrompt, setCopiedPrompt] = useState<string | null>(null);
   const navigate = useNavigate();
   const announce = useAnnounce();
   // Typed work is what a refresh or a wrong tap could lose: a topic or a pasted reply.
@@ -138,12 +139,22 @@ export function NewQuiz() {
     }
     return true;
   };
+  const STEPS = [
+    { id: 'ask', label: '1. Copy the prompt' },
+    { id: 'paste', label: '2. Paste the reply' },
+  ] as const;
+  const goTo = (to: 'ask' | 'paste') => {
+    flushSync(() => setStep(to));
+    document.getElementById(`nq-tab-${to}`)?.focus();
+  };
   const startOver = () => {
     clearDraft(DRAFT);
     setTopic('');
     setText('');
     setFromFile(false);
     setNText(String(MIN));
+    setOtherSize(false);
+    setStep('ask');
     setRestored(false);
     setTopicError('');
     setPasteError('');
@@ -185,9 +196,14 @@ export function NewQuiz() {
     }
   };
 
+  const cancel = (
+    <Link className={btn.quiet} to={back} onClick={() => (clearDraft(DRAFT), guard.release())}>
+      Cancel
+    </Link>
+  );
+
   return (
     <Page title="New quiz" wide crumbs={[{ to: '/quizzes', label: 'Quizzes' }, ...(sub ? [{ to: back, label: `${sub.name} quizzes` }] : [])]}>
-      {/* Steps 1 and 2 side by side on wide screens, so the prompt updates beside the choices; step 3 runs below. */}
       {restored && (
         <p className="kn-notice">
           Your unsaved quiz is back as you left it.{' '}
@@ -196,9 +212,9 @@ export function NewQuiz() {
           </button>
         </p>
       )}
-      <div className="bento">
-      <section className="tile span-3" aria-labelledby="nq-1">
-        <h2 id="nq-1">1. Pick the subject and topic</h2>
+      <div className="halves">
+      <section className="tile" aria-labelledby="nq-1">
+        <h2 id="nq-1">Your quiz</h2>
         <MajorHint level={settings.level} />
         <div className="kn-form">
           <div className="kn-field">
@@ -274,46 +290,6 @@ export function NewQuiz() {
             </div>
           )}
           <div className="kn-field">
-            <label htmlFor="nq-n">Number of questions</label>
-            {/* Text, not type="number": a number field also takes "e", "-" and decimals. The arrow keys still step. */}
-            <input
-              className="kn-input"
-              id="nq-n"
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              list="nq-n-sizes"
-              aria-describedby="nq-n-help"
-              value={nText}
-              onChange={(e) => {
-                // Stripped here rather than with maxLength, so a stray letter never blocks the next digit.
-                const digits = e.target.value.replace(/\D/g, '').slice(0, 3);
-                setNText(digits && Number(digits) > MAX ? String(MAX) : digits);
-              }}
-              onKeyDown={(e) => {
-                const step = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0;
-                if (!step) return;
-                e.preventDefault();
-                setNText(String(Math.min(MAX, Math.max(MIN, n + step))));
-              }}
-              onBlur={() => setNText(String(n))}
-            />
-            <datalist id="nq-n-sizes">
-              {[10, 20, 50, 100, 150].map((x) => (
-                <option key={x} value={x} />
-              ))}
-            </datalist>
-            <span id="nq-n-help" className="kn-hint">
-              From {MIN} to {MAX}.
-            </span>
-          </div>
-          {/* Its own row: a topic is a phrase, wider than the count's narrow track. Copy prompt waits for it. */}
-          {/* First, so the field below already reads right for the choice. The chat reads the file, not the app. */}
-          <label className="kn-check">
-            <input type="checkbox" checked={fromFile} onChange={(e) => (setFromFile(e.target.checked), setTopicError(''))} />
-            Questions from a file I&rsquo;ll attach in the chat
-          </label>
-          <div className="kn-field">
             <label htmlFor="nq-topic">{fromFile ? 'File name (optional)' : 'Topic'}</label>
             <input
               className="kn-input"
@@ -331,50 +307,111 @@ export function NewQuiz() {
             <span id="nq-topic-help" className="kn-hint">
               {fromFile
                 ? 'What the file covers, like Module 3 handout. It becomes the quiz name; left blank, the quiz is called From a file.'
-                : 'One topic in the subject, like Subject-verb agreement for English. Type a topic to copy the prompt.'}
+                : 'One topic in the subject, like Subject-verb agreement for English.'}
             </span>
           </div>
+          <fieldset className="kn-field">
+            <legend className="label">Number of questions</legend>
+            <div className="row">
+              <div className="kn-segmented" role="group" aria-label="Number of questions">
+                {SIZES.map((x) => (
+                  <button key={x} type="button" aria-pressed={!otherSize && n === x} onClick={() => (setOtherSize(false), setNText(String(x)))}>
+                    {x}
+                  </button>
+                ))}
+                <button type="button" aria-pressed={otherSize} onClick={() => setOtherSize(true)}>
+                  Other
+                </button>
+              </div>
+              {otherSize && (
+                <label className="minutes">
+                  {/* Text, not type="number": a number field also takes "e", "-" and decimals. The arrow keys still step. */}
+                  <input
+                    className="kn-input"
+                    id="nq-n"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    value={nText}
+                    onChange={(e) => {
+                      // Stripped here rather than with maxLength, so a stray letter never blocks the next digit.
+                      const digits = e.target.value.replace(/\D/g, '').slice(0, 3);
+                      setNText(digits && Number(digits) > MAX ? String(MAX) : digits);
+                    }}
+                    onKeyDown={(e) => {
+                      const by = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0;
+                      if (!by) return;
+                      e.preventDefault();
+                      setNText(String(Math.min(MAX, Math.max(MIN, n + by))));
+                    }}
+                    onBlur={() => setNText(String(n))}
+                  />
+                  questions, from {MIN} to {MAX}
+                </label>
+              )}
+            </div>
+          </fieldset>
+          {/* The chat reads the file, not the app. */}
+          <label className="kn-check">
+            <input type="checkbox" checked={fromFile} onChange={(e) => (setFromFile(e.target.checked), setTopicError(''))} />
+            Questions from a file I&rsquo;ll attach in the chat
+          </label>
         </div>
       </section>
 
-      <section className="tile span-3 prompt-tile" aria-labelledby="nq-2">
-        <h2 id="nq-2">2. Ask Claude</h2>
-        <div className="kn-field">
-          <label htmlFor="nq-prompt">Prompt</label>
-          <textarea id="nq-prompt" className="kn-input mono" readOnly rows={8} value={prompt} aria-describedby="nq-prompt-help" />
-          <span id="nq-prompt-help" className="kn-hint">
-            {fromFile
-              ? 'Press Copy prompt, then paste it into a new Claude chat, attach your file, and send it. The reply comes back as one code block.'
-              : 'Press Copy prompt, then paste it into a new Claude chat and send it. The reply comes back as one code block.'}
-          </span>
+      <section className="tile" aria-label="Claude">
+        <div className="kn-tabs" role="tablist" aria-label="Steps">
+          {STEPS.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              role="tab"
+              id={`nq-tab-${x.id}`}
+              className="kn-tab"
+              aria-selected={step === x.id}
+              aria-controls={`nq-panel-${x.id}`}
+              tabIndex={step === x.id ? 0 : -1}
+              onClick={() => setStep(x.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') goTo(x.id === 'ask' ? 'paste' : 'ask');
+              }}
+            >
+              {x.label}
+            </button>
+          ))}
         </div>
-        <div>
-          <button
-            type="button"
-            className={btn.secondary}
-            onClick={async () => {
-              if (!stepOneReady()) return;
-              await copyText(prompt);
-              setCopiedPrompt(prompt);
-              setTimeout(() => setCopiedPrompt((p) => (p === prompt ? null : p)), 2000);
-              announce('Prompt copied. Send it in a new chat, then paste the reply below.');
-            }}
-          >
-            {copiedPrompt === prompt ? (
-              <>
-                <Icon name="check" />
-                Copied
-              </>
-            ) : (
-              'Copy prompt'
-            )}
-          </button>
-        </div>
-      </section>
-      </div>
 
-      <section className="tile" aria-labelledby="nq-3">
-        <h2 id="nq-3">3. Paste the reply</h2>
+        <div className="stack" id="nq-panel-ask" role="tabpanel" aria-labelledby="nq-tab-ask" hidden={step !== 'ask'}>
+          <div className="kn-field">
+            <label htmlFor="nq-prompt" className="sr-only">
+              Prompt
+            </label>
+            <textarea id="nq-prompt" className="kn-input mono" readOnly rows={12} value={prompt} aria-describedby="nq-prompt-help" />
+            <span id="nq-prompt-help" className="kn-hint">
+              {fromFile
+                ? 'Paste it into a new Claude chat, attach your file, and send it. The reply comes back as one code block.'
+                : 'Paste it into a new Claude chat and send it. The reply comes back as one code block.'}
+            </span>
+          </div>
+          <div className="row">
+            <button
+              type="button"
+              className={btn.primary}
+              onClick={async () => {
+                if (!stepOneReady()) return;
+                await copyText(prompt);
+                // The reply goes in the same place, so it is ready when you come back from the chat.
+                goTo('paste');
+                announce('Prompt copied. Send it in a new chat, then paste the reply here.');
+              }}
+            >
+              Copy prompt
+            </button>
+            {cancel}
+          </div>
+        </div>
+
+        <div className="stack" id="nq-panel-paste" role="tabpanel" aria-labelledby="nq-tab-paste" hidden={step !== 'paste'}>
         {/* Selecting the text by hand misses brackets or picks up the chat's own words; the code block's button copies exactly the JSON. */}
         <p className="caption">
           In the chat, press <strong>Copy</strong> at the top right of the code block. Do not select the text by hand.
@@ -388,8 +425,9 @@ export function NewQuiz() {
         <div className="kn-field">
           <label htmlFor="nq-paste">Claude&rsquo;s reply</label>
           <textarea
-            className="kn-input"
+            className="kn-input mono"
             id="nq-paste"
+            rows={8}
             value={text}
             spellCheck={false}
             aria-invalid={!!pasteError}
@@ -448,19 +486,18 @@ export function NewQuiz() {
           </ul>
         )}
 
-        {/* Pinned to the bottom of the screen while the form scrolls, as a form page's Save and Cancel are. */}
-        <div className="row form-actions">
+        <div className="row">
           <button type="button" className={btn.primary} disabled={!!busy} aria-busy={busy === 'take'} onClick={() => save(true)}>
             Save and take it
           </button>
           <button type="button" className={btn.secondary} disabled={!!busy} aria-busy={busy === 'only'} onClick={() => save(false)}>
             Save only
           </button>
-          <Link className={btn.quiet} to={back} onClick={() => (clearDraft(DRAFT), guard.release())}>
-            Cancel
-          </Link>
+          {cancel}
+        </div>
         </div>
       </section>
+      </div>
       {guard.dialog}
 
     </Page>
