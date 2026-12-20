@@ -1,7 +1,7 @@
 import { nowIso, uuid } from '../../db/repo';
 import { choiceOrder } from '../../domain/choices';
 import { examLabel } from '../../domain/ids';
-import { PARTS, timeLimit } from '../../domain/let-config';
+import { timeLimit } from '../../domain/let-config';
 import type { Area, MockExam, Question, Settings } from '../../domain/types';
 
 /** A new mock, digital or printed, with each item's choices in a fresh shuffled order. Not saved yet. */
@@ -14,7 +14,7 @@ export function newExam(o: {
   paper: MockExam['paper'];
   settings: Settings;
   labels: readonly string[];
-  /** Minutes she set for a digital mock (null: no timer). Absent: the default time for its length. */
+  /** Minutes set for this mock (null: no timer). Absent: the LET's own time for its length. */
   timeLimitMin?: number | null;
 }): MockExam {
   const n = o.itemIds.length;
@@ -27,7 +27,7 @@ export function newExam(o: {
     itemIds: o.itemIds,
     orders: o.itemIds.map((id) => choiceOrder(o.qmap.get(id)!)),
     subjects: o.subjects,
-    timeLimitMin: o.form === 'digital' ? (o.timeLimitMin !== undefined ? o.timeLimitMin : timeLimit(o.part, 'real', n)) : PARTS[o.part].minutes * (n / PARTS[o.part].items),
+    timeLimitMin: o.timeLimitMin !== undefined ? o.timeLimitMin : timeLimit(o.part, 'real', n),
     paper: o.form === 'printed' ? o.paper : null,
     answers: {},
     answeredAt: {},

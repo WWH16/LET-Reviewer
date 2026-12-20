@@ -6,26 +6,34 @@ import { saveExam } from '../../db/repo';
 import { PARTS, partsFor, timeLimit } from '../../domain/let-config';
 import { drawMock, quotas } from '../../domain/examDraw';
 import { counts } from '../../domain/quiz';
-import { subjectsOf, subareaName } from '../../domain/subjects';
+import { subjectsOf } from '../../domain/subjects';
 import type { Area, MockExam, PaperSize } from '../../domain/types';
 import { examLink, newExam } from './newExam';
 import { btn } from '../../ui/btn';
 import { Select } from '../../ui/Select';
 import { AttemptTable } from '../../ui/AttemptTable';
-import { ResumeCards, useUnfinished } from '../practice/resume';
+import { PaperExams, ResumeCards, useUnfinished } from '../practice/resume';
 import { examScore } from '../../domain/scoring';
 import { Empty } from '../../ui/Empty';
 import { readDraft, writeDraft } from '../../db/draft';
 
-type Length = 'full' | 'half' | 'short';
-const SHORT = 25;
+type Length = 'short' | 'half' | 'full';
+const LENGTHS: { id: Length; name: string; items: (area: Area) => number }[] = [
+  { id: 'short', name: 'Short', items: () => 25 },
+  { id: 'half', name: 'Half', items: (a) => Math.round(PARTS[a].items / 2) },
+  { id: 'full', name: 'Full', items: (a) => PARTS[a].items },
+];
+/** The parts' names cut to fit a row of three; screen readers get the full name. */
+const SHORT_NAME: Record<Area, string> = { GenEd: 'General', ProfEd: 'Professional', Major: 'Specialization' };
 
-const lengthOf = (area: Area, l: Length) => (l === 'full' ? PARTS[area].items : l === 'half' ? Math.round(PARTS[area].items / 2) : SHORT);
-
-/** Her last setup, kept on this device, so the next exam starts from it. */
-type Setup = { form: 'digital' | 'printed'; part: Area | null; subjects: string[] | null; length: Length; minutes: string; paper: NonNullable<MockExam['paper']> };
+/** The last setup, kept on this device, so the next exam starts from it. Minutes are as typed; blank is the LET's own time. */
+type Setup = { form: 'digital' | 'printed'; part: Area | null; subjects: string[] | null; minutes: Partial<Record<Length, string>>; paper: NonNullable<MockExam['paper']> };
 const DRAFT = 'mock-setup';
 
+/**
+ * Mock exams: three ready-made lengths, each with its own time and its own Start. Subjects and paper stay folded
+ * under them, since the usual setting is right most of the time.
+ */
 export function MockSetup() {
   const qmap = useQuestionMap();
   const exams = useExams();
@@ -34,14 +42,14 @@ export function MockSetup() {
   const [last] = useState(() => readDraft<Setup>(DRAFT));
   const [form, setForm] = useState<'digital' | 'printed'>(last?.form ?? 'digital');
   const [picked, setPart] = useState<Area | null>(last?.part ?? null);
-  // Null until she changes them: then every subject with questions is in.
+  // Null until changed: then every subject with questions is in.
   const [pickedSubjects, setSubjects] = useState<string[] | null>(last?.subjects ?? null);
-  const [length, setLength] = useState<Length>(last?.length ?? 'short');
-  // Minutes she sets for this mock, as typed. Empty follows the default time for its length.
-  const [minutes, setMinutes] = useState(last?.minutes ?? '');
+  // A setup saved before each length had its own time holds one string here.
+  const [minutes, setMinutes] = useState<Setup['minutes']>(typeof last?.minutes === 'object' ? last.minutes : {});
   const [paper, setPaper] = useState<NonNullable<MockExam['paper']>>(last?.paper ?? { size: 'folio', columns: 2, large: false, answerKey: true });
+  const [starting, setStarting] = useState<Length | null>(null);
   const navigate = useNavigate();
-  useEffect(() => writeDraft(DRAFT, { form, part: picked, subjects: pickedSubjects, length, minutes, paper } satisfies Setup), [form, picked, pickedSubjects, length, minutes, paper]);
+  useEffect(() => writeDraft(DRAFT, { form, part: picked, subjects: pickedSubjects, minutes, paper } satisfies Setup), [form, picked, pickedSubjects, minutes, paper]);
 
   if (!qmap || !exams || !settings || !unfinished) return <Page title="Mock exams">{null}</Page>;
 
@@ -57,147 +65,140 @@ export function MockSetup() {
       </Page>
     );
 
-  const part = picked && partsFor(settings.level).includes(picked) ? picked : partsFor(settings.level)[0];
+  const parts = partsFor(settings.level);
+  const part = picked && parts.includes(picked) ? picked : parts[0];
   const pool = [...qmap.values()].filter((q) => counts(q) && q.area === part);
   const have = new Map<string, number>();
   for (const q of pool) have.set(q.subarea, (have.get(q.subarea) ?? 0) + 1);
   const all = subjectsOf(part, settings.subjects, pool);
   const subjects = pickedSubjects ?? all.filter((s) => have.has(s.id)).map((s) => s.id);
-  const n = lengthOf(part, length);
-  const need = quotas(subjects.length, n);
-  const short = subjects.map((id, i) => ({ id, have: have.get(id) ?? 0, need: need[i] })).filter((x) => x.have < x.need);
-  const ready = subjects.length > 0 && short.length === 0;
-  const defaultLimit = timeLimit(part, 'real', n);
-  // 0 turns the timer off; a blank field takes the default.
-  const typed = minutes.trim() === '' ? null : Math.max(0, Math.round(Number(minutes)) || 0);
-  const limit = typed === null ? defaultLimit : typed === 0 ? null : typed;
   // Kept in the part's own order, so the list and the draw read the same way.
   const toggle = (id: string) =>
     setSubjects(all.map((s) => s.id).filter((x) => (x === id ? !subjects.includes(id) : subjects.includes(x))));
 
-  const start = async () => {
+  const lengths = LENGTHS.map((l) => {
+    const n = l.items(part);
+    const need = quotas(subjects.length, n);
+    const short = subjects.map((id, i) => ({ id, missing: need[i] - (have.get(id) ?? 0) })).filter((x) => x.missing > 0);
+    const usual = timeLimit(part, 'real', n);
+    const typed = minutes[l.id]?.trim() ?? '';
+    // 0 turns the timer off; a blank field takes the usual time.
+    const limit = typed === '' ? usual : Math.max(0, Math.round(Number(typed)) || 0) || null;
+    return { ...l, n, short, missing: short.reduce((s, x) => s + x.missing, 0), usual, limit, ready: subjects.length > 0 && short.length === 0 };
+  });
+  const firstReady = lengths.find((l) => l.ready)?.id;
+
+  const start = async (l: (typeof lengths)[number]) => {
+    if (starting) return;
+    setStarting(l.id);
     const used = new Set(exams.flatMap((e) => e.itemIds));
-    const itemIds = drawMock(pool, subjects, n, used);
-    const exam = newExam({ part, form, itemIds, qmap, subjects, paper, settings, labels: exams.map((e) => e.label), timeLimitMin: limit });
+    const itemIds = drawMock(pool, subjects, l.n, used);
+    const exam = newExam({ part, form, itemIds, qmap, subjects, paper, settings, labels: exams.map((e) => e.label), timeLimitMin: l.limit });
     await saveExam(exam);
     navigate(examLink(exam));
   };
 
-  const open = unfinished.filter((x) => x.kind === 'Mock exam' && !x.printed);
+  const left = unfinished.filter((x) => x.kind === 'Mock exam');
+  const open = left.filter((x) => !x.printed);
+  const waiting = left.filter((x) => x.printed);
   const done = exams.filter((e) => e.status === 'graded').slice(0, 10);
 
   return (
-    <Page title="Mock exams" wide={open.length > 0 || done.length > 0}>
-      {/* An exam left midway comes first, as on Home and Unfinished: one tap back to where she stopped. */}
-      {open.length > 0 && (
-        <section className="stack" aria-labelledby="mk-open">
-          <h2 id="mk-open">Continue where you left off</h2>
-          <ResumeCards items={open} />
-        </section>
-      )}
-
-      <div className="mock-layout">
-        <form
-          className="tile"
-          // The app says what is wrong under the field, not the browser in a bubble.
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (ready) return void start();
-            // Not ready: take her to the note that says what is missing.
-            const note = document.getElementById('mk-check');
-            note?.focus();
-            note?.scrollIntoView({ block: 'center' });
-          }}
-        >
-          <h2>New exam</h2>
-          <p className="muted">Answers are graded only after you submit.</p>
-
-          <fieldset className="kn-answers">
-            <legend>How you take it</legend>
-            {/* The one choice that changes the whole exam, so each option says what it means. */}
-            <div className="kn-answer-grid">
-              <label className="kn-answer" data-selected={form === 'digital'}>
-                <input type="radio" name="form" checked={form === 'digital'} onChange={() => setForm('digital')} />
-                <span className="kn-answer__radio" aria-hidden="true" />
-                <span>
-                  <strong>On screen</strong>
-                  <span className="caption">Booklet and bubble sheet on screen, with the timer.</span>
-                </span>
-              </label>
-              <label className="kn-answer" data-selected={form === 'printed'}>
-                <input type="radio" name="form" checked={form === 'printed'} onChange={() => setForm('printed')} />
-                <span className="kn-answer__radio" aria-hidden="true" />
-                <span>
-                  <strong>Printed</strong>
-                  <span className="caption">Print it, answer with a pencil, then enter the answers.</span>
-                </span>
-              </label>
-            </div>
-          </fieldset>
-
-          <div className="grid-2">
-            <div className="kn-field">
-              <label htmlFor="mk-part">Part</label>
-              <Select
-                id="mk-part"
-                value={part}
-                onChange={(v) => {
-                  setPart(v as Area);
-                  setSubjects(null);
-                }}
-              >
-                {partsFor(settings.level).map((a) => (
-                  <option key={a} value={a}>
-                    {PARTS[a].name}
-                  </option>
-                ))}
-              </Select>
-            </div>
-            <div className="kn-field">
-              <label htmlFor="mk-len">Number of items</label>
-              <Select id="mk-len" value={length} onChange={(v) => setLength(v as Length)}>
-                <option value="short">Short: {SHORT} items</option>
-                <option value="half">Half: {Math.round(PARTS[part].items / 2)} items</option>
-                <option value="full">Full: {PARTS[part].items} items</option>
-              </Select>
-            </div>
-            {form === 'digital' && (
-              <div className="kn-field">
-                <label htmlFor="mk-min">Time limit, in minutes</label>
-                <input
-                  className="kn-input"
-                  id="mk-min"
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  placeholder={defaultLimit === null ? undefined : String(defaultLimit)}
-                  aria-describedby="mk-min-help"
-                  value={minutes}
-                  onChange={(e) => setMinutes(e.target.value)}
-                />
-                <span id="mk-min-help" className="kn-hint">
-                  {defaultLimit === null ? 'Leave it blank for no timer.' : `Leave it blank for ${defaultLimit} minutes.`} 0 turns the timer off.
-                </span>
+    <Page
+      title="Mock exams"
+      wide
+      actions={
+        <div className="kn-segmented" role="group" aria-label="Part">
+          {parts.map((a) => (
+            <button key={a} type="button" aria-pressed={a === part} aria-label={PARTS[a].name} onClick={() => (setPart(a), setSubjects(null))}>
+              {SHORT_NAME[a]}
+            </button>
+          ))}
+        </div>
+      }
+    >
+      <ul className="list-plain lengths" aria-label={`New ${PARTS[part].name} exam`}>
+        {lengths.map((l) => (
+          <li key={l.id} className="tile">
+            <h2>{l.name}</h2>
+            <p>
+              <span className="figure">{l.n}</span> <span className="figure-unit">items</span>
+            </p>
+            <label className="minutes">
+              <input
+                className="kn-input"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                aria-label={`Minutes for the ${l.name.toLowerCase()} exam`}
+                aria-describedby="mk-min-help"
+                value={minutes[l.id] ?? String(l.usual ?? '')}
+                onChange={(e) => setMinutes({ ...minutes, [l.id]: e.target.value })}
+                // Left blank, the field shows the usual time again, since that is what the exam will use.
+                onBlur={(e) => !e.target.value.trim() && setMinutes({ ...minutes, [l.id]: undefined })}
+              />
+              minutes
+            </label>
+            {l.ready ? (
+              <div className="row">
+                <button type="button" className={l.id === firstReady ? btn.primary : btn.secondary} aria-busy={starting === l.id} aria-label={`${form === 'digital' ? 'Start' : 'Print'} the ${l.name.toLowerCase()} exam`} onClick={() => start(l)}>
+                  {form === 'digital' ? 'Start' : 'Print'}
+                </button>
               </div>
+            ) : subjects.length ? (
+              <div className="row">
+                <Link className={btn.quiet} to={`/quizzes/new?area=${part}&sub=${encodeURIComponent(l.short[0].id)}`}>
+                  Make a quiz
+                </Link>
+                <span className="caption">Needs {l.missing} more questions</span>
+              </div>
+            ) : (
+              <p className="caption">Pick at least one subject.</p>
             )}
-          </div>
+          </li>
+        ))}
+      </ul>
+      <p id="mk-min-help" className="caption">
+        Change the minutes as you like. 0 turns the timer off.
+      </p>
 
+      <details className="tile fold">
+        <summary>
+          <span>
+            {subjects.length === all.length ? 'All subjects' : `${subjects.length} of ${all.length} subjects`}, {form === 'digital' ? 'on screen' : 'printed'}
+          </span>
+          <span className={btn.quiet} aria-hidden="true">
+            Change
+          </span>
+        </summary>
+        <div className="grid-2">
           <fieldset className="stack-sm">
             <legend className="label">Subjects</legend>
-            <p className="caption">Items come from your quizzes in the subjects you pick, split evenly between them.</p>
             {all.map((s) => (
               <label key={s.id} className="kn-check">
                 <input type="checkbox" checked={subjects.includes(s.id)} onChange={() => toggle(s.id)} />
-                {s.name} <span className="caption">({have.get(s.id) ?? 0})</span>
+                <span>
+                  {s.name} <span className="caption">{have.get(s.id) ?? 0} questions</span>
+                </span>
               </label>
             ))}
+            <p className="caption">The items split evenly between the subjects you pick.</p>
           </fieldset>
-
-          {form === 'printed' && (
-            <fieldset className="stack-sm">
-              <legend className="label">Paper</legend>
-              <div className="grid-2">
+          <div className="stack">
+            <div className="kn-field">
+              <span>How you take it</span>
+              <div className="kn-segmented" role="group" aria-label="How you take it">
+                <button type="button" aria-pressed={form === 'digital'} onClick={() => setForm('digital')}>
+                  On screen
+                </button>
+                <button type="button" aria-pressed={form === 'printed'} onClick={() => setForm('printed')}>
+                  Printed
+                </button>
+              </div>
+              <span className="kn-hint">{form === 'digital' ? 'Booklet and bubble sheet on screen, with the timer.' : 'Print it, answer with a pencil, then scan or enter the answers.'}</span>
+            </div>
+            {form === 'printed' && (
+              <>
                 <div className="kn-field">
                   <label htmlFor="mk-size">Paper size</label>
                   <Select id="mk-size" value={paper.size} onChange={(v) => setPaper({ ...paper, size: v as PaperSize })}>
@@ -213,75 +214,43 @@ export function MockSetup() {
                     <option value={1}>1 column</option>
                   </Select>
                 </div>
-              </div>
-              <label className="kn-check">
-                <input type="checkbox" checked={paper.large} onChange={(e) => setPaper({ ...paper, large: e.target.checked })} />
-                Large print (14 pt)
-              </label>
-              <label className="kn-check">
-                <input type="checkbox" checked={paper.answerKey} onChange={(e) => setPaper({ ...paper, answerKey: e.target.checked })} />
-                Add an answer key page, to fold away
-              </label>
-            </fieldset>
-          )}
-
-          <div id="mk-check" tabIndex={-1} role="status" className={ready ? undefined : 'kn-notice'}>
-            {!subjects.length ? (
-              <p>Pick at least one subject.</p>
-            ) : ready ? (
-              <p>
-                {n} items, {need[0] === need[need.length - 1] ? need[0] : `${need[need.length - 1]} to ${need[0]}`} per subject.{' '}
-                {form === 'digital' && (limit === null ? 'Timer off.' : `${limit} minutes.`)}
-              </p>
-            ) : (
-              <div className="stack-sm">
-                <p>Some subjects need more quiz questions for this many items:</p>
-                <ul className="list">
-                  {short.map((x) => (
-                    <li key={x.id} className="spread">
-                      <span>
-                        {subareaName(x.id)}: {x.have} of {x.need}
-                      </span>
-                      <Link className={btn.secondary} to={`/quizzes/new?area=${part}&sub=${x.id}`}>
-                        New {subareaName(x.id)} quiz
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                {length !== 'short' && (
-                  <div>
-                    <button type="button" className={btn.secondary} onClick={() => setLength('short')}>
-                      Use {SHORT} items
-                    </button>
-                  </div>
-                )}
-              </div>
+                <label className="kn-check">
+                  <input type="checkbox" checked={paper.large} onChange={(e) => setPaper({ ...paper, large: e.target.checked })} />
+                  Large print (14 pt)
+                </label>
+                <label className="kn-check">
+                  <input type="checkbox" checked={paper.answerKey} onChange={(e) => setPaper({ ...paper, answerKey: e.target.checked })} />
+                  Add an answer key page, to fold away
+                </label>
+              </>
             )}
           </div>
+        </div>
+      </details>
 
-          <div className="form-actions">
-            <button type="submit" className={btn.primary}>
-              {form === 'digital' ? 'Start exam' : 'Make printable exam'}
-            </button>
+      {open.length > 0 && (
+        <section className="stack" aria-labelledby="mk-open">
+          <h2 id="mk-open">Continue where you left off</h2>
+          <ResumeCards items={open} />
+        </section>
+      )}
+      {waiting.length > 0 && <PaperExams items={waiting} />}
+
+      {done.length > 0 && (
+        <section className="tile" aria-labelledby="mk-done">
+          <div className="spread">
+            <h2 id="mk-done">Past exams</h2>
+            <Link to="/mock/results">All results</Link>
           </div>
-        </form>
-
-        {done.length > 0 && (
-          <section className="tile" aria-labelledby="mk-done">
-            <div className="spread">
-              <h2 id="mk-done">Past exams</h2>
-              <Link to="/mock/results">All results</Link>
-            </div>
-            <AttemptTable
-              nameHead="Exam"
-              rows={done.map((e) => {
-                const sc = examScore(e, qmap);
-                return { key: e.id, to: `/mock/${e.id}/results`, name: e.label, at: e.submittedAt ?? e.updatedAt, correct: sc.correct, total: sc.total, pct: sc.pct };
-              })}
-            />
-          </section>
-        )}
-      </div>
+          <AttemptTable
+            nameHead="Exam"
+            rows={done.map((e) => {
+              const sc = examScore(e, qmap);
+              return { key: e.id, to: `/mock/${e.id}/results`, name: e.label, at: e.submittedAt ?? e.updatedAt, correct: sc.correct, total: sc.total, pct: sc.pct };
+            })}
+          />
+        </section>
+      )}
     </Page>
   );
 }

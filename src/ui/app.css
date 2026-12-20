@@ -722,18 +722,6 @@ textarea.kn-input.edit-text:focus {
   }
 }
 
-/* A long form's Save stays in sight at the bottom of the screen while the form scrolls. */
-.form-actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  margin: 0 calc(-1 * var(--pad-card)) calc(-1 * var(--pad-card));
-  padding: 0.8rem var(--pad-card) calc(0.8rem + var(--safe-bottom));
-  border-top: 1px solid var(--border);
-  border-radius: 0 0 var(--radius-card) var(--radius-card);
-  background: var(--surface);
-}
-
 /* ---------- Settings rows ---------- */
 .setting-row {
   display: flex;
@@ -1998,16 +1986,37 @@ textarea.edit-stem {
 }
 
 /* ---------- Mock exam ---------- */
-.mock-layout {
+/* Three exams ready to start: how many items, how long, and Start. */
+.lengths {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: var(--gap-card);
 }
-@media (min-width: 901px) {
-  .mock-layout:has(> section) {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  }
+.lengths > .tile {
+  align-content: start;
+}
+.lengths .figure {
+  font-size: 2.6rem;
+}
+/* One line that says the usual setting, and opens to change it. */
+.fold {
+  display: block;
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--ink);
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold[open] > summary {
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
 }
 .tile > fieldset > legend {
   font-size: 0.9rem;
