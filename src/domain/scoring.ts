@@ -124,6 +124,13 @@ export function lastResults(attempts: readonly Attempt[], questions: ReadonlyMap
   return out;
 }
 
+/** How many times each question was answered wrong or left blank. Questions never missed are absent. */
+export function missCounts(attempts: readonly Attempt[], questions: ReadonlyMap<string, Question>): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const a of attempts) if (isCorrect(a, questions.get(a.questionId)) === false) out.set(a.questionId, (out.get(a.questionId) ?? 0) + 1);
+  return out;
+}
+
 /** Each part's most recent 150 scored answers, newest first: the window the rating and Progress use. */
 export function recentByArea(attempts: readonly Attempt[], questions: ReadonlyMap<string, Question>) {
   const byArea = new Map<Area, Attempt[]>();

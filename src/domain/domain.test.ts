@@ -6,7 +6,7 @@ import { examLabel } from './ids';
 import { dayKey, heatWeeks, monthWeeks, streak, studyDays } from './dates';
 import { drawMock, quotas } from './examDraw';
 import { PARTS } from './let-config';
-import { lastResults, projectedRating, recentByArea, recentPartScores, tallyBy, weakestSubjects } from './scoring';
+import { lastResults, missCounts, projectedRating, recentByArea, recentPartScores, tallyBy, weakestSubjects } from './scoring';
 import type { Attempt, Question } from './types';
 import sample from './sample-questions.json';
 
@@ -283,6 +283,18 @@ describe('lastResults', () => {
     expect(r.get(one.id)).toBe(true);
     expect(r.get(two.id)).toBe(false);
     expect(r.size).toBe(2);
+  });
+});
+
+describe('missCounts', () => {
+  it('counts the wrong and blank answers to each question, and leaves out the ones never missed', () => {
+    const one = q({ stem: 'One?' });
+    const two = q({ stem: 'Two?' });
+    const noKey = { ...q({ stem: 'Three?' }), answer: null };
+    const qs = new Map([one, two, noKey].map((x) => [x.id, x]));
+    const att = (questionId: string, chosen: Attempt['chosen']): Attempt => ({ id: `${questionId}-${chosen}`, questionId, chosen, ms: 0, mode: 'quiz', at: '2026-11-01T00:00:00Z' });
+    const r = missCounts([att(one.id, 'A'), att(one.id, null), att(one.id, 'B'), att(two.id, 'B'), att(noKey.id, 'A')], qs);
+    expect([...r]).toEqual([[one.id, 2]]);
   });
 });
 
