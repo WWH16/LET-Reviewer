@@ -8,6 +8,8 @@ interface Props {
   answers: Record<string, string | null | undefined>;
   onSelect: (item: number, key: Key | null) => void;
   flags?: readonly number[];
+  /** Items a scan could not read: marked until they get an answer. */
+  unsure?: readonly number[];
   current?: number;
   /** Makes each number a button that goes to its item. The left arrow reaches it from A. */
   onJump?: (item: number) => void;
@@ -33,12 +35,12 @@ function sameProps(a: Props, b: Props) {
     a.onSelect === b.onSelect &&
     keys.length === Object.keys(b.answers).length &&
     keys.every((k) => a.answers[k] === b.answers[k]) &&
-    (a.flags?.length ?? 0) === (b.flags?.length ?? 0) &&
-    (a.flags ?? []).every((n, i) => n === b.flags![i])
+    String(a.flags) === String(b.flags) &&
+    String(a.unsure) === String(b.unsure)
   );
 }
 
-export const BubbleGrid = memo(function BubbleGrid({ label, count, answers, onSelect, flags, current, onJump, withBlank, className }: Props) {
+export const BubbleGrid = memo(function BubbleGrid({ label, count, answers, onSelect, flags, unsure, current, onJump, withBlank, className }: Props) {
   const cols: readonly (Key | null)[] = withBlank ? [...KEYS, null] : KEYS;
   const [pos, setPos] = useState({ row: (current ?? 1) - 1, col: 0 });
   const root = useRef<HTMLDivElement>(null);
@@ -82,7 +84,7 @@ export const BubbleGrid = memo(function BubbleGrid({ label, count, answers, onSe
       {Array.from({ length: count }, (_, r) => {
         const n = r + 1;
         const value = answers[String(n)];
-        const cls = ['bubble-row', current === n && 'is-current', flagSet.has(n) && 'is-flagged'].filter(Boolean).join(' ');
+        const cls = ['bubble-row', current === n && 'is-current', flagSet.has(n) && 'is-flagged', unsure?.includes(n) && 'is-unsure'].filter(Boolean).join(' ');
         return (
           <div className={cls} key={n} data-item={n}>
             {onJump ? (
@@ -110,7 +112,7 @@ export const BubbleGrid = memo(function BubbleGrid({ label, count, answers, onSe
                 data-cell={`${r}-${c}`}
                 tabIndex={r === row && c === pos.col ? 0 : -1}
                 aria-pressed={k ? value === k : value === null}
-                aria-label={`Item ${n}, ${k ?? 'blank'}${flagSet.has(n) ? ', flagged' : ''}`}
+                aria-label={`Item ${n}, ${k ?? 'blank'}${flagSet.has(n) ? ', flagged' : ''}${unsure?.includes(n) ? ', not clear' : ''}`}
                 onFocus={() => setPos({ row: r, col: c })}
                 onClick={() => onSelect(n, k)}
               >
