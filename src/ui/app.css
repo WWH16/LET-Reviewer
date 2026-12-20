@@ -2668,8 +2668,31 @@ form.name-row > .row {
   break-inside: avoid;
   margin: 0 0 0.5em;
 }
+/* Until the exam is graded, the key is not on the screen, and prints only from its own button. */
+.is-hidden-key,
+.print-key .paper .page:not(.is-hidden-key) {
+  display: none;
+}
+.key-cover {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--gap-heading);
+  min-height: 16rem;
+  text-align: center;
+}
+.key-cover .kn-icon {
+  width: 2rem;
+  height: 2rem;
+}
 
 @media print {
+  .key-cover {
+    display: none;
+  }
+  .print-key .paper .is-hidden-key {
+    display: block;
+  }
   .kn-header,
   .kn-skip,
   .kn-toast,

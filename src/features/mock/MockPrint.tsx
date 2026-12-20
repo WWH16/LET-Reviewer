@@ -1,11 +1,15 @@
-import { Fragment } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { useExam, useExamQuestions } from '../../db/hooks';
+import { clearDraft, readDraft, writeDraft } from '../../db/draft';
+import { updateExam } from '../../db/repo';
+import { formatClock } from '../../domain/dates';
 import { PARTS } from '../../domain/let-config';
-import { KEYS, type PaperSize } from '../../domain/types';
+import { KEYS, type MockExam, type PaperSize } from '../../domain/types';
 import { CORNERS, SHEET, TOP_MARK, bubbleAt, numberAt } from '../../domain/sheet';
 import { btn } from '../../ui/btn';
+import { Icon } from '../../ui/Icon';
 
 const at = (x: number, y: number) => ({ left: `${x}mm`, top: `${y}mm` });
 
@@ -16,8 +20,63 @@ const PAGE_SIZE: Record<PaperSize, { css: string; name: string }> = {
 };
 
 /**
- * Booklet, answer sheet, and optional key, laid out with print CSS (plan §8.3).
- * The browser's own print dialog makes the PDF or sends it to a printer.
+ * The clock for a paper exam. It keeps real time from the moment it starts, since the phone is locked or put away while
+ * writing (the on-screen exam's clock stops with the app). Stopping it fills in the minutes that grading asks for.
+ */
+function PaperClock({ exam }: { exam: MockExam }) {
+  const key = `paper-clock:${exam.id}`;
+  const [start, setStart] = useState(() => readDraft<number>(key));
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (start === null) return;
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [start]);
+
+  if (start === null)
+    return (
+      <div className="row">
+        <button type="button" className={btn.secondary} onClick={() => (writeDraft(key, Date.now()), setStart(Date.now()))}>
+          <Icon name="timer" /> {exam.totalMin === null ? 'Start the clock' : 'Start again'}
+        </button>
+        {exam.totalMin !== null && <span className="muted">It took {exam.totalMin} minutes.</span>}
+      </div>
+    );
+
+  const used = Math.max(0, now - start);
+  const left = exam.timeLimitMin === null ? null : exam.timeLimitMin * 60000 - used;
+  return (
+    <div className="row">
+      <strong className="timer" role="timer" aria-label={left === null ? 'Time used' : left > 0 ? 'Time remaining' : 'Time over the limit'}>
+        {formatClock(left === null ? used : Math.abs(left))}
+      </strong>
+      <button
+        type="button"
+        className={btn.secondary}
+        onClick={async () => {
+          await updateExam(exam.id, { totalMin: Math.max(1, Math.round(used / 60000)) });
+          clearDraft(key);
+          setStart(null);
+        }}
+      >
+        Stop the clock
+      </button>
+      <span role="status">{left !== null && left <= 0 && 'Time is up.'}</span>
+    </div>
+  );
+}
+
+/** Prints only the key's page: until the exam is graded, Print leaves the key out, so it cannot be seen by accident. */
+function printKey() {
+  document.body.classList.add('print-key');
+  window.addEventListener('afterprint', () => document.body.classList.remove('print-key'), { once: true });
+  window.print();
+}
+
+/**
+ * A paper exam in three steps: print, answer, scan. Under them, the booklet, answer sheet and optional key, laid out
+ * with print CSS (plan §8.3). The browser's own print dialog makes the PDF or sends it to a printer.
  */
 export function MockPrint() {
   const { id } = useParams();
@@ -28,29 +87,58 @@ export function MockPrint() {
   const paper = exam.paper ?? { size: 'a4' as const, columns: 2 as const, large: false, answerKey: true };
   const size = PAGE_SIZE[paper.size];
   const items = exam.itemIds.map((qid, i) => ({ n: i + 1, q: qmap.get(qid) }));
-  const minutes = Math.round(exam.timeLimitMin ?? PARTS[exam.part].minutes);
+  const graded = exam.status === 'graded';
+  const time = exam.timeLimitMin === null ? 'no time limit' : `${Math.round(exam.timeLimitMin)} minutes`;
 
   return (
-    <Page title={`Print ${exam.label}`} wide crumbs={[{ to: '/mock', label: 'Mock exams' }]}>
+    <Page title={`Print ${exam.label}`} heading={`${exam.label} on paper`} wide crumbs={[{ to: '/mock', label: 'Mock exams' }]}>
       <style>{`@page { size: ${size.css}; margin: 10mm; @bottom-center { content: "${exam.label}, page " counter(page) " of " counter(pages); font: 9pt sans-serif; } }`}</style>
 
-      <div className="stack no-print">
-        <p>
-          {PARTS[exam.part].name}, {items.length} items, {minutes} minutes. Printed on {size.name}, {paper.columns} column
-          {paper.columns > 1 ? 's' : ''}
-          {paper.large ? ', large print' : ''}
-        </p>
-        <p className="kn-notice">In the print dialog, set the paper size to {size.name} and margins to Default. Choose Save as PDF to print at a shop.</p>
-        <div className="row">
-          <button type="button" className={btn.primary} onClick={() => window.print()}>
-            Print
-          </button>
-          <Link className={btn.secondary} to={`/mock/${exam.id}/entry`}>
-            Enter answers
-          </Link>
-        </div>
-        <h2>Preview</h2>
+      <div className="lengths no-print">
+        <section className="tile" aria-labelledby="step-print">
+          <h2 id="step-print">1. Print it</h2>
+          <p>
+            {PARTS[exam.part].name}, {items.length} items, {paper.columns} column{paper.columns > 1 ? 's' : ''}
+            {paper.large ? ', large print' : ''}. In the print window, set the paper to {size.name} and the margins to Default. Save it as a PDF to print at a shop.
+          </p>
+          <div className="row">
+            <button type="button" className={graded ? btn.secondary : btn.primary} onClick={() => window.print()}>
+              <Icon name="printer" /> Print
+            </button>
+          </div>
+        </section>
+        {graded ? (
+          <section className="tile" aria-labelledby="step-done">
+            <h2 id="step-done">Graded</h2>
+            <p>This exam is done. Its answer key is at the end of the preview.</p>
+            <div className="row">
+              <Link className={btn.primary} to={`/mock/${exam.id}/results`}>
+                See results
+              </Link>
+            </div>
+          </section>
+        ) : (
+          <>
+            <section className="tile" aria-labelledby="step-answer">
+              <h2 id="step-answer">2. Answer it</h2>
+              <p>
+                Use a pencil and shade one bubble for each item. {exam.timeLimitMin === null ? 'This exam has no time limit.' : `You have ${time}.`} The clock keeps going when you leave the app.
+              </p>
+              <PaperClock exam={exam} />
+            </section>
+            <section className="tile" aria-labelledby="step-scan">
+              <h2 id="step-scan">3. Scan the sheet</h2>
+              <p>Take a photo of the answer sheet and the app grades it. You can also tap the answers in by hand.</p>
+              <div className="row">
+                <Link className={btn.secondary} to={`/mock/${exam.id}/entry`}>
+                  <Icon name="camera" /> Enter answers
+                </Link>
+              </div>
+            </section>
+          </>
+        )}
       </div>
+      <h2 className="no-print">Preview</h2>
 
       <div className={`paper${paper.large ? ' large' : ''}`}>
         <section className="page" aria-label="Test booklet">
@@ -58,7 +146,7 @@ export function MockPrint() {
             <div className="spread">
               <span className="exam-id">{exam.label}</span>
               <span>
-                {PARTS[exam.part].name}, {items.length} items, {minutes} minutes
+                {PARTS[exam.part].name}, {items.length} items, {time}
               </span>
             </div>
             <p style={{ marginTop: '0.5em' }}>
@@ -128,11 +216,19 @@ export function MockPrint() {
           </div>
         </section>
 
+        {paper.answerKey && !graded && (
+          <section className="page key-cover" aria-labelledby="key-cover">
+            <Icon name="eye-closed" />
+            <h2 id="key-cover">The answer key is hidden</h2>
+            <p>It shows here once the exam is graded. Print leaves it out until then.</p>
+            <button type="button" className={btn.quiet} onClick={printKey}>
+              Print only the key
+            </button>
+          </section>
+        )}
         {paper.answerKey && (
-          <section className="page" aria-label="Answer key">
-            <h2>
-              Answer key for {exam.label} <span style={{ fontWeight: 400 }}>(fold away until you finish)</span>
-            </h2>
+          <section className={`page${graded ? '' : ' is-hidden-key'}`} aria-label="Answer key">
+            <h2>Answer key for {exam.label}</h2>
             <div className="p-key" style={{ margin: '1em 0' }}>
               {items.map(({ n, q }) => (
                 <span key={n}>

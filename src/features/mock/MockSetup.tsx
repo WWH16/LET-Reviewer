@@ -220,7 +220,7 @@ export function MockSetup() {
                 </label>
                 <label className="kn-check">
                   <input type="checkbox" checked={paper.answerKey} onChange={(e) => setPaper({ ...paper, answerKey: e.target.checked })} />
-                  Add an answer key page, to fold away
+                  Add an answer key, hidden until the exam is graded
                 </label>
               </>
             )}
