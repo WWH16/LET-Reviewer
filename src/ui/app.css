@@ -18,7 +18,6 @@
   /* The hierarchy. Kiln's token sizes are maximums, made for a site's big pages; an app screen holds more, so it
      takes the lower steps of the same ladder. Each screen has one title, then sections, then cards, then text:
      a size is picked by its place here, never by eye. */
-  --type-hero: clamp(1.85rem, 3.2vw, 2.2rem);
   --type-title: 1.65rem;
   --type-section: 1.3rem;
   --type-card: 1.1rem;
@@ -962,17 +961,6 @@ kbd {
 }
 
 /* ---------- Home ---------- */
-.auth .kn-display {
-  font-size: var(--type-hero);
-  line-height: 1.02;
-  letter-spacing: -0.045em;
-  overflow-wrap: anywhere;
-}
-.auth .kn-lead {
-  margin-top: 0.6rem;
-  color: var(--ink-inverse-muted);
-  font-size: 1rem;
-}
 /* The countdown beside the week, then the ways to study, then the work left beside the subjects. */
 .home-top,
 .home-work,
@@ -1284,29 +1272,17 @@ kbd {
 }
 
 /* ---------- Sign in ---------- */
-/* The space kept for a scrollbar takes the root's color, so it matches the dark screen. */
-:root:has(.auth) {
-  background: var(--surface-inverse);
-}
+/* One card in the middle, the name above it. */
 .auth {
-  --crowd: clamp(96px, 9vw, 132px);
   position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-  overflow: clip;
-}
-.auth-frame {
   display: grid;
-  flex: 1;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  align-items: center;
-  gap: 1.6rem clamp(2rem, 6vw, 5rem);
-  padding-block: calc(4.2rem + var(--safe-top)) 1.6rem;
-}
-.auth .kn-display em {
-  display: block;
+  min-height: 100dvh;
+  grid-template-columns: minmax(0, 23rem);
+  place-content: center;
+  justify-items: center;
+  gap: var(--gap-heading);
+  padding: calc(4.2rem + var(--safe-top)) 1rem calc(1.6rem + var(--safe-bottom));
+  font-size: var(--type-text);
 }
 .auth-theme {
   position: absolute;
@@ -1316,13 +1292,6 @@ kbd {
 .auth-card {
   width: 100%;
   max-width: 23rem;
-  color: var(--ink);
-  font-size: var(--type-text);
-}
-.auth .auth-card {
-  z-index: 1;
-  border-radius: var(--radius-panel);
-  box-shadow: var(--shadow-dialog);
 }
 .auth-card h1 {
   font-size: var(--type-section);
@@ -1333,46 +1302,6 @@ kbd {
 .auth-email {
   font-weight: 700;
   overflow-wrap: anywhere;
-}
-@media (min-width: 901px) {
-  .auth-frame {
-    grid-template-columns: minmax(0, 1fr) 23rem;
-  }
-}
-@media (max-width: 900px) {
-  .auth-card {
-    justify-self: center;
-  }
-}
-@media (max-width: 700px) {
-  .auth .kn-lead {
-    display: none;
-  }
-}
-/* The crowd stands on the bottom edge, its middle in the middle of the screen. */
-.auth-crowd {
-  display: flex;
-  flex: none;
-  justify-content: center;
-  align-items: flex-end;
-  height: calc(var(--crowd) * 0.78);
-}
-.auth-fan {
-  flex: none;
-  width: var(--crowd);
-  margin-inline: calc(var(--crowd) * -0.13);
-  translate: 0 calc(var(--crowd) * (0.14 + var(--i) * 0.02));
-}
-.auth-fan > .avatar {
-  width: 100%;
-  height: auto;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  transition: translate 0.16s;
-}
-.auth-fan:hover > .avatar {
-  translate: 0 -8%;
 }
 .seg {
   width: 100%;

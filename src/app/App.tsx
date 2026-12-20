@@ -1,6 +1,7 @@
 import { Link, Route, Routes, useLocation, useMatch } from 'react-router-dom';
 import { Page } from '../ui/Page';
 import { Avatar } from '../ui/Avatar';
+import { Brand } from '../ui/Brand';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { Home } from '../features/home/Home';
 import { useMeta, useSettings, useUnfinishedCount } from '../db/hooks';
@@ -80,16 +81,7 @@ export function App() {
       <header className={inExam ? 'kn-header in-exam' : 'kn-header'}>
         <div className="kn-frame kn-header__inner">
           <Link className="kn-brand" to="/" aria-label="LET Prep, home">
-            <span className="kn-brand__mark" aria-hidden="true">
-              {/* The logo's small cut: an L and a P sharing one stem, the P's bowl a shaded answer bubble. */}
-              <svg viewBox="30 57 160 178" fill="currentColor">
-                <path d="M42 69H82V183H178V223H42Z" />
-                <circle cx="126" cy="119" r="50" />
-              </svg>
-            </span>
-            <span>
-              LET <span className="kn-brand__light">Prep</span>
-            </span>
+            <Brand />
           </Link>
           <nav className="kn-nav" aria-label="Main">
             {PLACES.map((item) => (
