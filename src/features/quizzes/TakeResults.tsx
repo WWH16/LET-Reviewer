@@ -1,8 +1,11 @@
 import type { ReactNode, Ref } from 'react';
+import { Link } from 'react-router-dom';
 import { AnswerReview } from '../../ui/AnswerReview';
+import { btn } from '../../ui/btn';
+import { scoreTone } from '../../ui/Gauge';
+import { Icon } from '../../ui/Icon';
 import { formatClock } from '../../domain/dates';
-import { PASSING_AVERAGE } from '../../domain/let-config';
-import type { Key, Question } from '../../domain/types';
+import type { Area, Key, Question } from '../../domain/types';
 
 /** One item of a take, as it was shown. `chosen` null: the take ended before it. */
 export interface TakeItem {
@@ -11,56 +14,70 @@ export interface TakeItem {
 }
 
 /**
- * A take's results: one summary strip (score, counts, time, the next step), then the item-by-item review the
- * mock exam uses. The end of a quiz and a past take reopened from history share it.
+ * A take's results: a card coloured by the score with only the percentage, the time and what to do next, then the
+ * item-by-item review the mock exam uses. The end of a quiz and a past take reopened from history share it.
+ * The percentage counts the questions answered; ones the take ended before show in the review as not reached.
  */
 export function TakeResults({
-  heading,
   items,
   timeMs,
   limitMs,
+  timeUp,
   scoreRef,
   actions,
 }: {
-  heading: string;
   items: TakeItem[];
   timeMs: number;
   limitMs?: number;
+  timeUp?: boolean;
   scoreRef?: Ref<HTMLParagraphElement>;
-  /** Retake and back, at the strip's end. */
+  /** What to do next, at the card's end. */
   actions: ReactNode;
 }) {
   const answered = items.filter((x) => x.chosen !== null);
   const correct = answered.filter((x) => x.chosen === x.q.answer).length;
-  const unreached = items.length - answered.length;
   const pct = answered.length ? (correct / answered.length) * 100 : 0;
 
   return (
     <>
-      <section className="tile summary-strip" aria-labelledby="tr-score">
-        <div className="stack-sm">
-          <h2 id="tr-score" className="kn-eyebrow">
-            {heading}
-          </h2>
-          <p ref={scoreRef} tabIndex={-1}>
-            <span className="figure">
-              {correct}/{answered.length}
-            </span>{' '}
-            <span className="figure-unit">{pct.toFixed(1)}%</span>
-          </p>
-          <p>
-            {correct} right, {answered.length - correct} wrong{unreached > 0 && `, ${unreached} not reached and not scored`}.{' '}
-            {pct >= PASSING_AVERAGE ? `At or above ${PASSING_AVERAGE}%, the LET passing average.` : `Below ${PASSING_AVERAGE}%, the LET passing average.`}
-          </p>
-          <p className="caption">
-            Time {formatClock(timeMs)}
-            {limitMs ? ` of ${Math.round(limitMs / 60000)} min` : ''}
-          </p>
-        </div>
+      <section className={`tile score-card ${scoreTone(pct)}`} aria-labelledby="tr-score">
+        <h2 id="tr-score" className="sr-only">
+          Your score
+        </h2>
+        <p ref={scoreRef} tabIndex={-1} className="figure">
+          {Math.round(pct)}%<span className="sr-only">, {correct} of {answered.length} right</span>
+        </p>
+        <p className="score-time">
+          <Icon name="timer" />
+          <span>
+            {timeUp ? 'Time is up, ' : <span className="sr-only">Time </span>}
+            {formatClock(timeMs)}
+            {limitMs ? ` of ${Math.round(limitMs / 60000)} minutes` : ''}
+          </span>
+        </p>
         <div className="row">{actions}</div>
       </section>
 
       <AnswerReview idPrefix="tr" blankLabel="Not reached" items={items.map((x, i) => ({ ...x, n: i + 1 }))} />
+    </>
+  );
+}
+
+/** The buttons on the card: the whole quiz again, only the questions missed, or a new quiz on the same subject. */
+export function NextSteps({ retake, practice, missed, area, subarea }: { retake: () => void; practice: () => void; missed: number; area: Area; subarea: string }) {
+  return (
+    <>
+      <button type="button" className={btn.primary} onClick={retake}>
+        Retake, shuffled
+      </button>
+      {missed > 0 && (
+        <button type="button" className={btn.secondary} onClick={practice}>
+          Practice the {missed} missed
+        </button>
+      )}
+      <Link className={btn.quiet} to={`/quizzes/new?area=${area}&sub=${encodeURIComponent(subarea)}`}>
+        New quiz
+      </Link>
     </>
   );
 }

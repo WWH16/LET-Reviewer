@@ -19,7 +19,7 @@ import { Empty } from '../../ui/Empty';
 import { Dialog } from '../../ui/Dialog';
 import { requestSync } from '../../sync/trigger';
 import { subareaName } from '../../domain/subjects';
-import { TakeResults } from '../quizzes/TakeResults';
+import { NextSteps, TakeResults } from '../quizzes/TakeResults';
 
 const title = 'Quiz';
 /** mm:ss for the timed quiz's clock. */
@@ -161,7 +161,8 @@ export function Session() {
     );
 
   const orders = new Map(Object.entries(take.orders));
-  const restart = () => {
+  /** A new take: the whole quiz, or with `only`, the questions missed in that take. */
+  const restart = (only?: string) => {
     setTake(null);
     setI(0);
     setChosen(null);
@@ -170,10 +171,12 @@ export function Session() {
     setEliminated(new Set());
     setDone(false);
     setTimeUp(false);
-    // A retake is a new take: drop the URL's, so the open effect shuffles afresh.
+    // Drop the URL's take, so the open effect shuffles afresh.
     setParams(
       (p) => {
         p.delete('take');
+        p.delete('only');
+        if (only) p.set('only', only);
         return p;
       },
       { replace: true },
@@ -184,24 +187,24 @@ export function Session() {
   if (done) {
     const chosenBy = new Map(results.map((r) => [r.id, r.chosen]));
     const quizLink = `/quiz/${encodeURIComponent(quizId)}`;
-    const subject = subareaName(qmap.get(items[0])!.subarea);
+    const first = qmap.get(items[0])!;
+    const subject = subareaName(first.subarea);
     return (
       <Page title={`${title} results`} wide crumbs={[{ to: '/quizzes', label: 'Quizzes' }, { to: quizLink, label: `${subject} quiz` }]}>
         <TakeResults
-          heading={timeUp ? 'Time is up' : subject}
           items={items.map((id) => ({ q: shown(qmap.get(id)!, orders.get(id)), chosen: chosenBy.get(id) ?? null }))}
           timeMs={take.spentMs}
           limitMs={timed ? limitMs : undefined}
+          timeUp={timeUp}
           scoreRef={resHeading}
           actions={
-            <>
-              <button type="button" className={btn.primary} onClick={restart}>
-                Retake, shuffled
-              </button>
-              <Link className={btn.secondary} to={quizLink}>
-                Back to the quiz
-              </Link>
-            </>
+            <NextSteps
+              retake={() => restart()}
+              practice={() => restart(take.id)}
+              missed={results.filter((r) => !r.correct).length}
+              area={first.area}
+              subarea={first.subarea}
+            />
           }
         />
       </Page>

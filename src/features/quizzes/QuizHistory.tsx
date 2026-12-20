@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { Empty } from '../../ui/Empty';
 import { AttemptHistory, AttemptTable } from '../../ui/AttemptTable';
@@ -8,7 +8,7 @@ import { subareaName } from '../../domain/subjects';
 import { PARTS } from '../../domain/let-config';
 import type { PastTake } from '../../domain/scoring';
 import type { Quiz } from '../../domain/quiz';
-import { TakeResults } from './TakeResults';
+import { NextSteps, TakeResults } from './TakeResults';
 import { useQuizzes } from './useQuizzes';
 
 const pct = (t: PastTake) => (t.total ? (t.correct / t.total) * 100 : 0);
@@ -90,6 +90,7 @@ export function QuizHistory() {
 /** One past take's results, read back from its answers. Choices show in their original order. */
 export function PastTakeResults() {
   const { takeId = '' } = useParams();
+  const navigate = useNavigate();
   const data = useQuizzes();
   if (!data) return <Page title="Quiz results">{null}</Page>;
   const t = data.takes.find((x) => x.id === takeId);
@@ -115,25 +116,25 @@ export function PastTakeResults() {
       const q = data.qmap.get(a.questionId);
       return q && q.answer !== null ? [{ q, chosen: a.chosen }] : [];
     });
-  const quizLive = data.quizzes.some((z) => z.id === t.quizId);
+  const quiz = data.quizzes.find((z) => z.id === t.quizId);
+  const take = `/session?mode=quiz&quiz=${encodeURIComponent(t.quizId)}`;
   return (
     <Page title={quizName(data.quizzes, t.quizId)} wide crumbs={crumbs}>
+      <p className="caption">Taken {fmtDate(t.at)}</p>
       <TakeResults
-        heading={`Taken ${fmtDate(t.at)}`}
         items={items}
         timeMs={t.attempts.reduce((s, a) => s + (a.ms ?? 0), 0)}
         actions={
-          quizLive ? (
-            <>
-              <Link className={btn.primary} to={`/session?mode=quiz&quiz=${encodeURIComponent(t.quizId)}`}>
-                Retake, shuffled
-              </Link>
-              <Link className={btn.secondary} to={`/quiz/${encodeURIComponent(t.quizId)}`}>
-                Back to the quiz
-              </Link>
-            </>
+          quiz ? (
+            <NextSteps
+              retake={() => navigate(take)}
+              practice={() => navigate(`${take}&only=${encodeURIComponent(t.id)}`)}
+              missed={t.total - t.correct}
+              area={quiz.area}
+              subarea={quiz.subarea}
+            />
           ) : (
-            <p className="caption">This quiz was removed.</p>
+            <p>This quiz was removed.</p>
           )
         }
       />
