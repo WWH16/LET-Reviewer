@@ -6,18 +6,21 @@ import { Empty } from '../../ui/Empty';
 import { useAnnounce } from '../../ui/Status';
 import { removeQuiz, restoreQuestions } from '../../db/repo';
 import { paceMs } from '../../domain/let-config';
+import type { Question } from '../../domain/types';
 import { btn } from '../../ui/btn';
-import { accuracy, count, useQuizzes } from './useQuizzes';
-import { fmtDate } from '../../domain/dates';
+import { count, useQuizzes } from './useQuizzes';
 import { AsyncButton } from '../../ui/AsyncButton';
 import { subareaName } from '../../domain/subjects';
-import { TakeList } from './QuizHistory';
+import { ScoreChips } from './ScoreChips';
 
-/** One quiz: take it, timed or not, fix a question, or remove the whole quiz. */
+type Timer = 'none' | 'pace' | 'other';
+
+/** One quiz: a card to start it, timed or not, then its questions, the ones missed most first. */
 export function QuizPage() {
   const { id = '' } = useParams();
   const data = useQuizzes();
   const [confirm, setConfirm] = useState(false);
+  const [timer, setTimer] = useState<Timer>('none');
   const [minutes, setMinutes] = useState('');
   const navigate = useNavigate();
   const announce = useAnnounce();
@@ -36,122 +39,115 @@ export function QuizPage() {
     );
 
   const subject = subareaName(z.subarea);
-  const take = `/session?mode=quiz&quiz=${encodeURIComponent(z.id)}`;
-  // The default time for these questions, rounded up to whole minutes.
-  const pace = Math.max(1, Math.ceil(z.questions.reduce((s, q) => s + paceMs(q.area), 0) / 60000));
   const back = `/quizzes/${z.area}/${z.subarea}`;
   const takes = data.takes.filter((t) => t.quizId === z.id);
+  // The LET's own pace for these questions, rounded up to whole minutes.
+  const pace = Math.max(1, Math.ceil(z.questions.reduce((s, q) => s + paceMs(q.area), 0) / 60000));
+  const misses = (q: Question) => data.misses.get(q.id) ?? 0;
 
-  const ids = z.questions.map((q) => q.id);
-  const acc = accuracy(ids, data.last);
+  const missed = z.questions.filter(misses).sort((a, b) => misses(b) - misses(a));
+  const right = z.questions.filter((q) => !misses(q) && data.last.has(q.id));
+  const unseen = z.questions.filter((q) => !misses(q) && !data.last.has(q.id));
+  const groups: [string, Question[]][] = [
+    ['Missed before', missed],
+    ['Always right', right],
+    ['Not answered yet', unseen],
+  ];
+
+  const start = (only?: 'missed') => {
+    const min = timer === 'other' ? Math.max(1, Math.round(Number(minutes)) || pace) : pace;
+    navigate(`/session?mode=quiz&quiz=${encodeURIComponent(z.id)}${only ? `&only=${only}` : ''}${timer === 'none' ? '' : `&timed=1&min=${min}`}`);
+  };
 
   return (
-    <Page title={`${subject}, ${z.name}`} wide crumbs={[{ to: '/quizzes', label: 'Quizzes' }, { to: back, label: `${subject} quizzes` }]}>
-      {/* One strip, as on the subject page: the quiz's figures, then Take and the timed take at its end. */}
-      <section className="tile summary-strip" aria-labelledby="qp-sum">
+    <Page title={`${subject}, ${z.name}`} titleHidden wide crumbs={[{ to: '/quizzes', label: 'Quizzes' }, { to: back, label: `${subject} quizzes` }]}>
+      <form
+        className="tile start-card"
+        aria-label="Start"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          start();
+        }}
+      >
         <div className="stack-sm">
-          <h2 id="qp-sum" className="kn-eyebrow">
-            Made {fmtDate(z.createdAt)}
-          </h2>
-          <dl className="stat-row">
-            <div>
-              <dt>Questions</dt>
-              <dd className="num">{ids.length}</dd>
-            </div>
-            <div>
-              <dt>Takes</dt>
-              <dd className="num">{takes.length}</dd>
-            </div>
-            <div>
-              <dt>Accuracy</dt>
-              <dd className="num">{acc.pct === null ? 'None yet' : `${Math.round(acc.pct)}%`}</dd>
-            </div>
-          </dl>
-          <p className="caption">Every take shuffles the questions and their choices.</p>
+          <p className="kn-eyebrow">{subject}</p>
+          <h2>{z.name}</h2>
+          <p className="caption">{count(z.questions.length, 'question')}, shuffled each time.</p>
+          {takes.length > 0 && <ScoreChips takes={takes} />}
         </div>
-        <div className="stack-sm">
-          <Link className={btn.primary} to={take}>
-            Take quiz
-          </Link>
-          {/* A timed take: she sets the minutes; blank takes the default time for these questions. */}
-          <form
-            className="kn-field"
-            // The app says what is wrong under the field, not the browser in a bubble.
-            noValidate
-            onSubmit={(e) => {
-              e.preventDefault();
-              const min = Math.max(1, Math.round(Number(minutes)) || pace);
-              navigate(`${take}&timed=1&min=${min}`);
-            }}
-          >
-            <label htmlFor="qp-min">Minutes for a timed take</label>
-            <div className="row add-row">
-              <input
-                className="kn-input"
-                id="qp-min"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                placeholder={String(pace)}
-                aria-describedby="qp-min-help"
-                value={minutes}
-                onChange={(e) => setMinutes(e.target.value)}
-              />
-              <button type="submit" className={btn.secondary}>
-                Take with timer
-              </button>
+        <div className="stack">
+          <div className="row">
+            <div className="kn-segmented" role="group" aria-label="Timer">
+              {(
+                [
+                  ['none', 'No timer'],
+                  ['pace', count(pace, 'minute')],
+                  ['other', 'Other'],
+                ] as const
+              ).map(([k, text]) => (
+                <button key={k} type="button" aria-pressed={timer === k} onClick={() => setTimer(k)}>
+                  {text}
+                </button>
+              ))}
             </div>
-            <span id="qp-min-help" className="kn-hint">
-              Leave it blank for {pace} minutes.
-            </span>
-          </form>
-        </div>
-      </section>
-
-      {/* Past takes come first on phones, above the long list of questions; wide screens set them beside it. */}
-      <div className="bento">
-        {takes.length > 0 && (
-          <section className="tile span-2 quiz-takes" aria-labelledby="qp-takes">
-            <div className="spread">
-              <h2 id="qp-takes">Past takes</h2>
-              <Link to="/quizzes/results">All results</Link>
-            </div>
-            <TakeList takes={takes} quizzes={data.quizzes} />
-          </section>
-        )}
-        <section className={takes.length ? 'tile span-4' : 'tile'} aria-labelledby="qp-list">
-          <div className="spread">
-            <h2 id="qp-list">Questions</h2>
-            <span className="caption">Open one to edit or remove it.</span>
+            {timer === 'other' && (
+              <label className="minutes">
+                <input
+                  className="kn-input"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  placeholder={String(pace)}
+                  value={minutes}
+                  onChange={(e) => setMinutes(e.target.value)}
+                />
+                minutes
+              </label>
+            )}
           </div>
-          <table className="questions-table">
-            <thead>
-              <tr>
-                <th scope="col">
-                  #
-                </th>
-                <th scope="col">Question</th>
-              </tr>
-            </thead>
-            <tbody>
-              {z.questions.map((q, i) => (
-                <tr key={q.id}>
-                  <td className="caption">{i + 1}</td>
-                  <th scope="row">
+          <div className="row">
+            <button type="submit" className={btn.primary}>
+              Take quiz
+            </button>
+            {missed.length > 0 && missed.length < z.questions.length && (
+              <button type="button" className={btn.secondary} onClick={() => start('missed')}>
+                Only the {missed.length} missed
+              </button>
+            )}
+          </div>
+        </div>
+      </form>
+
+      {groups.map(
+        ([name, qs]) =>
+          qs.length > 0 && (
+            <section key={name} className="tile" aria-labelledby={`qp-${name[0]}`}>
+              <div className="spread">
+                <h2 id={`qp-${name[0]}`}>{name}</h2>
+                <span className="caption">{count(qs.length, 'question')}</span>
+              </div>
+              <ol className="list question-rows">
+                {qs.map((q) => (
+                  <li key={q.id}>
                     <Link className="clamp-2" to={`/question/${encodeURIComponent(q.id)}`} lang={q.lang}>
                       {q.stem}
                     </Link>
-                  </th>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
+                    {misses(q) > 0 && (
+                      <span className="kn-badge">
+                        Missed {misses(q) === 1 ? 'once' : misses(q) === 2 ? 'twice' : `${misses(q)} times`}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ),
+      )}
 
-      </div>
-
-      <div>
-        <button type="button" className={btn.secondary} onClick={() => setConfirm(true)}>
+      <div className="spread">
+        <p className="caption">Open a question to edit or remove it.</p>
+        <button type="button" className={btn.quiet} onClick={() => setConfirm(true)}>
           Remove quiz
         </button>
       </div>

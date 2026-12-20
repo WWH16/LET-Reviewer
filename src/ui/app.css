@@ -1677,19 +1677,63 @@ kbd {
 }
 
 /* ---------- Quiz pages ---------- */
-/* Questions are sentences, not names: at text weight, so the headings above them lead. */
-.questions-table tbody a {
-  font-weight: 400;
+/* The card that starts a quiz: what it is on the left, the timer and Take quiz on the right. */
+.start-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem 2rem;
 }
-.questions-table :is(th, td):first-child {
-  width: 2.75rem;
+.start-card h2 {
+  font-size: var(--type-title);
 }
-.summary-strip .kn-field {
-  max-width: 22rem;
+.start-card .kn-eyebrow {
+  margin: 0;
 }
 @media (min-width: 701px) {
-  .bento > .quiz-takes {
-    order: 2;
+  .start-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .start-card > :last-child > .row {
+    justify-content: flex-end;
+  }
+}
+.minutes {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.minutes > .kn-input {
+  width: 4.5rem;
+}
+/* Questions are sentences, not names: at text weight, numbered, with how often each was missed. */
+.question-rows {
+  counter-reset: q;
+}
+.question-rows > li {
+  display: grid;
+  grid-template-columns: 1.9rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  counter-increment: q;
+}
+.question-rows > li::before {
+  content: counter(q);
+  color: var(--ink-muted);
+  font: 500 0.78rem/1.35 var(--font-mono);
+}
+.question-rows a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.question-rows a:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+@media (max-width: 500px) {
+  .question-rows .kn-badge {
+    grid-column: 2;
+    justify-self: start;
   }
 }
 @media (min-width: 701px) {
