@@ -29,11 +29,11 @@ export function SubjectsEditor({ s }: { s: Settings }) {
       </p>
       <MajorHint level={s.level} />
       {/* The parts pair up on wide screens, as on Quizzes. */}
-      <div className="bento">
+      <div className="stack">
       {partsFor(s.level).map((area) => {
         const list = subjectsOf(area, s.subjects, live);
         return (
-          <section key={area} className="tile span-3" aria-labelledby={`sj-${area}`}>
+          <section key={area} className="tile" aria-labelledby={`sj-${area}`}>
             <h2 id={`sj-${area}`}>
               {PARTS[area].name}
               {area === 'Major' && s.major ? `: ${s.major}` : ''}

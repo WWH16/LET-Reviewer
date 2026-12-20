@@ -24,10 +24,14 @@ import { Icon } from '../../ui/Icon';
 import { SignOutButton } from './SignOutButton';
 import { SettingRow, SettingToggle } from '../../ui/SettingRow';
 
-
+/**
+ * The sections stay on the left and open on the right, Profile first. A phone shows one at a time: the list, then the
+ * section it opens.
+ */
 export function Settings() {
   const { section } = useParams();
-  const page = SETTINGS_PAGES.find((x) => x.id === section);
+  const picked = SETTINGS_PAGES.find((x) => x.id === section);
+  const page = picked ?? SETTINGS_PAGES[0];
   const s = useSettings();
   const lastBackup = useMeta<{ at: string; attempts: number } | null>('lastBackup', null);
   const [protectedStore, setProtected] = useState<boolean | null>(null);
@@ -57,31 +61,7 @@ export function Settings() {
     el?.focus();
   }, [loaded, focus]);
 
-  if (!s) return <Page title={page?.label ?? 'Settings'}>{null}</Page>;
-  // No page named: the list of them.
-  if (!page)
-    return (
-      <Page title="Settings" wide>
-        <ul className="kn-card-grid list-plain">
-          {SETTINGS_PAGES.map((x) => (
-            <li key={x.id}>
-              <Link className="kn-card" to={`/settings/${x.id}`}>
-                <span className="kn-card__title">{x.label}</span>
-                <span className="kn-card__text">{x.line}</span>
-                <span className="kn-btn kn-btn--link kn-card__action" aria-hidden="true">
-                  Open {x.label.toLowerCase()} <Icon name="caret" />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        {syncAvailable && (
-          <div>
-            <SignOutButton className={btn.quiet} />
-          </div>
-        )}
-      </Page>
-    );
+  if (!s) return <Page title={picked?.label ?? 'Settings'}>{null}</Page>;
   const show = (id: string) => page.id === id;
 
   const doExport = async () => {
@@ -117,156 +97,182 @@ export function Settings() {
   const since = lastBackup ? attempts - lastBackup.attempts : attempts;
 
   return (
-    <Page title={page.label} wide crumbs={[{ to: '/settings', label: 'Settings' }]}>
-      <nav className="kn-tabs" aria-label="Settings">
-        {SETTINGS_PAGES.map((x) => (
-          <Link key={x.id} className="kn-tab" to={`/settings/${x.id}`} aria-current={x.id === page.id ? 'page' : undefined}>
-            {x.label}
-          </Link>
-        ))}
-      </nav>
-      <div className="stack">
-        {show('subjects') && <SubjectsEditor s={s} />}
-        {show('profile') && (
-          <section className="tile" aria-label="Name and avatar">
-            <ProfileEditor s={s} />
-          </section>
-        )}
-
-        {show('exam') && (
+    <Page
+      title={picked?.label ?? 'Settings'}
+      heading={
+        picked && (
           <>
-            <section className="tile" aria-labelledby="set-let">
-              <h2 id="set-let">Your LET</h2>
-              <div>
-                <SettingRow htmlFor="s-level" label="Level" hint={s.level === 'secondary' ? 'Adds your major as a third part.' : 'Pick Secondary if you take a major.'}>
-                  <Select id="s-level" value={s.level} onChange={(v) => saveSettings({ level: v as S['level'] })}>
-                    <option value="elementary">Elementary</option>
-                    <option value="secondary">Secondary</option>
-                  </Select>
-                </SettingRow>
-                {s.level === 'secondary' && (
-                  <SettingRow htmlFor="s-major" label="Major">
-                    <input className="kn-input" id="s-major" type="text" placeholder="For example, Filipino" value={s.major} onChange={(e) => saveSettings({ major: e.target.value })} />
-                  </SettingRow>
-                )}
-                <SettingRow htmlFor="s-date" label="Target exam date" hint="Home counts the days down to it.">
-                  <DateField id="s-date" value={s.examDate} min={isoDay(new Date())} onChange={(examDate) => saveSettings({ examDate })} />
-                </SettingRow>
-              </div>
-            </section>
-
-            <section className="tile" aria-labelledby="set-mock">
-              <h2 id="set-mock">Mock exams</h2>
-              <div>
-                <SettingToggle label="Strict answer sheet" hint="In on-screen mock exams, answer on the answer sheet only." checked={s.strictSheet} onChange={(strictSheet) => saveSettings({ strictSheet })} />
-                <SettingToggle label="One item at a time" hint="In on-screen mock exams, show one item per screen." checked={s.oneAtATime} onChange={(oneAtATime) => saveSettings({ oneAtATime })} />
-              </div>
-            </section>
+            <span className="only-wide">Settings</span>
+            <span className="only-narrow">{picked.label}</span>
           </>
-        )}
+        )
+      }
+      wide
+      crumbs={picked ? [{ to: '/settings', label: 'Settings' }] : undefined}
+      noTrail
+    >
+      <div className={`rail-layout ${picked ? 'shows-panel' : 'shows-rail'}`}>
+        <nav className="tile" aria-label="Settings">
+          <ul className="rail">
+            {SETTINGS_PAGES.map((x) => (
+              <li key={x.id}>
+                <Link to={`/settings/${x.id}`} aria-current={x === page || undefined}>
+                  <span className="rail-entry">
+                    {x.label}
+                    <span className="caption only-narrow">{x.line}</span>
+                  </span>
+                  <span className="only-narrow">
+                    <Icon name="caret" />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {syncAvailable && <SignOutButton className={btn.quiet} />}
+        </nav>
+        <div className="stack">
+          {show('subjects') && <SubjectsEditor s={s} />}
+          {show('profile') && (
+            <section className="tile" aria-label="Name and avatar">
+              <ProfileEditor s={s} />
+            </section>
+          )}
+
+          {show('exam') && (
+            <>
+              <section className="tile" aria-labelledby="set-let">
+                <h2 id="set-let">Your LET</h2>
+                <div>
+                  <SettingRow htmlFor="s-level" label="Level" hint={s.level === 'secondary' ? 'Adds your major as a third part.' : 'Pick Secondary if you take a major.'}>
+                    <Select id="s-level" value={s.level} onChange={(v) => saveSettings({ level: v as S['level'] })}>
+                      <option value="elementary">Elementary</option>
+                      <option value="secondary">Secondary</option>
+                    </Select>
+                  </SettingRow>
+                  {s.level === 'secondary' && (
+                    <SettingRow htmlFor="s-major" label="Major">
+                      <input className="kn-input" id="s-major" type="text" placeholder="For example, Filipino" value={s.major} onChange={(e) => saveSettings({ major: e.target.value })} />
+                    </SettingRow>
+                  )}
+                  <SettingRow htmlFor="s-date" label="Target exam date" hint="Home counts the days down to it.">
+                    <DateField id="s-date" value={s.examDate} min={isoDay(new Date())} onChange={(examDate) => saveSettings({ examDate })} />
+                  </SettingRow>
+                </div>
+              </section>
+
+              <section className="tile" aria-labelledby="set-mock">
+                <h2 id="set-mock">Mock exams</h2>
+                <div>
+                  <SettingToggle label="Strict answer sheet" hint="In on-screen mock exams, answer on the answer sheet only." checked={s.strictSheet} onChange={(strictSheet) => saveSettings({ strictSheet })} />
+                  <SettingToggle label="One item at a time" hint="In on-screen mock exams, show one item per screen." checked={s.oneAtATime} onChange={(oneAtATime) => saveSettings({ oneAtATime })} />
+                </div>
+              </section>
+            </>
+          )}
 
 
-        {show('account') && syncAvailable && <AccountSection />}
+          {show('account') && syncAvailable && <AccountSection />}
 
-        {show('data') && (
-        <>
-        <section className="tile" aria-labelledby="set-backup">
-          <h2 id="set-backup">Backup</h2>
-          <div>
-            <SettingRow
-              label="Backup file"
-              hint={
-                lastBackup
-                  ? `Last backup ${fmtDate(lastBackup.at)}. ${since} answer${since === 1 ? '' : 's'} since then.`
-                  : sync?.signedIn
-                    ? 'No backup file yet. Your account keeps a copy online; a file is a second one.'
-                    : 'No backup yet. Your progress lives only on this device.'
-              }
-            >
-              <div className="row">
-                <button id="s-export" type="button" className={btn.primary} onClick={doExport}>
-                  Export backup
-                </button>
-                <button type="button" className={btn.secondary} onClick={() => restoreInput.current?.click()}>
-                  Restore backup
-                </button>
-                <input ref={restoreInput} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1} onChange={pickRestore} aria-label="Backup file" />
-              </div>
-            </SettingRow>
-            {restoreMsg && (
-              <p role="alert" className="kn-error">
-                {restoreMsg.text} {restoreMsg.questions && <Link to="/quizzes/new">Make a quiz from it instead.</Link>}
-              </p>
-            )}
-            <SettingRow
-              label="Storage"
-              hint={`${protectedStore === null ? 'Checking…' : protectedStore ? 'Protected.' : 'Not protected.'} The browser ${protectedStore ? 'will not' : 'may'} clear it when space runs low.`}
-            >
-              {protectedStore === false && (
+          {show('data') && (
+          <>
+          <section className="tile" aria-labelledby="set-backup">
+            <h2 id="set-backup">Backup</h2>
+            <div>
+              <SettingRow
+                label="Backup file"
+                hint={
+                  lastBackup
+                    ? `Last backup ${fmtDate(lastBackup.at)}. ${since} answer${since === 1 ? '' : 's'} since then.`
+                    : sync?.signedIn
+                      ? 'No backup file yet. Your account keeps a copy online; a file is a second one.'
+                      : 'No backup yet. Your progress lives only on this device.'
+                }
+              >
                 <div className="row">
-                  <AsyncButton className={btn.secondary} onClick={async () => setProtected(await protectStorage())}>
-                    Protect storage
+                  <button id="s-export" type="button" className={btn.primary} onClick={doExport}>
+                    Export backup
+                  </button>
+                  <button type="button" className={btn.secondary} onClick={() => restoreInput.current?.click()}>
+                    Restore backup
+                  </button>
+                  <input ref={restoreInput} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1} onChange={pickRestore} aria-label="Backup file" />
+                </div>
+              </SettingRow>
+              {restoreMsg && (
+                <p role="alert" className="kn-error">
+                  {restoreMsg.text} {restoreMsg.questions && <Link to="/quizzes/new">Make a quiz from it instead.</Link>}
+                </p>
+              )}
+              <SettingRow
+                label="Storage"
+                hint={`${protectedStore === null ? 'Checking…' : protectedStore ? 'Protected.' : 'Not protected.'} The browser ${protectedStore ? 'will not' : 'may'} clear it when space runs low.`}
+              >
+                {protectedStore === false && (
+                  <div className="row">
+                    <AsyncButton className={btn.secondary} onClick={async () => setProtected(await protectStorage())}>
+                      Protect storage
+                    </AsyncButton>
+                  </div>
+                )}
+              </SettingRow>
+            </div>
+          </section>
+
+          <section className="tile" aria-labelledby="set-device">
+            <h2 id="set-device">This device</h2>
+            <div>
+              <SettingRow
+                label="Sample answers"
+                hint={
+                  demo
+                    ? `${demo} sample answers are mixed into your stats. Remove them before you study for real.`
+                    : 'Six weeks of made-up answers, to preview Stats and the streak. Your own answers are not touched.'
+                }
+              >
+                <div className="row">
+                  {demo ? (
+                    <AsyncButton
+                      className={btn.secondary}
+                      onClick={async () => {
+                        await clearDemoData();
+                        announce('Sample answers removed');
+                      }}
+                    >
+                      Remove sample answers
+                    </AsyncButton>
+                  ) : (
+                    <AsyncButton className={btn.secondary} onClick={async () => announce(`Added ${await loadDemoData()} sample answers`)}>
+                      Add sample answers
+                    </AsyncButton>
+                  )}
+                </div>
+              </SettingRow>
+            </div>
+          </section>
+
+          {/* Last and apart, in the destructive colour: the one action here that cannot be undone. */}
+          <section className="tile danger-zone" aria-labelledby="set-danger">
+            <h2 id="set-danger">Danger zone</h2>
+            <div>
+              <SettingRow
+                label="Erase this device"
+                hint={`Removes every quiz, answer, mock exam, subject and setting on this device. Your name, avatar, level and major stay${sync?.signedIn ? ', and so does your sign-in' : ''}. Export a backup first if you might want them back.`}
+              >
+                <div className="row">
+                  <AsyncButton className={btn.secondary} onClick={async () => setErase(await deviceCounts())}>
+                    Erase everything
                   </AsyncButton>
                 </div>
-              )}
-            </SettingRow>
-          </div>
-        </section>
-
-        <section className="tile" aria-labelledby="set-device">
-          <h2 id="set-device">This device</h2>
-          <div>
-            <SettingRow
-              label="Sample answers"
-              hint={
-                demo
-                  ? `${demo} sample answers are mixed into your stats. Remove them before you study for real.`
-                  : 'Six weeks of made-up answers, to preview Stats and the streak. Your own answers are not touched.'
-              }
-            >
-              <div className="row">
-                {demo ? (
-                  <AsyncButton
-                    className={btn.secondary}
-                    onClick={async () => {
-                      await clearDemoData();
-                      announce('Sample answers removed');
-                    }}
-                  >
-                    Remove sample answers
-                  </AsyncButton>
-                ) : (
-                  <AsyncButton className={btn.secondary} onClick={async () => announce(`Added ${await loadDemoData()} sample answers`)}>
-                    Add sample answers
-                  </AsyncButton>
-                )}
-              </div>
-            </SettingRow>
-          </div>
-        </section>
-
-        {/* Last and apart, in the destructive colour: the one action here that cannot be undone. */}
-        <section className="tile danger-zone" aria-labelledby="set-danger">
-          <h2 id="set-danger">Danger zone</h2>
-          <div>
-            <SettingRow
-              label="Erase this device"
-              hint={`Removes every quiz, answer, mock exam, subject and setting on this device. Your name, avatar, level and major stay${sync?.signedIn ? ', and so does your sign-in' : ''}. Export a backup first if you might want them back.`}
-            >
-              <div className="row">
-                <AsyncButton className={btn.secondary} onClick={async () => setErase(await deviceCounts())}>
-                  Erase everything
-                </AsyncButton>
-              </div>
-            </SettingRow>
-          </div>
-        </section>
-        {/* Which deploy this device runs: after an Update, the version changes here. */}
-        <p className="caption">
-          Version {__APP_VERSION__}, built {new Date(__BUILT_AT__).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}.
-        </p>
-        </>
-        )}
+              </SettingRow>
+            </div>
+          </section>
+          {/* Which deploy this device runs: after an Update, the version changes here. */}
+          <p className="caption">
+            Version {__APP_VERSION__}, built {new Date(__BUILT_AT__).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}.
+          </p>
+          </>
+          )}
+        </div>
       </div>
 
       <Dialog open={!!erase} onClose={() => setErase(null)} title="Erase everything on this device?">
