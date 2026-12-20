@@ -1,112 +1,106 @@
-import { Link } from 'react-router-dom';
+import { Fragment } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { Empty } from '../../ui/Empty';
-import { scoreTone } from '../../ui/Gauge';
+import { Icon } from '../../ui/Icon';
 import { useSettings } from '../../db/hooks';
 import { PARTS, partsFor } from '../../domain/let-config';
+import { subareaName } from '../../domain/subjects';
 import { btn } from '../../ui/btn';
-import { accuracy, count, subjectStats, useQuizzes } from './useQuizzes';
+import { subjectStats, useQuizzes } from './useQuizzes';
+import { SubjectPanel } from './SubjectPanel';
 
 /**
- * Every quiz by part and subject: a strip with the totals, New quiz and Past results, then each part as a
- * table of its subjects with their accuracy, as the subject pages and the histories lay out their rows.
- * Subjects and parts with no quiz stay out.
+ * Every quiz: the subjects on the left, part by part, and the open subject's quizzes on the right. With none
+ * picked, the first is open. A phone has room for one at a time, so it lists the subjects, and a subject is
+ * the next screen. Subjects and parts with no quiz stay out.
  */
 export function Quizzes() {
+  const { area = '', sub = '' } = useParams();
   const data = useQuizzes();
   const settings = useSettings();
-  if (!data || !settings) return <Page title="Quizzes">{null}</Page>;
+  const picked = !!sub;
+  const title = picked ? `${subareaName(sub)} quizzes` : 'Quizzes';
+  if (!data || !settings) return <Page title={title}>{null}</Page>;
 
   const all = subjectStats(data, settings);
-  const parts = partsFor(settings.level)
-    .map((area) => ({ area, subjects: all.filter((s) => s.area === area) }))
-    .filter((p) => p.subjects.length > 0);
+  const open = picked ? all.find((s) => s.area === area && s.id === sub) : all[0];
+  const newQuiz = `/quizzes/new${picked ? `?area=${area}&sub=${sub}` : ''}`;
 
-  if (!parts.length)
+  if (!open)
     return (
-      <Page title="Quizzes">
-        <Empty icon="practice" title="No quizzes yet" text="Pick a subject, copy the prompt to Claude, and paste the reply back.">
-          <Link className={btn.primary} to="/quizzes/new">
+      <Page title={title} crumbs={picked ? [{ to: '/quizzes', label: 'Quizzes' }] : undefined}>
+        <Empty
+          icon="practice"
+          title={picked ? `No ${subareaName(sub)} quizzes yet` : 'No quizzes yet'}
+          text="Pick a subject, copy the prompt to Claude, and paste the reply back."
+        >
+          <Link className={btn.primary} to={newQuiz}>
             Make a quiz
           </Link>
         </Empty>
       </Page>
     );
 
-  const total = accuracy(
-    data.quizzes.flatMap((z) => z.questions.map((q) => q.id)),
-    data.last,
-  );
-
   return (
-    <Page title="Quizzes" wide>
-      <section className="tile summary-strip" aria-labelledby="qz-sum">
-        <div className="stack-sm">
-          <h2 id="qz-sum" className="kn-eyebrow">
-            Your quizzes
-          </h2>
-          <dl className="stat-row">
-            <div>
-              <dt>Quizzes</dt>
-              <dd className="num">{data.quizzes.length}</dd>
-            </div>
-            <div>
-              <dt>Takes</dt>
-              <dd className="num">{data.takes.length}</dd>
-            </div>
-            <div>
-              <dt>Accuracy</dt>
-              <dd className="num">{total.pct === null ? 'None yet' : `${Math.round(total.pct)}%`}</dd>
-            </div>
-          </dl>
-        </div>
-        <div className="row">
-          <Link className={btn.primary} to="/quizzes/new">
-            New quiz
-          </Link>
+    <Page
+      title={title}
+      wide
+      heading={
+        picked ? (
+          <>
+            <span className="only-wide">Quizzes</span>
+            <span className="only-narrow">{open.name}</span>
+          </>
+        ) : undefined
+      }
+      crumbs={picked ? [{ to: '/quizzes', label: 'Quizzes' }] : undefined}
+      noTrail
+      actions={
+        <>
           {data.takes.length > 0 && (
             <Link className={btn.secondary} to="/quizzes/results">
               Past results
             </Link>
           )}
-        </div>
-      </section>
-
-      <div className="bento">
-        {parts.map(({ area, subjects }) => (
-          <section key={area} className="tile span-3" aria-labelledby={`qz-${area}`}>
-            <h2 id={`qz-${area}`}>
-              {PARTS[area].name}
-              {area === 'Major' && settings.major ? `: ${settings.major}` : ''}
-            </h2>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Subject</th>
-                  <th scope="col" className="num">
-                    Accuracy
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {/* A row opens the subject, which has its own New quiz; the strip's New quiz covers the rest. */}
-                {subjects.map((s) => (
-                  <tr key={s.id}>
-                    <th scope="row">
-                      <Link to={`/quizzes/${area}/${s.id}`}>{s.name}</Link>
-                      <span className="caption">
-                        {count(s.quizzes.length, 'quiz')} · {count(s.questions, 'question')}
-                      </span>
-                    </th>
-                    <td className={`num attempts-pct ${s.acc.pct === null ? '' : scoreTone(s.acc.pct)}`}>
-                      {s.acc.pct === null ? <span className="caption">Not taken</span> : `${Math.round(s.acc.pct)}%`}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-        ))}
+          <Link className={btn.primary} to={newQuiz}>
+            New quiz
+          </Link>
+        </>
+      }
+    >
+      <div className={`rail-layout ${picked ? 'shows-panel' : 'shows-rail'}`}>
+        <nav className="tile" aria-label="Subjects">
+          <ul className="rail">
+            {partsFor(settings.level).map((part) => {
+              const subjects = all.filter((s) => s.area === part);
+              if (!subjects.length) return null;
+              return (
+                <Fragment key={part}>
+                  <li className="rail-group">
+                    {PARTS[part].name}
+                    {part === 'Major' && settings.major ? `: ${settings.major}` : ''}
+                  </li>
+                  {subjects.map((s) => (
+                    <li key={s.id}>
+                      <Link to={`/quizzes/${part}/${s.id}`} aria-current={s === open || undefined}>
+                        {s.name}
+                        <span className="num">
+                          {s.quizzes.length}
+                          <span className="sr-only"> {s.quizzes.length === 1 ? 'quiz' : 'quizzes'}</span>
+                          <span className="only-narrow">
+                            <Icon name="caret" />
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </Fragment>
+              );
+            })}
+          </ul>
+        </nav>
+        <SubjectPanel subject={open} takes={data.takes} />
       </div>
     </Page>
   );

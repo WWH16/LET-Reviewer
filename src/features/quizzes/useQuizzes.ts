@@ -1,18 +1,18 @@
 import { useMemo } from 'react';
 import { useAttempts, useQuestionMap } from '../../db/hooks';
 import { groupQuizzes } from '../../domain/quiz';
-import { lastResults, pastTakes } from '../../domain/scoring';
+import { lastResults, missCounts, pastTakes } from '../../domain/scoring';
 import { partsFor } from '../../domain/let-config';
 import { subjectsOf } from '../../domain/subjects';
 import type { Settings } from '../../domain/types';
 
-/** Every quiz, each question's latest result, and every past take, for the Quizzes screens. `undefined` while loading. */
+/** Every quiz, each question's latest result and how often it was missed, and every past take, for the Quizzes screens. `undefined` while loading. */
 export function useQuizzes() {
   const qmap = useQuestionMap();
   const attempts = useAttempts();
   return useMemo(() => {
     if (!qmap || !attempts) return undefined;
-    return { quizzes: groupQuizzes(qmap.values()), last: lastResults(attempts, qmap), takes: pastTakes(attempts, qmap), qmap };
+    return { quizzes: groupQuizzes(qmap.values()), last: lastResults(attempts, qmap), misses: missCounts(attempts, qmap), takes: pastTakes(attempts, qmap), qmap };
   }, [qmap, attempts]);
 }
 
@@ -29,9 +29,10 @@ export function subjectStats(data: NonNullable<ReturnType<typeof useQuizzes>>, s
   );
 }
 
+export type SubjectStat = ReturnType<typeof subjectStats>[number];
+
 /** "1 question", "3 questions". */
 export const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : word.endsWith('z') ? 'zes' : 's'}`;
-
 
 /** How often her latest answers to these questions were right. `pct` null before any is answered. */
 export function accuracy(ids: readonly string[], last: ReadonlyMap<string, boolean>) {
