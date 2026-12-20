@@ -362,7 +362,7 @@ export function Session() {
           <div className="stack-sm caption quiz-tips">
             <p>
               The <Icon name="strike" />
-              <span className="sr-only">Eliminate</span> button beside a choice crosses it out while you think.
+              <span className="sr-only">Eliminate</span> button on a choice crosses it out while you think.
             </p>
             {settings.shortcuts && (
               <p className="kbd-hint">

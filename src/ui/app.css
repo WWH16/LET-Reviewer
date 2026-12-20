@@ -937,6 +937,11 @@ kbd {
   font-size: 0.82rem;
   font-weight: 700;
 }
+/* The line crosses out the choice, not the word that says so. */
+.is-eliminated .answer-note {
+  display: inline-flex;
+  width: 100%;
+}
 .answer-note.is-pass {
   color: var(--game-green);
 }
@@ -1632,6 +1637,56 @@ kbd {
 .quiz-tips svg {
   display: inline-block;
   vertical-align: -0.18em;
+}
+/* The question in the middle, its choices two by two as large targets, and Check answer centred under them. A passage
+   keeps its left edge, since centred paragraphs are hard to read. */
+.quiz .kn-game-round > .kn-eyebrow {
+  justify-content: center;
+}
+.quiz .stem {
+  width: 100%;
+  max-width: 38rem;
+  margin-inline: auto;
+}
+.quiz .stem > p:only-child {
+  text-align: center;
+  text-wrap: balance;
+}
+@media (min-width: 601px) {
+  .quiz .answers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .quiz .kn-answer {
+    min-block-size: 4.6rem;
+  }
+}
+.quiz .kn-answer {
+  align-items: center;
+}
+.quiz .kn-answer__radio {
+  margin-block-start: 0;
+}
+/* Eliminate sits inside its tile, at the end. */
+.quiz .answer-row {
+  position: relative;
+}
+.quiz .answer-row:has(> .eliminate) > .kn-answer {
+  padding-right: calc(var(--tap) + 0.7rem);
+}
+.quiz .answer-row > .eliminate {
+  position: absolute;
+  inset-block: 0;
+  right: 0.35rem;
+  height: var(--tap);
+  margin-block: auto;
+  border-color: transparent;
+  background: none;
+}
+.quiz .answer-row > .eliminate:is(:hover, [aria-pressed='true']) {
+  background: var(--surface-sunken);
+}
+.quiz .kn-game-actions {
+  justify-content: center;
 }
 /* On phones the verdict and the buttons stay at the bottom of the screen, where the thumb is. */
 @media (max-width: 700px) {
