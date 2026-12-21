@@ -1,7 +1,8 @@
-// What to study today: missed questions due again. Worked out from the answers alone, so it syncs and backs up
-// with them.
+// What to study today: missed questions due again, and new questions to answer before the exam. Both are worked out
+// from the answers alone, so they sync and back up with them.
 
-import { addDays, dayKey } from './dates';
+import { addDays, dayKey, daysBetween } from './dates';
+import { counts } from './quiz';
 import { isCorrect } from './scoring';
 import type { Attempt, Question } from './types';
 
@@ -33,4 +34,36 @@ export function dueForReview(attempts: readonly Attempt[], questions: ReadonlyMa
     .filter(([, r]) => r.day <= today)
     .sort(([, x], [, y]) => (x.day < y.day ? -1 : x.day > y.day ? 1 : 0))
     .map(([id]) => id);
+}
+
+/**
+ * Today's share of the questions not answered yet, so each is answered once before the exam, and how many were first
+ * answered today. `keep` picks her parts. Null with no exam date, and from the exam day on.
+ */
+export function newToday(
+  attempts: readonly Attempt[],
+  questions: Iterable<Question>,
+  keep: (q: Question) => boolean,
+  today: string,
+  examDate: string | null,
+): { target: number; done: number } | null {
+  const left = examDate ? daysBetween(today, examDate) : 0;
+  if (left <= 0) return null;
+  // The day each question was first answered. A mock item left blank was not answered.
+  const first = new Map<string, string>();
+  for (const a of attempts) {
+    if (a.chosen === null) continue;
+    const day = dayKey(a.at);
+    const prev = first.get(a.questionId);
+    if (prev === undefined || day < prev) first.set(a.questionId, day);
+  }
+  let open = 0;
+  let done = 0;
+  for (const q of questions) {
+    if (!counts(q) || !keep(q)) continue;
+    const day = first.get(q.id);
+    if (day === undefined || day === today) open++;
+    if (day === today) done++;
+  }
+  return { target: Math.ceil(open / left), done };
 }

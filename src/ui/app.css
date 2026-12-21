@@ -1292,6 +1292,25 @@ kbd {
   margin-left: 0.15em;
   color: var(--coral-text);
 }
+/* Today's share of the questions not answered yet, under the date. */
+.countdown .countdown-target {
+  margin-top: 0.75rem;
+  color: var(--ink-inverse);
+  font-size: 0.83rem;
+}
+/* Apart: a browser drops a whole rule over a pseudo-element it does not know. */
+.countdown .countdown-target progress {
+  background: rgb(255 255 255 / 0.18);
+}
+.countdown .countdown-target progress::-webkit-progress-bar {
+  background: rgb(255 255 255 / 0.18);
+}
+.countdown .countdown-target progress::-webkit-progress-value {
+  background: var(--coral-text);
+}
+.countdown .countdown-target progress::-moz-progress-bar {
+  background: var(--coral-text);
+}
 /* A way to study: its icon beside its name, or above it on a phone. */
 .modes .kn-card {
   flex-direction: row;
