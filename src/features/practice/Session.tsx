@@ -19,6 +19,7 @@ import { KEYS, type Key, type QuizTake, type TakeResult } from '../../domain/typ
 import { btn } from '../../ui/btn';
 import { Empty } from '../../ui/Empty';
 import { Dialog } from '../../ui/Dialog';
+import { FullScreenButton } from '../../ui/FullScreenButton';
 import { requestSync } from '../../sync/trigger';
 import { subareaName } from '../../domain/subjects';
 import { NextSteps, TakeResults } from '../quizzes/TakeResults';
@@ -353,6 +354,7 @@ export function Session() {
             >
               <Icon name="flag" filled={q.flagged} />
             </button>
+            <FullScreenButton />
             <span>
               Question {i + 1} of {items.length}
             </span>
