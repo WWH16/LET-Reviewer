@@ -8,6 +8,7 @@ import { streak } from '../../domain/dates';
 import { useStats } from './useStats';
 import { btn } from '../../ui/btn';
 import { scoreTone } from '../../ui/Gauge';
+import { IconTile } from '../../ui/IconTile';
 import { Empty } from '../../ui/Empty';
 import { loadDemoData } from '../../db/repo';
 import { AsyncButton } from '../../ui/AsyncButton';
@@ -86,31 +87,43 @@ export function Progress() {
       <div className="stats-top">
         <div className="stats-kpis">
           <section className="tile stat-kpi" aria-labelledby="kpi-correct">
-            <h2 id="kpi-correct" className="stat-label">
-              Correct
-            </h2>
+            <div className="spread">
+              <h2 id="kpi-correct" className="stat-label">
+                Correct
+              </h2>
+              <IconTile icon="check" tone="olive" />
+            </div>
             <p className="figure num">{score === null ? '–' : `${Math.round(score)}%`}</p>
             {score !== null && <Meter value={score} />}
             <p className="caption">{score === null ? 'No scored answers yet' : toPassing(score)}</p>
           </section>
           <section className="tile stat-kpi" aria-labelledby="kpi-answers">
-            <h2 id="kpi-answers" className="stat-label">
-              Answers
-            </h2>
+            <div className="spread">
+              <h2 id="kpi-answers" className="stat-label">
+                Answers
+              </h2>
+              <IconTile icon="pencil" />
+            </div>
             <p className="figure num">{answers}</p>
             <p className="caption">{thisWeek.reduce((s, [, n]) => s + n, 0)} this week</p>
           </section>
           <section className="tile stat-kpi" aria-labelledby="kpi-days">
-            <h2 id="kpi-days" className="stat-label">
-              Study days
-            </h2>
+            <div className="spread">
+              <h2 id="kpi-days" className="stat-label">
+                Study days
+              </h2>
+              <IconTile icon="calendar" tone="plum" />
+            </div>
             <p className="figure num">{days.size}</p>
             <p className="caption">{thisWeek.length} this week</p>
           </section>
           <section className="tile stat-kpi" aria-labelledby="kpi-streak">
-            <h2 id="kpi-streak" className="stat-label">
-              Week streak
-            </h2>
+            <div className="spread">
+              <h2 id="kpi-streak" className="stat-label">
+                Week streak
+              </h2>
+              <IconTile icon="fire" />
+            </div>
             <p className="figure num">{run}</p>
             <p className="caption">{run === 1 ? 'Day' : 'Days'} in a row</p>
           </section>
