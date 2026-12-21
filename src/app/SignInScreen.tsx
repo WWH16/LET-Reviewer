@@ -15,7 +15,6 @@ export function SignInScreen() {
         <Brand />
       </p>
       <AccountSection required />
-      <p className="muted">Practice for the LET, online or offline.</p>
     </main>
   );
 }
