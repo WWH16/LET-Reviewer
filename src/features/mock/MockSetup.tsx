@@ -15,6 +15,7 @@ import { AttemptTable } from '../../ui/AttemptTable';
 import { PaperExams, ResumeCards, useUnfinished } from '../practice/resume';
 import { examScore } from '../../domain/scoring';
 import { Empty } from '../../ui/Empty';
+import { IconTile } from '../../ui/IconTile';
 import { readDraft, writeDraft } from '../../db/draft';
 
 type Length = 'short' | 'half' | 'full';
@@ -164,8 +165,11 @@ export function MockSetup() {
 
       <details className="tile fold">
         <summary>
-          <span>
-            {subjects.length === all.length ? 'All subjects' : `${subjects.length} of ${all.length} subjects`}, {form === 'digital' ? 'on screen' : 'printed'}
+          <span className="tiled">
+            <IconTile icon={form === 'digital' ? 'monitor' : 'printer'} tone="olive" />
+            <span>
+              {subjects.length === all.length ? 'All subjects' : `${subjects.length} of ${all.length} subjects`}, {form === 'digital' ? 'on screen' : 'printed'}
+            </span>
           </span>
           <span className={btn.quiet} aria-hidden="true">
             Change

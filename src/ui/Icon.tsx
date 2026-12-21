@@ -24,6 +24,7 @@ import {
   Flame,
   GraduationCap,
   LogOut,
+  Monitor,
   Moon,
   PencilLine,
   Printer,
@@ -49,6 +50,8 @@ const ICONS = {
   timer: Timer,
   camera: Camera,
   printer: Printer,
+  // a mock exam taken on screen, as against printed
+  monitor: Monitor,
   practice: BookOpenText,
   mock: ClipboardList,
   study: BookOpen,
