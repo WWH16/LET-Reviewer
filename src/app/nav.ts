@@ -14,7 +14,8 @@ export interface Place {
 const session = (path: string, search: string, mode: string) => path === '/session' && new URLSearchParams(search).get('mode') === mode;
 
 export const PLACES: Place[] = [
-  { to: '/', label: 'Home', here: (p) => p === '/' },
+  // A review starts from Home's Work left.
+  { to: '/', label: 'Home', here: (p, s) => p === '/' || session(p, s, 'review') },
   {
     to: '/quizzes',
     label: 'Quizzes',

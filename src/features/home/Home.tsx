@@ -7,6 +7,7 @@ import { useStats } from '../progress/useStats';
 import { count, subjectStats, useQuizzes } from '../quizzes/useQuizzes';
 import { examScore } from '../../domain/scoring';
 import { nextQuiz } from '../../domain/quiz';
+import { dueForReview, REVIEW_SIZE } from '../../domain/study';
 import { FirstRun } from './FirstRun';
 import { WeekStreak } from './WeekStreak';
 import { btn } from '../../ui/btn';
@@ -101,7 +102,7 @@ export function Home() {
       </section>
 
       <div className="home-work">
-        <WorkLeft pending={pending} />
+        <WorkLeft pending={pending} due={dueForReview(stats.attempts, qmap, today).length} />
         {subjects.length > 0 && (
           <section className="stack" aria-labelledby="subjects-title">
             <div className="spread">
@@ -165,8 +166,8 @@ function Countdown({ examDate, today }: { examDate: string | null; today: string
   );
 }
 
-/** The exams and quizzes left midway, latest first, each ready to continue. */
-function WorkLeft({ pending }: { pending: UnfinishedItem[] }) {
+/** The missed questions due again, then the exams and quizzes left midway, latest first, each ready to continue. */
+function WorkLeft({ pending, due }: { pending: UnfinishedItem[]; due: number }) {
   return (
     <section className="stack" aria-labelledby="left-title">
       <div className="spread">
@@ -176,8 +177,21 @@ function WorkLeft({ pending }: { pending: UnfinishedItem[] }) {
         {pending.length > LEFT_SHOWN && <Link to="/unfinished">See all {pending.length}</Link>}
       </div>
       <div className="tile">
-        {pending.length ? (
+        {pending.length || due ? (
           <ul className="list">
+            {due > 0 && (
+              <li className="work-row">
+                <div>
+                  <p className="setting-name">Missed questions</p>
+                  <p className="caption">
+                    {due} due for review today{due > REVIEW_SIZE ? `, ${REVIEW_SIZE} at a time` : ''}
+                  </p>
+                </div>
+                <Link className={btn.primary} to="/session?mode=review" aria-label={`Review ${Math.min(due, REVIEW_SIZE)} missed questions`}>
+                  Review
+                </Link>
+              </li>
+            )}
             {pending.slice(0, LEFT_SHOWN).map((p, i) => {
               const cta = p.printed ? 'Enter answers' : 'Continue';
               return (
@@ -186,7 +200,7 @@ function WorkLeft({ pending }: { pending: UnfinishedItem[] }) {
                     <p className="setting-name">{p.name}</p>
                     <p className="caption">{p.printed ? 'Printed, not graded yet' : `${p.kind}, ${p.answered} of ${p.total} answered`}</p>
                   </div>
-                  <Link className={i === 0 ? btn.primary : btn.secondary} to={p.to} aria-label={`${cta}: ${p.name}`}>
+                  <Link className={i === 0 && !due ? btn.primary : btn.secondary} to={p.to} aria-label={`${cta}: ${p.name}`}>
                     {cta}
                   </Link>
                   {!p.printed && (

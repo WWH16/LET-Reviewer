@@ -12,6 +12,8 @@ import { shuffle } from '../../domain/examDraw';
 import { counts } from '../../domain/quiz';
 import { choiceOrder, originalKey, shown } from '../../domain/choices';
 import { missCounts } from '../../domain/scoring';
+import { dueForReview, REVIEW_SIZE } from '../../domain/study';
+import { dayKey } from '../../domain/dates';
 import { paceMs } from '../../domain/let-config';
 import { KEYS, type Key, type QuizTake, type TakeResult } from '../../domain/types';
 import { btn } from '../../ui/btn';
@@ -21,7 +23,6 @@ import { requestSync } from '../../sync/trigger';
 import { subareaName } from '../../domain/subjects';
 import { NextSteps, TakeResults } from '../quizzes/TakeResults';
 
-const title = 'Quiz';
 /** mm:ss for the timed quiz's clock. */
 const mmss = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -31,10 +32,18 @@ const mmss = (ms: number) => {
 /**
  * One take of a quiz. The take is saved as she answers, so leaving midway keeps her place: Unfinished lists it
  * and Continue (`&take=`) picks up at the next unanswered question. Finishing or ending the take clears it.
+ *
+ * `mode=review` asks the missed questions due again, from every subject. It is not saved as a take: what is due
+ * comes from the answers, so leaving midway and coming back asks what is still due.
  */
 export function Session() {
   const [params, setParams] = useSearchParams();
   const quizId = params.get('quiz') ?? '';
+  const review = params.get('mode') === 'review';
+  const noun = review ? 'review' : 'quiz';
+  const title = review ? 'Review' : 'Quiz';
+  /** Due questions this review leaves for the next one. */
+  const [moreDue, setMoreDue] = useState(0);
   const qmap = useQuestionMap();
   const settings = useSettings();
   const [take, setTake] = useState<QuizTake | null>(null);
@@ -61,18 +70,25 @@ export function Session() {
   useEffect(() => {
     if (!qmap || take) return;
     (async () => {
-      const saved = (await getTakes()).find((t) => t.id === params.get('take') && t.quizId === quizId);
+      const saved = review ? undefined : (await getTakes()).find((t) => t.id === params.get('take') && t.quizId === quizId);
       const live = saved?.items.filter((id) => qmap.get(id) && counts(qmap.get(id)!));
       let next: QuizTake;
       if (saved && live?.length) next = { ...saved, items: live, results: saved.results.filter((r) => live.includes(r.id)) };
       else {
-        const all = [...qmap.values()].filter((q) => counts(q) && q.quizId === quizId);
-        // `&only=missed` asks the questions ever missed; `&only=<take id>` the ones missed in that take.
-        const only = params.get('only');
-        const misses = only
-          ? missCounts((await db.attempts.where('questionId').anyOf(all.map((q) => q.id)).toArray()).filter((a) => only === 'missed' || a.takeId === only), qmap)
-          : null;
-        const items = shuffle(misses?.size ? all.filter((q) => misses.has(q.id)) : all).map((q) => q.id);
+        let items: string[];
+        if (review) {
+          const due = dueForReview(await db.attempts.toArray(), qmap, dayKey(new Date()));
+          setMoreDue(Math.max(0, due.length - REVIEW_SIZE));
+          items = shuffle(due.slice(0, REVIEW_SIZE));
+        } else {
+          const all = [...qmap.values()].filter((q) => counts(q) && q.quizId === quizId);
+          // `&only=missed` asks the questions ever missed; `&only=<take id>` the ones missed in that take.
+          const only = params.get('only');
+          const misses = only
+            ? missCounts((await db.attempts.where('questionId').anyOf(all.map((q) => q.id)).toArray()).filter((a) => only === 'missed' || a.takeId === only), qmap)
+            : null;
+          items = shuffle(misses?.size ? all.filter((q) => misses.has(q.id)) : all).map((q) => q.id);
+        }
         next = {
           id: uuid(),
           quizId,
@@ -84,7 +100,7 @@ export function Session() {
           spentMs: 0,
           updatedAt: nowIso(),
         };
-        if (items.length) await saveTake(next);
+        if (items.length && !review) await saveTake(next);
       }
       setTake(next);
       setI(Math.min(next.results.length, next.items.length - 1));
@@ -101,7 +117,7 @@ export function Session() {
           { replace: true },
         );
     })();
-  }, [qmap, take, quizId, params, setParams, run]);
+  }, [qmap, take, quizId, review, params, setParams, run]);
 
   const items = take?.items ?? null;
   const results: TakeResult[] = take?.results ?? [];
@@ -152,11 +168,19 @@ export function Session() {
   if (!items.length)
     return (
       <Page title={title}>
-        <Empty icon="practice" title="This quiz has no questions left" text="Its questions were removed, or it is not on this device.">
-          <Link className={btn.primary} to="/quizzes">
-            Back to Quizzes
-          </Link>
-        </Empty>
+        {review ? (
+          <Empty icon="check" title="Nothing to review" text="A question you miss comes back here the next day.">
+            <Link className={btn.primary} to="/">
+              Back to Home
+            </Link>
+          </Empty>
+        ) : (
+          <Empty icon="practice" title="This quiz has no questions left" text="Its questions were removed, or it is not on this device.">
+            <Link className={btn.primary} to="/quizzes">
+              Back to Quizzes
+            </Link>
+          </Empty>
+        )}
       </Page>
     );
 
@@ -190,7 +214,11 @@ export function Session() {
     const first = qmap.get(items[0])!;
     const subject = subareaName(first.subarea);
     return (
-      <Page title={`${title} results`} wide crumbs={[{ to: '/quizzes', label: 'Quizzes' }, { to: quizLink, label: `${subject} quiz` }]}>
+      <Page
+        title={`${title} results`}
+        wide
+        crumbs={review ? [{ to: '/', label: 'Home' }] : [{ to: '/quizzes', label: 'Quizzes' }, { to: quizLink, label: `${subject} quiz` }]}
+      >
         <TakeResults
           items={items.map((id) => ({ q: shown(qmap.get(id)!, orders.get(id)), chosen: chosenBy.get(id) ?? null }))}
           timeMs={take.spentMs}
@@ -198,13 +226,26 @@ export function Session() {
           timeUp={timeUp}
           scoreRef={resHeading}
           actions={
-            <NextSteps
-              retake={() => restart()}
-              practice={() => restart(take.id)}
-              missed={results.filter((r) => !r.correct).length}
-              area={first.area}
-              subarea={first.subarea}
-            />
+            review ? (
+              <>
+                {moreDue > 0 && (
+                  <button type="button" className={btn.primary} onClick={() => restart()}>
+                    Review {Math.min(moreDue, REVIEW_SIZE)} more
+                  </button>
+                )}
+                <Link className={moreDue > 0 ? btn.secondary : btn.primary} to="/">
+                  Back to Home
+                </Link>
+              </>
+            ) : (
+              <NextSteps
+                retake={() => restart()}
+                practice={() => restart(take.id)}
+                missed={results.filter((r) => !r.correct).length}
+                area={first.area}
+                subarea={first.subarea}
+              />
+            )
           }
         />
       </Page>
@@ -225,8 +266,15 @@ export function Session() {
     setChecked(true);
     const saved = { ...take, results: [...results, { id: q.id, chosen, correct: chosen === q.answer }], spentMs: Date.now() - startedAt };
     setTake(saved);
-    await recordAttempt({ questionId: q.id, chosen: originalKey(orders.get(q.id), chosen), ms: Date.now() - shownAt.current, mode: 'quiz', takeId: take.id });
-    await saveTake(saved);
+    // A review's answers belong to no take, so Past results lists quizzes only.
+    await recordAttempt({
+      questionId: q.id,
+      chosen: originalKey(orders.get(q.id), chosen),
+      ms: Date.now() - shownAt.current,
+      mode: review ? 'review' : 'quiz',
+      ...(!review && { takeId: take.id }),
+    });
+    if (!review) await saveTake(saved);
   };
   const next = () => {
     if (isLast) return setDone(true);
@@ -267,7 +315,7 @@ export function Session() {
         {/* Where she is: the way out, the count, the score or the clock, and one bar per question. */}
         <div className="kn-game-status">
           <span className="quiz-where">
-            <button type="button" className={`${btn.quiet} icon-btn`} aria-label="End quiz" data-tip="End quiz" onClick={() => (results.length ? setEnding(true) : setDone(true))}>
+            <button type="button" className={`${btn.quiet} icon-btn`} aria-label={`End ${noun}`} data-tip={`End ${noun}`} onClick={() => (results.length ? setEnding(true) : setDone(true))}>
               <Icon name="cross" />
             </button>
             <span>
@@ -375,7 +423,7 @@ export function Session() {
           </div>
         )}
       </div>
-      <Dialog open={ending} onClose={() => setEnding(false)} title="End this quiz?">
+      <Dialog open={ending} onClose={() => setEnding(false)} title={`End this ${noun}?`}>
         <p>
           You have answered {results.length} of {items.length}. Ending shows your results now.
         </p>
@@ -391,7 +439,7 @@ export function Session() {
               setDone(true);
             }}
           >
-            End quiz
+            End {noun}
           </button>
         </div>
       </Dialog>
