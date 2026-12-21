@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { btn } from '../../ui/btn';
+import { IconTile } from '../../ui/IconTile';
 import { count, type SubjectStat, type useQuizzes } from './useQuizzes';
 import { fmtDate } from '../../domain/dates';
 import { ScoreChips } from './ScoreChips';
@@ -32,13 +33,16 @@ export function SubjectPanel({ subject: s, takes }: { subject: SubjectStat; take
           return (
             <li key={z.id}>
               {/* The name opens the quiz (its questions, a timed take, removal); Take starts it. */}
-              <div>
-                <Link className="row-name" to={`/quiz/${encodeURIComponent(z.id)}`}>
-                  {z.name}
-                </Link>
-                <span className="caption">
-                  {count(z.questions.length, 'question')} · made {fmtDate(z.createdAt)}
-                </span>
+              <div className="tiled">
+                <IconTile icon="practice" tone="plum" />
+                <div>
+                  <Link className="row-name" to={`/quiz/${encodeURIComponent(z.id)}`}>
+                    {z.name}
+                  </Link>
+                  <span className="caption">
+                    {count(z.questions.length, 'question')} · made {fmtDate(z.createdAt)}
+                  </span>
+                </div>
               </div>
               {mine.length ? <ScoreChips takes={mine} /> : <span className="caption">Not taken yet</span>}
               <Link className={btn.secondary} to={`/session?mode=quiz&quiz=${encodeURIComponent(z.id)}`} aria-label={`Take ${z.name}`}>
