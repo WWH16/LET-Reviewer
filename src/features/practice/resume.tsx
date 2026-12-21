@@ -8,6 +8,7 @@ import type { MockExam, QuizTake } from '../../domain/types';
 import { btn } from '../../ui/btn';
 import { AsyncButton } from '../../ui/AsyncButton';
 import { Gauge } from '../../ui/Gauge';
+import { IconTile } from '../../ui/IconTile';
 import { useAnnounce } from '../../ui/Status';
 import { useQuizzes } from '../quizzes/useQuizzes';
 import { examLink } from '../mock/newExam';
@@ -96,7 +97,10 @@ export function ResumeCards({ items, primary }: { items: UnfinishedItem[]; prima
     <ul className="list-plain resume-cards">
       {items.map((x, i) => (
         <li key={x.key} className="tile">
-          <h3>{x.name}</h3>
+          <div className="tiled">
+            {x.kind === 'Quiz' ? <IconTile icon="practice" tone="plum" /> : <IconTile icon="mock" tone="olive" />}
+            <h3>{x.name}</h3>
+          </div>
           <Gauge small pct={x.total ? (x.answered / x.total) * 100 : 0} label="answered" />
           <p className="caption">
             {x.kind}
@@ -124,11 +128,14 @@ export function PaperExams({ items }: { items: UnfinishedItem[] }) {
       <ul className="list">
         {items.map((x) => (
           <li key={x.key} className="spread">
-            <div>
-              <p className="setting-name">{x.name}</p>
-              <p className="caption">
-                {x.total} items, printed {fmtDateTime(x.at)}
-              </p>
+            <div className="tiled">
+              <IconTile icon="printer" tone="olive" />
+              <div>
+                <p className="setting-name">{x.name}</p>
+                <p className="caption">
+                  {x.total} items, printed {fmtDateTime(x.at)}
+                </p>
+              </div>
             </div>
             <div className="row">
               <Link className={btn.secondary} to={x.to} aria-label={`Enter answers for ${x.name}`}>
