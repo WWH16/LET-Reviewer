@@ -3,6 +3,7 @@ import { Page } from '../ui/Page';
 import { Avatar } from '../ui/Avatar';
 import { Brand } from '../ui/Brand';
 import { ThemeToggle } from '../ui/ThemeToggle';
+import { SyncStatus } from './SyncStatus';
 import { Home } from '../features/home/Home';
 import { useMeta, useSettings, useUnfinishedCount } from '../db/hooks';
 import { CommandMenu } from './CommandMenu';
@@ -98,6 +99,7 @@ export function App() {
             ))}
           </nav>
           <div className="kn-header__actions">
+            <SyncStatus />
             <CommandMenu />
             <ThemeToggle className={`${btn.quiet} kn-btn--sm`} />
             {/* Her face leads to her profile and the other settings pages. */}

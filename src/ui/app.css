@@ -1230,6 +1230,13 @@ kbd {
     justify-content: space-between;
   }
 }
+/* Offline is calm, since nothing is lost; a failed sync is the one state in danger red. */
+.kn-btn.sync-status {
+  color: var(--ink-muted);
+}
+.kn-btn.sync-status.is-failed {
+  color: var(--danger);
+}
 /* A running exam or quiz has the small screen to itself. */
 @media (max-width: 900px) {
   .kn-header.in-exam,

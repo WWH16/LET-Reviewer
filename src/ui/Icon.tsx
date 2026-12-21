@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ChevronRight,
   ClipboardList,
+  CloudOff,
   Clock,
   Eye,
   EyeClosed,
@@ -50,6 +51,8 @@ const ICONS = {
   eye: Eye,
   'eye-closed': EyeClosed,
   'sign-out': LogOut,
+  // the header's sync status, offline
+  'cloud-off': CloudOff,
   // the theme toggle
   sun: Sun,
   moon: Moon,
