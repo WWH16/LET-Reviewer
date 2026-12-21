@@ -148,22 +148,44 @@ export function Progress() {
           {bySubject.length === 0 ? (
             <p className="muted">Subjects show here after 3 or more answers each.</p>
           ) : (
-            <ul className="stat-rows list-plain">
-              {bySubject.map((w) => {
-                const p = pct(w.tally)!;
+            <>
+              {/* One scale for every subject, marked at the passing average: the coloured gap is what is left, or how far over. */}
+              <div className="gap-axis" aria-hidden="true">
+                <span style={{ left: 0 }}>0%</span>
+                <span style={{ left: '50%' }}>50%</span>
+                <b style={{ left: `${PASSING_AVERAGE}%` }}>{PASSING_AVERAGE}%</b>
+                <span style={{ left: '100%' }}>100%</span>
+              </div>
+              {levelParts.map((a) => {
+                const rows = bySubject.filter((w) => w.area === a);
                 return (
-                  <li key={`${w.area}-${w.subarea}`}>
-                    <div className="spread">
-                      <Link to={`/quizzes/${w.area}/${w.subarea}`} data-tip={PARTS[w.area].name}>
-                        {subareaName(w.subarea)}
-                      </Link>
-                      <span className={`num attempts-pct ${scoreTone(p)}`}>{Math.round(p)}%</span>
+                  rows.length > 0 && (
+                    <div key={a} className="stack-sm">
+                      <h3 className="stat-group">{PARTS[a].name}</h3>
+                      <ul className="stat-rows list-plain">
+                        {rows.map((w) => {
+                          const p = pct(w.tally)!;
+                          return (
+                            <li key={w.subarea} className={`gap-row ${scoreTone(p)}`}>
+                              <div className="spread">
+                                <Link to={`/quizzes/${w.area}/${w.subarea}`}>{subareaName(w.subarea)}</Link>
+                                <span>
+                                  <span className="caption">{toPassing(p)}</span> <strong className="num">{Math.round(p)}%</strong>
+                                </span>
+                              </div>
+                              <span className="gap-track" aria-hidden="true">
+                                <i style={{ left: `${Math.min(p, PASSING_AVERAGE)}%`, width: `${Math.abs(PASSING_AVERAGE - p)}%` }} />
+                                <em style={{ left: `${p}%` }} />
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
                     </div>
-                    <Meter value={p} />
-                  </li>
+                  )
                 );
               })}
-            </ul>
+            </>
           )}
         </section>
       </div>

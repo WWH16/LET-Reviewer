@@ -2306,6 +2306,92 @@ summary {
 .stat-rows a:hover {
   text-decoration: underline;
 }
+/* Distance to passing: one scale per subject, the passing average in ink, the gap to it in the subject's tone. */
+.gap-axis {
+  position: relative;
+  height: 0.9rem;
+  margin-top: 0.2rem;
+  color: var(--ink-muted);
+  font: 500 0.72rem/1 var(--font-mono);
+}
+.gap-axis > * {
+  position: absolute;
+  top: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+.gap-axis > :first-child {
+  translate: 0 0;
+}
+.gap-axis > :last-child {
+  translate: -100% 0;
+}
+.gap-axis b {
+  color: var(--ink);
+}
+.tile .stat-group {
+  margin: 0;
+  color: var(--ink-muted);
+  font: 600 var(--type-note) / 1.4 var(--font-sans);
+  letter-spacing: 0;
+}
+.gap-row {
+  --tone: var(--game-hint-bar);
+}
+.gap-row.is-pass {
+  --tone: var(--success);
+}
+.gap-row.is-low {
+  --tone: var(--danger);
+}
+.gap-row .spread {
+  flex-wrap: nowrap;
+  align-items: baseline;
+}
+.gap-row .spread > span {
+  text-align: right;
+}
+.gap-track {
+  position: relative;
+  display: block;
+  height: 1rem;
+}
+.gap-track::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 1px) 0 auto;
+  height: 2px;
+  background: var(--track);
+}
+.gap-track::after {
+  content: '';
+  position: absolute;
+  left: 75%;
+  top: -0.25rem;
+  bottom: -0.25rem;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+.gap-track i {
+  position: absolute;
+  top: calc(50% - 0.25rem);
+  height: 0.5rem;
+  background: var(--tone);
+  opacity: 0.45;
+}
+.gap-track em {
+  position: absolute;
+  z-index: 1;
+  top: calc(50% - 0.5rem);
+  width: 1rem;
+  height: 1rem;
+  margin-left: -0.5rem;
+  box-sizing: border-box;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--tone);
+}
 .week-chart li {
   position: relative;
   border-radius: var(--radius-sm);
