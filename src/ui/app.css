@@ -1277,6 +1277,10 @@ kbd {
     display: none;
   }
 }
+/* Full screen, from a quiz or exam's own button: the page alone, without the header. */
+:root:fullscreen .kn-header {
+  display: none;
+}
 .kn-brand__mark {
   padding: 0.42rem;
 }

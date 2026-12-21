@@ -24,6 +24,8 @@ import {
   Flame,
   GraduationCap,
   LogOut,
+  Maximize,
+  Minimize,
   Monitor,
   Moon,
   PencilLine,
@@ -71,6 +73,9 @@ const ICONS = {
   'chevron-down': ChevronDown,
   'arrow-up': ArrowUp,
   'arrow-down': ArrowDown,
+  // a quiz or exam's full screen button, and the way back
+  'full-screen': Maximize,
+  'exit-full-screen': Minimize,
   // the password field's show and hide button
   eye: Eye,
   'eye-closed': EyeClosed,
