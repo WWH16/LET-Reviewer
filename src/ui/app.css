@@ -2229,24 +2229,30 @@ summary {
 }
 
 /* ---------- Stats ---------- */
-/* Four numbers, then the score each week beside every subject. */
-.stats-kpis,
-.stats-main {
+/* The four numbers beside the score each week, then every subject: one screen on a laptop. */
+.stats-top,
+.stats-kpis {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--gap-card);
 }
-.stats-main {
-  grid-template-columns: minmax(0, 1fr);
+.stats-kpis {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 @media (min-width: 900px) {
-  .stats-kpis {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .stats-top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
   }
-  .stats-main {
-    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
-  }
+}
+/* The chart grows to the height of the numbers beside it. */
+.week-chart {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.week-chart .score-plot {
+  flex: 1;
+  min-height: 11rem;
 }
 .stats-kpis > .tile {
   gap: 0.4rem;
@@ -2294,10 +2300,6 @@ summary {
   display: grid;
   gap: 0.95rem;
 }
-.stat-rows li {
-  display: grid;
-  gap: 0.4rem;
-}
 .stat-rows a {
   color: var(--ink);
   font-weight: 600;
@@ -2310,7 +2312,6 @@ summary {
 .gap-axis {
   position: relative;
   height: 0.9rem;
-  margin-top: 0.2rem;
   color: var(--ink-muted);
   font: 500 0.72rem/1 var(--font-mono);
 }
@@ -2344,14 +2345,54 @@ summary {
 .gap-row.is-low {
   --tone: var(--danger);
 }
-.gap-row .spread {
-  flex-wrap: nowrap;
-  align-items: baseline;
+.gap-parts {
+  display: grid;
+  gap: 1.2rem 2.5rem;
 }
-.gap-row .spread > span {
+.gap-parts .stat-rows {
+  gap: 0.9rem;
+}
+@media (min-width: 900px) {
+  .gap-parts {
+    grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));
+  }
+  .gap-parts .stat-rows {
+    gap: 0.6rem;
+  }
+}
+/* A phone puts the name beside the score and the scale under them; a wider screen puts all three on one line. */
+.gap-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'name value' 'track track';
+  align-items: center;
+  gap: 0.3rem 1rem;
+}
+@media (min-width: 900px) {
+  .gap-row {
+    grid-template-columns: 8rem minmax(0, 1fr) 6.5rem;
+    grid-template-areas: 'name track value';
+  }
+}
+.gap-name {
+  grid-area: name;
+}
+.gap-axis {
+  grid-area: track;
+}
+.gap-value {
+  grid-area: value;
+  display: grid;
   text-align: right;
 }
+.gap-row.is-pass strong {
+  color: var(--success);
+}
+.gap-row.is-low strong {
+  color: var(--danger);
+}
 .gap-track {
+  grid-area: track;
   position: relative;
   display: block;
   height: 1rem;
