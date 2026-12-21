@@ -1,6 +1,7 @@
 // Lucide icons, Kiln's icon set: a 2px line in the current text color, sized by the text beside them (kn-icon).
 // Always decorative: every icon sits next to words that say the same thing, or in a button whose aria-label says it.
 import {
+  ArrowDown,
   ArrowUp,
   BookOpen,
   BookOpenText,
@@ -50,6 +51,7 @@ const ICONS = {
   caret: ChevronRight,
   'chevron-down': ChevronDown,
   'arrow-up': ArrowUp,
+  'arrow-down': ArrowDown,
   // the password field's show and hide button
   eye: Eye,
   'eye-closed': EyeClosed,

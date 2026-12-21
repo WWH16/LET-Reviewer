@@ -2,6 +2,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { Empty } from '../../ui/Empty';
 import { btn } from '../../ui/btn';
+import { Icon } from '../../ui/Icon';
 import { fmtDate } from '../../domain/dates';
 import { subareaName } from '../../domain/subjects';
 import { PARTS, PASSING_AVERAGE } from '../../domain/let-config';
@@ -78,7 +79,18 @@ export function QuizHistory() {
                   <td>
                     <ScoreChips takes={s.takes} />
                   </td>
-                  <td className="num">{s.takes.length < 2 ? '–' : `${points > 0 ? '+' : ''}${points} points`}</td>
+                  {/* A rise in green with an arrow up, a fall in red with an arrow down. */}
+                  <td className={`num change${s.takes.length < 2 || !points ? '' : points > 0 ? ' is-pass' : ' is-low'}`}>
+                    {s.takes.length < 2 ? (
+                      '–'
+                    ) : (
+                      <>
+                        {points !== 0 && <Icon name={points > 0 ? 'arrow-up' : 'arrow-down'} />}
+                        {points > 0 ? '+' : ''}
+                        {points} points
+                      </>
+                    )}
+                  </td>
                 </tr>
               );
             })}

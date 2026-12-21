@@ -620,6 +620,12 @@ td.num {
 .attempts-pct {
   font-weight: 700;
 }
+/* A change in points: its arrow before the number, on the same line. */
+.change .kn-icon {
+  display: inline-block;
+  margin-right: 0.2em;
+  vertical-align: -0.2em;
+}
 
 /* ---------- Touch: 44px targets, and 16px fields so iOS does not zoom in ---------- */
 @media (pointer: coarse) {
