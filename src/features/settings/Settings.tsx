@@ -16,7 +16,6 @@ import { DateField } from '../../ui/DateField';
 import { fmtDate, isoDay } from '../../domain/dates';
 import { ProfileEditor } from './ProfileEditor';
 import { AccountSection } from './AccountSection';
-import { SubjectsEditor } from './SubjectsEditor';
 import { EMPTY_STATE, requestSync, syncAvailable, type SyncState } from '../../sync/trigger';
 import { SETTINGS_PAGES } from '../../app/nav';
 import { AsyncButton } from '../../ui/AsyncButton';
@@ -131,7 +130,6 @@ export function Settings() {
           {syncAvailable && <SignOutButton className={btn.quiet} />}
         </nav>
         <div className="stack">
-          {show('subjects') && <SubjectsEditor s={s} />}
           {show('profile') && (
             <section className="tile" aria-label="Name and avatar">
               <ProfileEditor s={s} />

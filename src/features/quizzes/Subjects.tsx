@@ -1,35 +1,38 @@
 import { useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { useQuestionMap } from '../../db/hooks';
+import { useQuestionMap, useSettings } from '../../db/hooks';
 import { getSettings, saveSettings } from '../../db/repo';
 import { PARTS, partsFor } from '../../domain/let-config';
 import { counts } from '../../domain/quiz';
 import { subjectId, subjectsOf } from '../../domain/subjects';
-import type { Area, Settings, Subject } from '../../domain/types';
+import type { Area, Subject } from '../../domain/types';
 import { btn } from '../../ui/btn';
 import { useAnnounce } from '../../ui/Status';
 import { FieldError, describedBy } from '../../ui/FieldError';
-import { MajorHint } from './MajorHint';
+import { MajorHint } from '../settings/MajorHint';
+import { Page } from '../../ui/Page';
 
 /**
- * Her subjects in each part. Renaming keeps the id, so quizzes stay attached; a subject that still has
- * questions cannot be removed.
+ * Her subjects in each part, one step from Quizzes. Renaming keeps the id, so quizzes stay attached; a subject that
+ * still has questions cannot be removed.
  */
-export function SubjectsEditor({ s }: { s: Settings }) {
+export function Subjects() {
+  const s = useSettings();
   const qmap = useQuestionMap();
-  if (!qmap) return null;
+  const crumbs = [{ to: '/quizzes', label: 'Quizzes' }];
+  if (!s || !qmap) return <Page title="Subjects" crumbs={crumbs}>{null}</Page>;
 
   const live = [...qmap.values()].filter(counts);
   const save = (area: Area, list: Subject[]) => saveSettings({ subjects: { ...s.subjects, [area]: list } });
 
   return (
-    <>
+    <Page title="Subjects" wide crumbs={crumbs}>
       <p className="muted">
         Name the subjects in each part. Quizzes, mock exams and Stats all follow this list.
       </p>
       <MajorHint level={s.level} />
-      {/* The parts pair up on wide screens, as on Quizzes. */}
-      <div className="stack">
+      {/* The parts pair up on wide screens. */}
+      <div className="halves">
       {partsFor(s.level).map((area) => {
         const list = subjectsOf(area, s.subjects, live);
         return (
@@ -54,7 +57,7 @@ export function SubjectsEditor({ s }: { s: Settings }) {
         );
       })}
       </div>
-    </>
+    </Page>
   );
 }
 

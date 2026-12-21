@@ -1,4 +1,4 @@
-import { Link, Route, Routes, useLocation, useMatch } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation, useMatch } from 'react-router-dom';
 import { Page } from '../ui/Page';
 import { Avatar } from '../ui/Avatar';
 import { Brand } from '../ui/Brand';
@@ -29,6 +29,7 @@ const QuizPage = lazy(() => import('../features/quizzes/QuizPage').then((m) => (
 const QuizHistory = lazy(() => import('../features/quizzes/QuizHistory').then((m) => ({ default: m.QuizHistory })));
 const PastTakeResults = lazy(() => import('../features/quizzes/QuizHistory').then((m) => ({ default: m.PastTakeResults })));
 const NewQuiz = lazy(() => import('../features/quizzes/NewQuiz').then((m) => ({ default: m.NewQuiz })));
+const Subjects = lazy(() => import('../features/quizzes/Subjects').then((m) => ({ default: m.Subjects })));
 const Unfinished = lazy(() => import('../features/practice/Unfinished').then((m) => ({ default: m.Unfinished })));
 import { Empty } from '../ui/Empty';
 import { btn } from '../ui/btn';
@@ -127,6 +128,7 @@ export function App() {
           <Route path="/mock/:id/results" element={<MockResults />} />
           <Route path="/quizzes" element={<Quizzes />} />
           <Route path="/quizzes/new" element={<NewQuiz />} />
+          <Route path="/quizzes/subjects" element={<Subjects />} />
           <Route path="/quizzes/results" element={<QuizHistory />} />
           <Route path="/quizzes/results/:takeId" element={<PastTakeResults />} />
           <Route path="/quizzes/:area/:sub" element={<Quizzes />} />
@@ -134,6 +136,8 @@ export function App() {
           <Route path="/question/:id" element={<EditQuestion />} />
           <Route path="/progress" element={<Progress />} />
           <Route path="/settings" element={<Settings />} />
+          {/* Subjects moved next to Quizzes; an old link still finds it. */}
+          <Route path="/settings/subjects" element={<Navigate to="/quizzes/subjects" replace />} />
           <Route path="/settings/:section" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

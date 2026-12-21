@@ -38,6 +38,9 @@ export function Quizzes() {
           <Link className={btn.primary} to={newQuiz}>
             Make a quiz
           </Link>
+          <Link className={btn.secondary} to="/quizzes/subjects">
+            Edit subjects
+          </Link>
         </Empty>
       </Page>
     );
@@ -99,6 +102,10 @@ export function Quizzes() {
               );
             })}
           </ul>
+          {/* The list of subjects is edited here, beside the subjects it names. */}
+          <Link className={btn.quiet} to="/quizzes/subjects">
+            Edit subjects
+          </Link>
         </nav>
         <SubjectPanel subject={open} takes={data.takes} />
       </div>
