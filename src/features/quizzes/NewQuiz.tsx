@@ -16,6 +16,7 @@ import { newQuizId, topicTag } from '../../domain/quiz';
 import { parsePasted, previewQuiz } from '../../domain/validate';
 import type { Area } from '../../domain/types';
 import { btn } from '../../ui/btn';
+import { IconTile } from '../../ui/IconTile';
 import { Select } from '../../ui/Select';
 import { MajorHint } from '../settings/MajorHint';
 
@@ -214,7 +215,10 @@ export function NewQuiz() {
       )}
       <div className="halves">
       <section className="tile" aria-labelledby="nq-1">
-        <h2 id="nq-1">Your quiz</h2>
+        <div className="tiled">
+          <IconTile icon="lightning" />
+          <h2 id="nq-1">Your quiz</h2>
+        </div>
         <MajorHint level={settings.level} />
         <div className="kn-form">
           <div className="kn-field">
