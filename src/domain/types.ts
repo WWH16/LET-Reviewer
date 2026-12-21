@@ -69,8 +69,6 @@ export interface QuizTake {
   timed: boolean;
   /** The time she set for a timed take, in ms. Absent: the real LET pace per item. */
   limitMs?: number;
-  /** Right and wrong wait for the results, as in the LET itself, instead of showing after each question. */
-  answersAtEnd?: boolean;
   /** Question ids in this take's shuffled order. */
   items: string[];
   /** Each question's shown choice order, as original keys. */
@@ -136,6 +134,8 @@ export interface Settings {
   strictSheet: boolean;
   /** Digital mocks: show one item per screen instead of the whole booklet. */
   oneAtATime: boolean;
+  /** Quizzes, reviews and practice: right and wrong wait for the results, as in the LET, instead of showing after each question. */
+  answersAtEnd: boolean;
   updatedAt: string;
   deleted: false;
 }
@@ -154,6 +154,7 @@ export const DEFAULT_SETTINGS: Settings = {
   shortcuts: true,
   strictSheet: false,
   oneAtATime: false,
+  answersAtEnd: false,
   updatedAt: '1970-01-01T00:00:00.000Z',
   deleted: false,
 };

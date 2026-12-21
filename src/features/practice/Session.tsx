@@ -33,7 +33,7 @@ const mmss = (ms: number) => {
 /**
  * One take of a quiz. The take is saved as she answers, so leaving midway keeps her place: Unfinished lists it
  * and Continue (`&take=`) picks up at the next unanswered question. Finishing or ending the take clears it.
- * `&answers=end` keeps right and wrong for the results, as the LET does, and the take remembers it.
+ * With Check at the end on, a setting every quiz, review and practice shares, right and wrong wait for the results, as in the LET.
  *
  * `mode=review` asks the missed questions due again, and `mode=flagged` the flagged ones, from every subject. Neither
  * is saved as a take, and their answers belong to no take: what is due or flagged comes from the questions and
@@ -101,7 +101,6 @@ export function Session() {
           quizId,
           timed: params.get('timed') === '1',
           ...(Number(params.get('min')) > 0 && { limitMs: Number(params.get('min')) * 60000 }),
-          ...(params.get('answers') === 'end' && { answersAtEnd: true }),
           items,
           orders: Object.fromEntries(items.map((id) => [id, choiceOrder(qmap.get(id)!)])),
           results: [],
@@ -131,7 +130,7 @@ export function Session() {
   const results: TakeResult[] = take?.results ?? [];
   const timed = !!take?.timed;
   /** Right and wrong wait for the results: no verdict and no running score on the way. */
-  const atEnd = !!take?.answersAtEnd;
+  const atEnd = !!settings?.answersAtEnd;
   const limitMs = !timed || !items || !qmap ? 0 : (take?.limitMs ?? items.reduce((s, id) => s + paceMs(qmap.get(id)!.area), 0));
   const leftMs = limitMs - (now - startedAt);
   useEffect(() => {

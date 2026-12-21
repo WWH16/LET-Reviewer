@@ -4,7 +4,8 @@ import { Page } from '../../ui/Page';
 import { Dialog } from '../../ui/Dialog';
 import { Empty } from '../../ui/Empty';
 import { useAnnounce } from '../../ui/Status';
-import { removeQuiz, restoreQuestions } from '../../db/repo';
+import { removeQuiz, restoreQuestions, saveSettings } from '../../db/repo';
+import { useSettings } from '../../db/hooks';
 import { paceMs } from '../../domain/let-config';
 import type { Question } from '../../domain/types';
 import { btn } from '../../ui/btn';
@@ -24,8 +25,8 @@ export function QuizPage() {
   const [confirm, setConfirm] = useState(false);
   const [timer, setTimer] = useState<Timer>('none');
   const [minutes, setMinutes] = useState('');
-  /** Right and wrong only on the results, as in the LET itself. */
-  const [atEnd, setAtEnd] = useState(false);
+  /** Right and wrong only on the results, as in the LET: a setting, so every way into a quiz keeps it. */
+  const atEnd = !!useSettings()?.answersAtEnd;
   const navigate = useNavigate();
   const announce = useAnnounce();
   if (!data) return <Page title="Quiz">{null}</Page>;
@@ -60,7 +61,7 @@ export function QuizPage() {
 
   const start = (only?: 'missed') => {
     const min = timer === 'other' ? Math.max(1, Math.round(Number(minutes)) || pace) : pace;
-    navigate(`/session?mode=quiz&quiz=${encodeURIComponent(z.id)}${only ? `&only=${only}` : ''}${timer === 'none' ? '' : `&timed=1&min=${min}`}${atEnd ? '&answers=end' : ''}`);
+    navigate(`/session?mode=quiz&quiz=${encodeURIComponent(z.id)}${only ? `&only=${only}` : ''}${timer === 'none' ? '' : `&timed=1&min=${min}`}`);
   };
 
   return (
@@ -123,7 +124,7 @@ export function QuizPage() {
                   [true, 'Check at the end'],
                 ] as const
               ).map(([end, text]) => (
-                <button key={text} type="button" aria-pressed={atEnd === end} onClick={() => setAtEnd(end)}>
+                <button key={text} type="button" aria-pressed={atEnd === end} onClick={() => saveSettings({ answersAtEnd: end })}>
                   {text}
                 </button>
               ))}

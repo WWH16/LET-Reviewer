@@ -107,6 +107,7 @@ const isSettings = shape({
   shortcuts: opt(bool),
   strictSheet: opt(bool),
   oneAtATime: opt(bool),
+  answersAtEnd: opt(bool),
   updatedAt: opt(str),
 });
 

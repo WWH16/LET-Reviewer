@@ -56,6 +56,7 @@ describe('checkBackup', () => {
       [{ attempts: [attempt('a1'), { ...attempt('a2'), chosen: 'E' }] }, 'answer 2'],
       [{ mockExams: [{ id: 'm1' }] }, 'mock exam 1'],
       [{ settings: { id: 'settings', timer: 90 } }, 'settings'],
+      [{ settings: { id: 'settings', answersAtEnd: 'yes' } }, 'settings'],
     ];
     for (const [patch, name] of cases) {
       const r = checkBackup({ ...ok, ...patch });
