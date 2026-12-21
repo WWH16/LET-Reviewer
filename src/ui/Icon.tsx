@@ -9,6 +9,7 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
+  CircleDashed,
   ClipboardList,
   CloudOff,
   Clock,
@@ -30,6 +31,8 @@ import {
 
 const ICONS = {
   check: Check,
+  // a question not answered yet
+  'not-yet': CircleDashed,
   cross: X,
   flag: Flag,
   alert: TriangleAlert,

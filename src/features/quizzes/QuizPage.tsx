@@ -8,6 +8,8 @@ import { removeQuiz, restoreQuestions } from '../../db/repo';
 import { paceMs } from '../../domain/let-config';
 import type { Question } from '../../domain/types';
 import { btn } from '../../ui/btn';
+import type { IconName } from '../../ui/Icon';
+import { IconTile, type Tone } from '../../ui/IconTile';
 import { count, useQuizzes } from './useQuizzes';
 import { AsyncButton } from '../../ui/AsyncButton';
 import { subareaName } from '../../domain/subjects';
@@ -48,10 +50,10 @@ export function QuizPage() {
   const missed = z.questions.filter(misses).sort((a, b) => misses(b) - misses(a));
   const right = z.questions.filter((q) => !misses(q) && data.last.has(q.id));
   const unseen = z.questions.filter((q) => !misses(q) && !data.last.has(q.id));
-  const groups: [string, Question[]][] = [
-    ['Missed before', missed],
-    ['Always right', right],
-    ['Not answered yet', unseen],
+  const groups: [string, Question[], IconName, Tone][] = [
+    ['Missed before', missed, 'cross', 'low'],
+    ['Always right', right, 'check', 'pass'],
+    ['Not answered yet', unseen, 'not-yet', 'none'],
   ];
 
   const start = (only?: 'missed') => {
@@ -71,8 +73,13 @@ export function QuizPage() {
         }}
       >
         <div className="stack-sm">
-          <p className="kn-eyebrow">{subject}</p>
-          <h2>{z.name}</h2>
+          <div className="tiled">
+            <IconTile icon="practice" tone="plum" />
+            <div className="stack-sm">
+              <p className="kn-eyebrow">{subject}</p>
+              <h2>{z.name}</h2>
+            </div>
+          </div>
           <p className="caption">{count(z.questions.length, 'question')}, shuffled each time.</p>
           {takes.length > 0 && <ScoreChips takes={takes} />}
         </div>
@@ -120,11 +127,14 @@ export function QuizPage() {
       </form>
 
       {groups.map(
-        ([name, qs]) =>
+        ([name, qs, icon, tone]) =>
           qs.length > 0 && (
             <section key={name} className="tile" aria-labelledby={`qp-${name[0]}`}>
               <div className="spread">
-                <h2 id={`qp-${name[0]}`}>{name}</h2>
+                <div className="tiled">
+                  <IconTile icon={icon} tone={tone} />
+                  <h2 id={`qp-${name[0]}`}>{name}</h2>
+                </div>
                 <span className="caption">{count(qs.length, 'question')}</span>
               </div>
               <ol className="list question-rows">

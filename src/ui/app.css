@@ -177,6 +177,19 @@ legend {
 .tiled > :last-child {
   min-width: 0;
 }
+/* How it went, on an icon tile: in the colours the scores use. */
+.kn-icon-tile.is-pass {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.kn-icon-tile.is-low {
+  background: var(--retry-soft);
+  color: var(--danger);
+}
+.kn-icon-tile.is-none {
+  background: var(--surface-sunken);
+  color: var(--ink-muted);
+}
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
