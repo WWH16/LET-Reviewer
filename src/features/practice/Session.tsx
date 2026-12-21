@@ -406,7 +406,7 @@ export function Session() {
             }
           />
 
-          {/* What the check says, then the buttons. On phones both stay in sight at the bottom of the screen. */}
+          {/* The foot of the question, always in sight: what the check says, then the button. */}
           <div className="quiz-actions">
             {checked && (
               <div className="kn-game-feedback" data-outcome={correct ? 'correct' : undefined}>

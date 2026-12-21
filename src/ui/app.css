@@ -1723,10 +1723,6 @@ kbd {
   margin: 0;
   font-size: 0.72rem;
 }
-.quiz-actions {
-  display: grid;
-  gap: 0.8em;
-}
 .kn-game-feedback h3 {
   display: flex;
   align-items: center;
@@ -1741,8 +1737,8 @@ kbd {
   display: inline-block;
   vertical-align: -0.18em;
 }
-/* The question in the middle, its choices two by two as large targets, and Check answer centred under them. A passage
-   keeps its left edge, since centred paragraphs are hard to read. */
+/* The question in the middle and its choices two by two as large targets. A passage keeps its left edge, since
+   centred paragraphs are hard to read. */
 .quiz .kn-game-round > .kn-eyebrow {
   justify-content: center;
 }
@@ -1788,21 +1784,41 @@ kbd {
 .quiz .answer-row > .eliminate:is(:hover, [aria-pressed='true']) {
   background: var(--surface-sunken);
 }
-.quiz .kn-game-actions {
-  justify-content: center;
+/* Check answer and Next question keep one place, as in Duolingo, Khan Academy and Pocket Prep: the foot of the
+   question, on the right, pinned to the bottom of the screen when the question is longer than it. The verdict opens
+   beside the button, so the button stays where it was; on phones it opens above a full-width button, by the thumb. */
+.quiz-actions {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.8em 1.2em;
+  max-height: 60dvh;
+  margin: 0 calc(-1 * var(--round-pad)) calc(-1 * var(--round-pad));
+  padding: 0.8rem var(--round-pad) calc(0.8rem + var(--safe-bottom));
+  overflow-y: auto;
+  border-top: 1px solid var(--game-line);
+  border-radius: 0 0 1.1rem 1.1rem;
+  background: var(--game-paper);
 }
-/* On phones the verdict and the buttons stay at the bottom of the screen, where the thumb is. */
+.quiz-actions > * {
+  grid-row: 1;
+}
+.quiz-actions > .kn-game-actions {
+  grid-column: 2;
+}
+.quiz-actions > .kn-error {
+  align-self: center;
+}
 @media (max-width: 700px) {
   .quiz-actions {
-    position: sticky;
-    bottom: 0;
-    max-height: 60dvh;
-    margin: 0 calc(-1 * var(--round-pad)) calc(-1 * var(--round-pad));
-    padding: 0.8rem var(--round-pad) calc(0.8rem + var(--safe-bottom));
-    overflow-y: auto;
-    border-top: 1px solid var(--game-line);
-    border-radius: 0 0 1.1rem 1.1rem;
-    background: var(--game-paper);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .quiz-actions > *,
+  .quiz-actions > .kn-game-actions {
+    grid-row: auto;
+    grid-column: auto;
   }
   .kn-game-actions > .kn-btn--primary {
     flex: 1 1 100%;
