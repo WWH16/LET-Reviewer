@@ -426,16 +426,10 @@ export function Session() {
             )}
             <div className="kn-game-actions">
               {checked ? (
-                <>
-                  <button type="button" className={btn.primary} onClick={next} aria-keyshortcuts={settings.shortcuts ? 'Enter' : undefined}>
-                    {isLast ? 'See results' : 'Next question'}
-                    {settings.shortcuts && <kbd className="kbd-inline" aria-hidden="true">Enter</kbd>}
-                  </button>
-                  {/* A wrong key from Claude would mark every retake wrong, so the fix is one tap away. */}
-                  <Link className={btn.quiet} to={`/question/${encodeURIComponent(q.id)}`}>
-                    Edit this question
-                  </Link>
-                </>
+                <button type="button" className={btn.primary} onClick={next} aria-keyshortcuts={settings.shortcuts ? 'Enter' : undefined}>
+                  {isLast ? 'See results' : 'Next question'}
+                  {settings.shortcuts && <kbd className="kbd-inline" aria-hidden="true">Enter</kbd>}
+                </button>
               ) : (
                 <button type="button" className={btn.primary} onClick={check} aria-keyshortcuts={settings.shortcuts ? 'Enter' : undefined}>
                   Check answer
@@ -454,7 +448,7 @@ export function Session() {
             </p>
             <p>
               The <Icon name="flag" />
-              <span className="sr-only">Flag</span> button at the top keeps a question in Flagged questions, on Quizzes.
+              <span className="sr-only">Flag</span> button at the top keeps a question in Flagged questions, on Quizzes, to practice again or fix.
             </p>
             {settings.shortcuts && (
               <p className="kbd-hint">
