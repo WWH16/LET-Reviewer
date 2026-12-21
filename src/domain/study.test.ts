@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dueForReview, newToday } from './study';
+import { dueForReview } from './study';
 import type { Attempt, Question } from './types';
 
 const q = (id: string, over: Partial<Question> = {}): Question => ({
@@ -43,25 +43,5 @@ describe('dueForReview', () => {
       att('g', '2026-12-01T12:00', false), // removed
     ];
     expect(dueForReview(attempts, qmap, '2026-12-21')).toEqual(['c', 'e', 'a']);
-  });
-});
-
-describe('newToday', () => {
-  it('shares the questions not answered yet over the days left, counting the ones first answered today', () => {
-    const qs = Array.from({ length: 10 }, (_, i) => q(`n${i}`));
-    const keep = (x: Question) => x.area !== 'Major';
-    const attempts = [
-      att('n0', '2026-12-01T12:00', true), // answered before today
-      att('n1', '2026-12-02T12:00', false),
-      att('n2', '2026-12-20T12:00', true),
-      { ...att('n5', '2026-12-10T12:00', false), chosen: null }, // left blank in a mock: not answered yet
-      att('n3', '2026-12-21T09:00', true), // first answered today
-      att('n4', '2026-12-21T10:00', false),
-      att('n0', '2026-12-21T11:00', true), // answered before, again today: not new
-    ];
-    // 7 not answered before today, over 5 days: 2 a day.
-    expect(newToday(attempts, [...qs, q('m', { area: 'Major' })], keep, '2026-12-21', '2026-12-26')).toEqual({ target: 2, done: 2 });
-    expect(newToday(attempts, qs, keep, '2026-12-21', null)).toBeNull();
-    expect(newToday(attempts, qs, keep, '2026-12-21', '2026-12-21')).toBeNull();
   });
 });

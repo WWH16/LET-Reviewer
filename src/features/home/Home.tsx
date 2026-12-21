@@ -7,8 +7,7 @@ import { useStats } from '../progress/useStats';
 import { count, subjectStats, useQuizzes } from '../quizzes/useQuizzes';
 import { examScore } from '../../domain/scoring';
 import { nextQuiz } from '../../domain/quiz';
-import { dueForReview, newToday, REVIEW_SIZE } from '../../domain/study';
-import { partsFor } from '../../domain/let-config';
+import { dueForReview, REVIEW_SIZE } from '../../domain/study';
 import { FirstRun } from './FirstRun';
 import { WeekStreak } from './WeekStreak';
 import { btn } from '../../ui/btn';
@@ -66,11 +65,7 @@ export function Home() {
     // You are greeted as the teacher you are about to be: a Licensed Professional Teacher.
     <Page title="Home" heading={name ? `Welcome, ${name}, LPT` : 'Welcome, LPT'} wide>
       <div className="home-top">
-        <Countdown
-          examDate={settings.examDate}
-          today={today}
-          target={newToday(stats.attempts, qmap.values(), (q) => partsFor(settings.level).includes(q.area), today, settings.examDate)}
-        />
+        <Countdown examDate={settings.examDate} today={today} />
         <WeekStreak days={days} today={today} />
       </div>
 
@@ -142,14 +137,10 @@ export function Home() {
   );
 }
 
-/**
- * Days until the exam date, on the one dark card, and today's share of the questions not answered yet. With no
- * date, or one gone by, it asks for the date.
- */
-function Countdown({ examDate, today, target }: { examDate: string | null; today: string; target: { target: number; done: number } | null }) {
+/** Days until the exam date, on the one dark card. With no date, or one gone by, it asks for the date. */
+function Countdown({ examDate, today }: { examDate: string | null; today: string }) {
   const left = examDate ? daysBetween(today, examDate) : null;
   const ahead = left !== null && left >= 0;
-  const met = !!target && target.done >= target.target;
   return (
     <section className="tile kn-inverse countdown" aria-labelledby="countdown-title">
       <h2 id="countdown-title">Your LET</h2>
@@ -160,18 +151,6 @@ function Countdown({ examDate, today, target }: { examDate: string | null; today
             {left > 0 && <span className="figure-unit">{left === 1 ? 'day left' : 'days left'}</span>}
           </p>
           <p>{left === 0 ? 'Go claim your LPT.' : parseDay(examDate!).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-          {target &&
-            (target.target === 0 ? (
-              <p className="countdown-target">Every question answered at least once.</p>
-            ) : (
-              <div className="countdown-target kn-progress kn-progress--block">
-                <p>
-                  {met && <Icon name="check" />}
-                  New questions today: {target.done} of {target.target}
-                </p>
-                {!met && <progress value={target.done} max={target.target} aria-hidden="true" />}
-              </div>
-            ))}
         </>
       ) : (
         <>
