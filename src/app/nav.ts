@@ -36,6 +36,7 @@ export interface SettingsPage {
 export const SETTINGS_PAGES: SettingsPage[] = [
   { id: 'profile', label: 'Profile', line: 'Your name and avatar.' },
   { id: 'exam', label: 'Exam', line: 'Level, major, exam date and the mock exam timer.' },
+  { id: 'reminder', label: 'Reminder', line: 'A daily study reminder in your calendar.' },
   ...(syncAvailable ? [{ id: 'account', label: 'Account', line: 'Your sign-in, syncing, and deleting your account.' }] : []),
   { id: 'data', label: 'Data', line: 'Back up, restore, sample answers, and erase this device.' },
 ];

@@ -16,6 +16,7 @@ import { DateField } from '../../ui/DateField';
 import { fmtDate, isoDay } from '../../domain/dates';
 import { ProfileEditor } from './ProfileEditor';
 import { AccountSection } from './AccountSection';
+import { ReminderSection } from './ReminderSection';
 import { EMPTY_STATE, requestSync, syncAvailable, type SyncState } from '../../sync/trigger';
 import { SETTINGS_PAGES } from '../../app/nav';
 import { AsyncButton } from '../../ui/AsyncButton';
@@ -168,6 +169,8 @@ export function Settings() {
             </>
           )}
 
+
+          {show('reminder') && <ReminderSection examDate={s.examDate} />}
 
           {show('account') && syncAvailable && <AccountSection />}
 
