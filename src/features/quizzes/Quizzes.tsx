@@ -33,6 +33,7 @@ export function Quizzes() {
   const all = subjectStats(data, settings);
   const open = picked ? all.find((s) => s.area === area && s.id === sub) : all[0];
   const newQuiz = `/quizzes/new${picked ? `?area=${area}&sub=${sub}` : ''}`;
+  const flagged = [...data.qmap.values()].filter((q) => q.flagged && !q.deleted).length;
 
   if (!open)
     return (
@@ -135,6 +136,13 @@ export function Quizzes() {
             <Link className={btn.quiet} to="/quizzes/subjects">
               Edit subjects
             </Link>
+            {flagged > 0 && (
+              <Link className={btn.quiet} to="/quizzes/flagged">
+                <Icon name="flag" filled />
+                Flagged questions
+                <span className="kn-badge">{flagged}</span>
+              </Link>
+            )}
           </nav>
           <SubjectPanel subject={open} takes={data.takes} />
         </div>

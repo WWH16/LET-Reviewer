@@ -7,7 +7,7 @@ import { ChoiceGroup } from '../../ui/ChoiceGroup';
 import { Stem } from '../../ui/Stem';
 import { useQuestionMap, useSettings } from '../../db/hooks';
 import { db } from '../../db/db';
-import { dropTake, getTakes, nowIso, recordAttempt, saveTake, uuid } from '../../db/repo';
+import { dropTake, flagQuestion, getTakes, nowIso, recordAttempt, saveTake, uuid } from '../../db/repo';
 import { shuffle } from '../../domain/examDraw';
 import { counts } from '../../domain/quiz';
 import { choiceOrder, originalKey, shown } from '../../domain/choices';
@@ -33,15 +33,18 @@ const mmss = (ms: number) => {
  * One take of a quiz. The take is saved as she answers, so leaving midway keeps her place: Unfinished lists it
  * and Continue (`&take=`) picks up at the next unanswered question. Finishing or ending the take clears it.
  *
- * `mode=review` asks the missed questions due again, from every subject. It is not saved as a take: what is due
- * comes from the answers, so leaving midway and coming back asks what is still due.
+ * `mode=review` asks the missed questions due again, and `mode=flagged` the flagged ones, from every subject. Neither
+ * is saved as a take, and their answers belong to no take: what is due or flagged comes from the questions and
+ * answers, so leaving midway and coming back asks what is still left.
  */
 export function Session() {
   const [params, setParams] = useSearchParams();
   const quizId = params.get('quiz') ?? '';
-  const review = params.get('mode') === 'review';
-  const noun = review ? 'review' : 'quiz';
-  const title = review ? 'Review' : 'Quiz';
+  const mode = params.get('mode');
+  const review = mode === 'review';
+  const mixed = review || mode === 'flagged';
+  const noun = review ? 'review' : mixed ? 'practice' : 'quiz';
+  const title = review ? 'Review' : mixed ? 'Practice' : 'Quiz';
   /** Due questions this review leaves for the next one. */
   const [moreDue, setMoreDue] = useState(0);
   const qmap = useQuestionMap();
@@ -70,7 +73,7 @@ export function Session() {
   useEffect(() => {
     if (!qmap || take) return;
     (async () => {
-      const saved = review ? undefined : (await getTakes()).find((t) => t.id === params.get('take') && t.quizId === quizId);
+      const saved = mixed ? undefined : (await getTakes()).find((t) => t.id === params.get('take') && t.quizId === quizId);
       const live = saved?.items.filter((id) => qmap.get(id) && counts(qmap.get(id)!));
       let next: QuizTake;
       if (saved && live?.length) next = { ...saved, items: live, results: saved.results.filter((r) => live.includes(r.id)) };
@@ -80,6 +83,8 @@ export function Session() {
           const due = dueForReview(await db.attempts.toArray(), qmap, dayKey(new Date()));
           setMoreDue(Math.max(0, due.length - REVIEW_SIZE));
           items = shuffle(due.slice(0, REVIEW_SIZE));
+        } else if (mixed) {
+          items = shuffle([...qmap.values()].filter((q) => q.flagged && counts(q)).map((q) => q.id));
         } else {
           const all = [...qmap.values()].filter((q) => counts(q) && q.quizId === quizId);
           // `&only=missed` asks the questions ever missed; `&only=<take id>` the ones missed in that take.
@@ -100,7 +105,7 @@ export function Session() {
           spentMs: 0,
           updatedAt: nowIso(),
         };
-        if (items.length && !review) await saveTake(next);
+        if (items.length && !mixed) await saveTake(next);
       }
       setTake(next);
       setI(Math.min(next.results.length, next.items.length - 1));
@@ -117,7 +122,7 @@ export function Session() {
           { replace: true },
         );
     })();
-  }, [qmap, take, quizId, review, params, setParams, run]);
+  }, [qmap, take, quizId, review, mixed, params, setParams, run]);
 
   const items = take?.items ?? null;
   const results: TakeResult[] = take?.results ?? [];
@@ -174,6 +179,12 @@ export function Session() {
               Back to Home
             </Link>
           </Empty>
+        ) : mixed ? (
+          <Empty icon="flag" title="No flagged questions" text="In a quiz, the flag at the top keeps a question to practice again.">
+            <Link className={btn.primary} to="/quizzes">
+              Back to Quizzes
+            </Link>
+          </Empty>
         ) : (
           <Empty icon="practice" title="This quiz has no questions left" text="Its questions were removed, or it is not on this device.">
             <Link className={btn.primary} to="/quizzes">
@@ -217,7 +228,11 @@ export function Session() {
       <Page
         title={`${title} results`}
         wide
-        crumbs={review ? [{ to: '/', label: 'Home' }] : [{ to: '/quizzes', label: 'Quizzes' }, { to: quizLink, label: `${subject} quiz` }]}
+        crumbs={
+          review
+            ? [{ to: '/', label: 'Home' }]
+            : [{ to: '/quizzes', label: 'Quizzes' }, mixed ? { to: '/quizzes/flagged', label: 'Flagged questions' } : { to: quizLink, label: `${subject} quiz` }]
+        }
       >
         <TakeResults
           items={items.map((id) => ({ q: shown(qmap.get(id)!, orders.get(id)), chosen: chosenBy.get(id) ?? null }))}
@@ -235,6 +250,15 @@ export function Session() {
                 )}
                 <Link className={moreDue > 0 ? btn.secondary : btn.primary} to="/">
                   Back to Home
+                </Link>
+              </>
+            ) : mixed ? (
+              <>
+                <button type="button" className={btn.primary} onClick={() => restart()}>
+                  Practice again
+                </button>
+                <Link className={btn.secondary} to="/quizzes/flagged">
+                  Back to Flagged questions
                 </Link>
               </>
             ) : (
@@ -266,15 +290,15 @@ export function Session() {
     setChecked(true);
     const saved = { ...take, results: [...results, { id: q.id, chosen, correct: chosen === q.answer }], spentMs: Date.now() - startedAt };
     setTake(saved);
-    // A review's answers belong to no take, so Past results lists quizzes only.
+    // A review's or practice's answers belong to no take, so Past results lists quizzes only.
     await recordAttempt({
       questionId: q.id,
       chosen: originalKey(orders.get(q.id), chosen),
       ms: Date.now() - shownAt.current,
-      mode: review ? 'review' : 'quiz',
-      ...(!review && { takeId: take.id }),
+      mode: mixed ? 'review' : 'quiz',
+      ...(!mixed && { takeId: take.id }),
     });
-    if (!review) await saveTake(saved);
+    if (!mixed) await saveTake(saved);
   };
   const next = () => {
     if (isLast) return setDone(true);
@@ -317,6 +341,17 @@ export function Session() {
           <span className="quiz-where">
             <button type="button" className={`${btn.quiet} icon-btn`} aria-label={`End ${noun}`} data-tip={`End ${noun}`} onClick={() => (results.length ? setEnding(true) : setDone(true))}>
               <Icon name="cross" />
+            </button>
+            {/* Keeps the question in Flagged questions, on Quizzes, to practice again or fix. */}
+            <button
+              type="button"
+              className={`${btn.quiet} icon-btn`}
+              aria-pressed={!!q.flagged}
+              aria-label="Flag this question"
+              data-tip={q.flagged ? 'Flagged' : 'Flag this question'}
+              onClick={() => flagQuestion(q.id, !q.flagged)}
+            >
+              <Icon name="flag" filled={q.flagged} />
             </button>
             <span>
               Question {i + 1} of {items.length}
@@ -414,6 +449,10 @@ export function Session() {
             <p>
               The <Icon name="strike" />
               <span className="sr-only">Eliminate</span> button on a choice crosses it out while you think.
+            </p>
+            <p>
+              The <Icon name="flag" />
+              <span className="sr-only">Flag</span> button at the top keeps a question in Flagged questions, on Quizzes.
             </p>
             {settings.shortcuts && (
               <p className="kbd-hint">

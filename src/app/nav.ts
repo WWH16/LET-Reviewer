@@ -19,7 +19,7 @@ export const PLACES: Place[] = [
   {
     to: '/quizzes',
     label: 'Quizzes',
-    here: (p, s) => p.startsWith('/quiz') || p.startsWith('/question/') || session(p, s, 'quiz'),
+    here: (p, s) => p.startsWith('/quiz') || p.startsWith('/question/') || session(p, s, 'quiz') || session(p, s, 'flagged'),
   },
   { to: '/mock', label: 'Mock exams', here: (p) => p.startsWith('/mock') },
   { to: '/unfinished', label: 'Unfinished', wideOnly: true, here: (p) => p === '/unfinished' },

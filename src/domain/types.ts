@@ -32,6 +32,8 @@ export interface Question {
   explanation: string;
   media: { src?: string; alt: string } | null;
   tags: string[];
+  /** Flagged in a quiz to practice again or fix (Quizzes, Flagged questions). Absent until first flagged. */
+  flagged?: boolean;
   updatedAt: string;
   deleted: boolean;
 }

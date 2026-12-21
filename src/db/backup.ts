@@ -56,6 +56,7 @@ const isQuestion = shape({
   explanation: str,
   media: orNull(shape({ src: opt(str), alt: str })),
   tags: list(str),
+  flagged: opt(bool),
   updatedAt: str,
   deleted: bool,
 });

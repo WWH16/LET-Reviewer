@@ -7,6 +7,7 @@ const COMMANDS = [
   ...PLACES.map((p) => ({ label: p.label, to: p.to })),
   { label: 'New quiz', to: '/quizzes/new' },
   { label: 'Subjects', to: '/quizzes/subjects' },
+  { label: 'Flagged questions', to: '/quizzes/flagged' },
   ...SETTINGS_PAGES.map((p) => ({ label: `Settings: ${p.label}`, to: `/settings/${p.id}` })),
 ];
 

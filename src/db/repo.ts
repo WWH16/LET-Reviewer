@@ -70,6 +70,11 @@ export async function saveQuestion(q: Question) {
   await db.questions.put({ ...q, updatedAt: nowIso() });
 }
 
+/** Flags or unflags a question. It syncs like any change to the question. */
+export async function flagQuestion(id: string, flagged: boolean) {
+  await db.questions.update(id, { flagged, updatedAt: nowIso() });
+}
+
 export async function removeQuestion(id: string) {
   await db.questions.update(id, { deleted: true, updatedAt: nowIso() });
 }

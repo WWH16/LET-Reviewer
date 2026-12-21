@@ -30,6 +30,7 @@ const QuizHistory = lazy(() => import('../features/quizzes/QuizHistory').then((m
 const PastTakeResults = lazy(() => import('../features/quizzes/QuizHistory').then((m) => ({ default: m.PastTakeResults })));
 const NewQuiz = lazy(() => import('../features/quizzes/NewQuiz').then((m) => ({ default: m.NewQuiz })));
 const Subjects = lazy(() => import('../features/quizzes/Subjects').then((m) => ({ default: m.Subjects })));
+const Flagged = lazy(() => import('../features/quizzes/Flagged').then((m) => ({ default: m.Flagged })));
 const Unfinished = lazy(() => import('../features/practice/Unfinished').then((m) => ({ default: m.Unfinished })));
 import { Empty } from '../ui/Empty';
 import { btn } from '../ui/btn';
@@ -129,6 +130,7 @@ export function App() {
           <Route path="/quizzes" element={<Quizzes />} />
           <Route path="/quizzes/new" element={<NewQuiz />} />
           <Route path="/quizzes/subjects" element={<Subjects />} />
+          <Route path="/quizzes/flagged" element={<Flagged />} />
           <Route path="/quizzes/results" element={<QuizHistory />} />
           <Route path="/quizzes/results/:takeId" element={<PastTakeResults />} />
           <Route path="/quizzes/:area/:sub" element={<Quizzes />} />
