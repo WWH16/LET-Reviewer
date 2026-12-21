@@ -388,6 +388,10 @@ legend {
   .rail a[aria-current] .num {
     color: inherit;
   }
+  /* On the open page's tinted row, its tile stands out on the card colour. */
+  .rail a[aria-current] .kn-icon-tile {
+    background: var(--surface);
+  }
 }
 @media (max-width: 900px) {
   .shows-rail > :not(nav),

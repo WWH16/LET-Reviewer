@@ -21,6 +21,7 @@ import { EMPTY_STATE, requestSync, syncAvailable, type SyncState } from '../../s
 import { SETTINGS_PAGES } from '../../app/nav';
 import { AsyncButton } from '../../ui/AsyncButton';
 import { Icon } from '../../ui/Icon';
+import { IconTile } from '../../ui/IconTile';
 import { SignOutButton } from './SignOutButton';
 import { SettingRow, SettingToggle } from '../../ui/SettingRow';
 
@@ -117,9 +118,12 @@ export function Settings() {
             {SETTINGS_PAGES.map((x) => (
               <li key={x.id}>
                 <Link to={`/settings/${x.id}`} aria-current={x === page || undefined}>
-                  <span className="rail-entry">
-                    {x.label}
-                    <span className="caption only-narrow">{x.line}</span>
+                  <span className="tiled">
+                    <IconTile icon={x.icon} tone={x.tone} />
+                    <span className="rail-entry">
+                      {x.label}
+                      <span className="caption only-narrow">{x.line}</span>
+                    </span>
                   </span>
                   <span className="only-narrow">
                     <Icon name="caret" />
@@ -253,7 +257,10 @@ export function Settings() {
 
           {/* Last and apart, in the destructive colour: the one action here that cannot be undone. */}
           <section className="tile danger-zone" aria-labelledby="set-danger">
-            <h2 id="set-danger">Danger zone</h2>
+            <div className="tiled">
+              <IconTile icon="alert" tone="low" />
+              <h2 id="set-danger">Danger zone</h2>
+            </div>
             <div>
               <SettingRow
                 label="Erase this device"

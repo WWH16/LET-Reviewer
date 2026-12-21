@@ -1,7 +1,8 @@
 import { Icon, type IconName } from './Icon';
 
 /**
- * A tile's colour says what a thing is, as on Home and on every screen: plum a quiz, olive a mock exam, coral the rest.
+ * A tile's colour: plum marks a quiz and olive a mock exam, as on Home. Anything else is coral,
+ * or, in a row of other things like the Settings pages, the three mixed so each stands apart.
  * `pass`, `low` and `none` say how it went instead, in the colours the scores use.
  */
 export type Tone = 'coral' | 'plum' | 'olive' | 'pass' | 'low' | 'none';

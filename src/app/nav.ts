@@ -1,6 +1,8 @@
 // The app's places, shared by the header, the jump menu and the Settings screens.
 
 import { syncAvailable } from '../sync/trigger';
+import type { IconName } from '../ui/Icon';
+import type { Tone } from '../ui/IconTile';
 
 export interface Place {
   to: string;
@@ -31,12 +33,15 @@ export interface SettingsPage {
   label: string;
   /** What is on the page, for the Settings list. */
   line: string;
+  /** Its icon tile in the Settings list. */
+  icon: IconName;
+  tone: Tone;
 }
 
 export const SETTINGS_PAGES: SettingsPage[] = [
-  { id: 'profile', label: 'Profile', line: 'Your name and avatar.' },
-  { id: 'exam', label: 'Exam', line: 'Level, major, exam date and the mock exam timer.' },
-  { id: 'reminder', label: 'Reminder', line: 'A daily study reminder in your calendar.' },
-  ...(syncAvailable ? [{ id: 'account', label: 'Account', line: 'Your sign-in, syncing, and deleting your account.' }] : []),
-  { id: 'data', label: 'Data', line: 'Back up, restore, sample answers, and erase this device.' },
+  { id: 'profile', label: 'Profile', line: 'Your name and avatar.', icon: 'user', tone: 'coral' },
+  { id: 'exam', label: 'Exam', line: 'Level, major, exam date and the mock exam timer.', icon: 'graduation', tone: 'plum' },
+  { id: 'reminder', label: 'Reminder', line: 'A daily study reminder in your calendar.', icon: 'bell', tone: 'olive' },
+  ...(syncAvailable ? [{ id: 'account', label: 'Account', line: 'Your sign-in, syncing, and deleting your account.', icon: 'cloud', tone: 'coral' } satisfies SettingsPage] : []),
+  { id: 'data', label: 'Data', line: 'Back up, restore, sample answers, and erase this device.', icon: 'database', tone: 'plum' },
 ];
