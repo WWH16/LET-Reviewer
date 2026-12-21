@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { useAnnounce } from '../../ui/Status';
@@ -12,6 +13,7 @@ import { loadDemoData } from '../../db/repo';
 import { AsyncButton } from '../../ui/AsyncButton';
 import { subareaName } from '../../domain/subjects';
 import { WeekChart } from './WeekChart';
+import { Select } from '../../ui/Select';
 
 const WEEKS = 8;
 const points = (n: number) => `${n} point${n === 1 ? '' : 's'}`;
@@ -32,6 +34,8 @@ const Meter = ({ value }: { value: number }) => (
 export function Progress() {
   const stats = useStats();
   const announce = useAnnounce();
+  // The chart's subject, as 'area/subarea'; empty for all subjects.
+  const [subject, setSubject] = useState('');
   if (!stats) return <Page title="Stats">{null}</Page>;
   const { attempts, qmap, settings, parts, days, today } = stats;
 
@@ -61,6 +65,15 @@ export function Progress() {
   const answers = [...days.values()].reduce((s, n) => s + n, 0);
   const thisWeek = [...days].filter(([d]) => d >= monday);
   const run = streak(days, today);
+
+  // The subjects you have answered, by part, for the chart's filter.
+  const answeredIn = new Set(
+    attempts
+      .map((a) => qmap.get(a.questionId))
+      .filter((q) => q !== undefined)
+      .map((q) => `${q.area}/${q.subarea}`),
+  );
+  const weeks = weeklyScores(attempts, qmap, today, WEEKS, subject ? (q) => `${q.area}/${q.subarea}` === subject : undefined);
 
   return (
     <Page title="Stats" wide>
@@ -98,8 +111,36 @@ export function Progress() {
 
       <div className="stats-main">
         <section className="tile" aria-labelledby="pr-weeks">
-          <h2 id="pr-weeks">Correct each week</h2>
-          <WeekChart weeks={weeklyScores(attempts, qmap, today, WEEKS)} />
+          <div className="spread">
+            <h2 id="pr-weeks">Correct each week</h2>
+            <label className="sr-only" htmlFor="pr-subject">
+              Subject
+            </label>
+            <Select id="pr-subject" value={subject} onChange={setSubject}>
+              <option value="">All subjects</option>
+              {levelParts.map((a) => {
+                const ids = [...answeredIn]
+                  .filter((k) => k.startsWith(`${a}/`))
+                  .sort((x, y) => subareaName(x.slice(a.length + 1)).localeCompare(subareaName(y.slice(a.length + 1))));
+                return (
+                  ids.length > 0 && (
+                    <optgroup key={a} label={PARTS[a].name}>
+                      {ids.map((k) => (
+                        <option key={k} value={k}>
+                          {subareaName(k.slice(a.length + 1))}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )
+                );
+              })}
+            </Select>
+          </div>
+          {weeks.some((w) => w.tally.total) ? (
+            <WeekChart weeks={weeks} />
+          ) : (
+            <p className="muted">No answers in this subject in the last {WEEKS} weeks.</p>
+          )}
         </section>
 
         <section className="tile" aria-labelledby="pr-subjects">
