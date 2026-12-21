@@ -1197,6 +1197,26 @@ kbd {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: var(--gap-card);
 }
+/* Quizzes: one field over every question, and each match as its stem (two lines at most) over where it is. */
+.quiz-search {
+  max-width: 26rem;
+}
+.search-hit {
+  display: grid;
+  gap: 0.15rem;
+  color: inherit;
+  text-decoration: none;
+}
+.search-stem {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: 500;
+}
+.search-hit:hover .search-stem {
+  text-decoration: underline;
+}
 
 /* ---------- Header ---------- */
 /* On phones the links take a row of their own under the name, as Kiln does on the narrowest screens. */

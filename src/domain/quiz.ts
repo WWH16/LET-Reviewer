@@ -73,3 +73,17 @@ export function nextQuiz<T extends { id: string }>(quizzes: readonly T[], takes:
   };
   return quizzes.reduce<T | undefined>((best, z) => (!best || takesSince(z) >= takesSince(best) ? z : best), undefined);
 }
+
+/** Lowercase and without accents, so "jose" finds "José". */
+const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** Questions with every word of the query, in any order, in their stem, choices, explanation or topic. Removed ones stay out. */
+export function searchQuestions(questions: Iterable<Question>, query: string): Question[] {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  return [...questions].filter((q) => {
+    if (q.deleted) return false;
+    const text = fold([q.stem, ...q.choices.map((c) => c.text), q.explanation, topicOf(q)].join('\n'));
+    return words.every((w) => text.includes(w));
+  });
+}

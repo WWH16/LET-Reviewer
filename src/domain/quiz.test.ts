@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { batchQuizId, groupQuizzes, newQuizId, nextQuiz, quizQuestionId, topicTag, upgradeQuestion } from './quiz';
+import { batchQuizId, groupQuizzes, newQuizId, nextQuiz, quizQuestionId, searchQuestions, topicTag, upgradeQuestion } from './quiz';
 import type { Question } from './types';
 
 const old = (over: Partial<Question> & { importBatchId?: string }) => ({ id: 'x', subarea: 'english', importBatchId: 'batch-2026-11-01T08:00:00.000Z', ...over }) as Question;
@@ -105,5 +105,25 @@ describe('nextQuiz', () => {
   });
   it('has nothing to offer without quizzes', () => {
     expect(nextQuiz([], [{ quizId: 'old' }])).toBeUndefined();
+  });
+});
+
+describe('searchQuestions', () => {
+  const sq = (id: string, over: Partial<Question> = {}) => ({ id, stem: '', choices: [], explanation: '', tags: [], deleted: false, ...over }) as Question;
+  it('finds every word in any order, in the stem, choices, explanation or topic, whatever the case and accents', () => {
+    const list = [
+      sq('stem', { stem: 'Who wrote Noli Me Tángere?' }),
+      sq('choice', { stem: 'Pick one.', choices: [{ key: 'A', text: 'José Rizal' }] }),
+      sq('why', { stem: 'Which one?', explanation: 'Bloom revised the taxonomy.' }),
+      sq('topic', { stem: 'Q?', tags: [topicTag('Assessment of learning')] }),
+      sq('gone', { stem: 'Noli me tangere again', deleted: true }),
+    ];
+    const ids = (query: string) => searchQuestions(list, query).map((q) => q.id);
+    expect(ids('tangere noli')).toEqual(['stem']);
+    expect(ids('jose')).toEqual(['choice']);
+    expect(ids('BLOOM taxonomy')).toEqual(['why']);
+    expect(ids('assessment')).toEqual(['topic']);
+    expect(ids('rizal bloom')).toEqual([]);
+    expect(ids('  ')).toEqual([]);
   });
 });
