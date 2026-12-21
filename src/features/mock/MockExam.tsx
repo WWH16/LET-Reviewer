@@ -14,6 +14,7 @@ import { PARTS } from '../../domain/let-config';
 import { KEYS, type Key, type MockExam as Exam, type Question } from '../../domain/types';
 import { btn } from '../../ui/btn';
 import { Empty } from '../../ui/Empty';
+import { FullScreenButton } from '../../ui/FullScreenButton';
 import { requestSync } from '../../sync/trigger';
 
 const MILESTONES = [30, 10, 5, 1];
@@ -421,7 +422,7 @@ export function MockExam() {
 
   return (
     <Page title={`${exam.label}, ${PARTS[exam.part].name}`} wide>
-      {/* One row: time, the count, the jumps and Submit. Where the sheet does not fit beside the booklet, a button with the
+      {/* One row: time, the count, the jumps, full screen and Submit. Where the sheet does not fit beside the booklet, a button with the
         count opens it as a drawer, with the jumps in it. */}
       <div className="exam-bar no-print">
         <Clock exam={exam} elapsed={elapsed as MutableRefObject<number>} onTimeUp={onTimeUp} />
@@ -445,6 +446,7 @@ export function MockExam() {
         </button>
         <span className="exam-bar-actions">
           <span className="row exam-wide">{jumps}</span>
+          <FullScreenButton />
           <button type="button" className={btn.primary} onClick={() => setConfirm(true)} aria-keyshortcuts={settings.shortcuts ? 'Control+Enter' : undefined}>
             Submit
           </button>

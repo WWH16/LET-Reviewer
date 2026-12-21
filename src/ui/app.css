@@ -2069,6 +2069,9 @@ textarea.edit-stem {
   .exam-bar .kn-btn {
     min-height: var(--size-control-sm);
   }
+  .exam-bar .icon-btn {
+    width: var(--size-control-sm);
+  }
 }
 .exam-bar-actions {
   display: flex;
