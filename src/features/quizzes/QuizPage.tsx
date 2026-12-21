@@ -17,13 +17,15 @@ import { ScoreChips } from './ScoreChips';
 
 type Timer = 'none' | 'pace' | 'other';
 
-/** One quiz: a card to start it, timed or not, then its questions, the ones missed most first. */
+/** One quiz: a card to start it, timed or not and checked as she goes or at the end, then its questions, the ones missed most first. */
 export function QuizPage() {
   const { id = '' } = useParams();
   const data = useQuizzes();
   const [confirm, setConfirm] = useState(false);
   const [timer, setTimer] = useState<Timer>('none');
   const [minutes, setMinutes] = useState('');
+  /** Right and wrong only on the results, as in the LET itself. */
+  const [atEnd, setAtEnd] = useState(false);
   const navigate = useNavigate();
   const announce = useAnnounce();
   if (!data) return <Page title="Quiz">{null}</Page>;
@@ -58,7 +60,7 @@ export function QuizPage() {
 
   const start = (only?: 'missed') => {
     const min = timer === 'other' ? Math.max(1, Math.round(Number(minutes)) || pace) : pace;
-    navigate(`/session?mode=quiz&quiz=${encodeURIComponent(z.id)}${only ? `&only=${only}` : ''}${timer === 'none' ? '' : `&timed=1&min=${min}`}`);
+    navigate(`/session?mode=quiz&quiz=${encodeURIComponent(z.id)}${only ? `&only=${only}` : ''}${timer === 'none' ? '' : `&timed=1&min=${min}`}${atEnd ? '&answers=end' : ''}`);
   };
 
   return (
@@ -112,6 +114,20 @@ export function QuizPage() {
                 minutes
               </label>
             )}
+          </div>
+          <div className="row">
+            <div className="kn-segmented" role="group" aria-label="When to check answers">
+              {(
+                [
+                  [false, 'Check each answer'],
+                  [true, 'Check at the end'],
+                ] as const
+              ).map(([end, text]) => (
+                <button key={text} type="button" aria-pressed={atEnd === end} onClick={() => setAtEnd(end)}>
+                  {text}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="row">
             <button type="submit" className={btn.primary}>
