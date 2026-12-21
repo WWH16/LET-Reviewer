@@ -126,4 +126,15 @@ describe('searchQuestions', () => {
     expect(ids('rizal bloom')).toEqual([]);
     expect(ids('  ')).toEqual([]);
   });
+  it('matches a number only as a whole number, so 5 is not found in 52', () => {
+    const list = [
+      sq('part', { stem: 'What is 13 times 4?', choices: [{ key: 'A', text: '53' }, { key: 'B', text: '52' }] }),
+      sq('whole', { stem: 'What is 3 times 5?' }),
+    ];
+    expect(searchQuestions(list, 'times 5').map((q) => q.id)).toEqual(['whole']);
+  });
+  it('lists questions with the words in that order in their stem first', () => {
+    const list = [sq('apart', { stem: 'What is 5 times 4?' }), sq('in order', { stem: 'What is 4\ntimes 5?' })];
+    expect(searchQuestions(list, 'Times 5').map((q) => q.id)).toEqual(['in order', 'apart']);
+  });
 });

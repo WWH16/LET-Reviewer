@@ -77,13 +77,32 @@ export function nextQuiz<T extends { id: string }>(quizzes: readonly T[], takes:
 /** Lowercase and without accents, so "jose" finds "José". */
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-/** Questions with every word of the query, in any order, in their stem, choices, explanation or topic. Removed ones stay out. */
+const isDigit = (c = '') => c >= '0' && c <= '9';
+
+/** Whether `text` has `words`, where a number never matches part of a longer one: "5" is not in "52". */
+function has(text: string, words: string): boolean {
+  for (let i = text.indexOf(words); i >= 0; i = text.indexOf(words, i + 1)) {
+    const cutBefore = isDigit(words[0]) && isDigit(text[i - 1]);
+    const cutAfter = isDigit(words.at(-1)) && isDigit(text[i + words.length]);
+    if (!cutBefore && !cutAfter) return true;
+  }
+  return false;
+}
+
+/**
+ * Questions with every word of the query, in any order, in their stem, choices, explanation or topic. Those with the
+ * words in the query's order in their stem come first. Removed ones stay out.
+ */
 export function searchQuestions(questions: Iterable<Question>, query: string): Question[] {
   const words = fold(query).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
-  return [...questions].filter((q) => {
-    if (q.deleted) return false;
+  const inOrder: Question[] = [];
+  const rest: Question[] = [];
+  for (const q of questions) {
+    if (q.deleted) continue;
     const text = fold([q.stem, ...q.choices.map((c) => c.text), q.explanation, topicOf(q)].join('\n'));
-    return words.every((w) => text.includes(w));
-  });
+    if (!words.every((w) => has(text, w))) continue;
+    (has(fold(q.stem).replace(/\s+/g, ' '), words.join(' ')) ? inOrder : rest).push(q);
+  }
+  return [...inOrder, ...rest];
 }
