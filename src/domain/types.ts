@@ -69,6 +69,8 @@ export interface QuizTake {
   timed: boolean;
   /** The time she set for a timed take, in ms. Absent: the real LET pace per item. */
   limitMs?: number;
+  /** Right and wrong wait for the results, as in the LET itself, instead of showing after each question. */
+  answersAtEnd?: boolean;
   /** Question ids in this take's shuffled order. */
   items: string[];
   /** Each question's shown choice order, as original keys. */

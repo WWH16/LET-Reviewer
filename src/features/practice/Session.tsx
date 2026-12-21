@@ -33,6 +33,7 @@ const mmss = (ms: number) => {
 /**
  * One take of a quiz. The take is saved as she answers, so leaving midway keeps her place: Unfinished lists it
  * and Continue (`&take=`) picks up at the next unanswered question. Finishing or ending the take clears it.
+ * `&answers=end` keeps right and wrong for the results, as the LET does, and the take remembers it.
  *
  * `mode=review` asks the missed questions due again, and `mode=flagged` the flagged ones, from every subject. Neither
  * is saved as a take, and their answers belong to no take: what is due or flagged comes from the questions and
@@ -100,6 +101,7 @@ export function Session() {
           quizId,
           timed: params.get('timed') === '1',
           ...(Number(params.get('min')) > 0 && { limitMs: Number(params.get('min')) * 60000 }),
+          ...(params.get('answers') === 'end' && { answersAtEnd: true }),
           items,
           orders: Object.fromEntries(items.map((id) => [id, choiceOrder(qmap.get(id)!)])),
           results: [],
@@ -128,6 +130,8 @@ export function Session() {
   const items = take?.items ?? null;
   const results: TakeResult[] = take?.results ?? [];
   const timed = !!take?.timed;
+  /** Right and wrong wait for the results: no verdict and no running score on the way. */
+  const atEnd = !!take?.answersAtEnd;
   const limitMs = !timed || !items || !qmap ? 0 : (take?.limitMs ?? items.reduce((s, id) => s + paceMs(qmap.get(id)!.area), 0));
   const leftMs = limitMs - (now - startedAt);
   useEffect(() => {
@@ -300,6 +304,8 @@ export function Session() {
       ...(!mixed && { takeId: take.id }),
     });
     if (!mixed) await saveTake(saved);
+    // Saved, so on at once, with nothing shown about this one.
+    if (atEnd) next();
   };
   const next = () => {
     if (isLast) return setDone(true);
@@ -328,8 +334,8 @@ export function Session() {
       setChosen(key);
     } else if (e.key === 'Enter' && t.tagName !== 'BUTTON' && t.tagName !== 'A') {
       e.preventDefault();
-      if (checked) next();
-      else check();
+      if (!checked) check();
+      else if (!atEnd) next();
     }
   };
   keyHandler.current = onKeyDown;
@@ -365,7 +371,7 @@ export function Session() {
                 <Icon name="timer" /> {mmss(leftMs)}
               </span>
             )}
-            <span>Score {results.filter((r) => r.correct).length}</span>
+            {!atEnd && <span>Score {results.filter((r) => r.correct).length}</span>}
           </strong>
           {items.length > 1 && (
             <div className="kn-game-progress" aria-hidden="true" style={{ gap: items.length > 30 ? 1 : undefined }}>
@@ -393,7 +399,7 @@ export function Session() {
             value={chosen}
             describedBy={needChoice && !chosen ? 'need-choice' : undefined}
             onChange={(k) => (setChosen(k as Key), setNeedChoice(false))}
-            locked={checked}
+            locked={checked && !atEnd}
             correct={q.answer}
             eliminated={eliminated}
             onToggleEliminate={(k) =>
@@ -408,7 +414,7 @@ export function Session() {
 
           {/* The foot of the question, always in sight: what the check says, then the button. */}
           <div className="quiz-actions">
-            {checked && (
+            {checked && !atEnd && (
               <div className="kn-game-feedback" data-outcome={correct ? 'correct' : undefined}>
                 <h3 ref={fbHeading} tabIndex={-1}>
                   <Icon name={correct ? 'check' : 'cross'} />
@@ -425,14 +431,14 @@ export function Session() {
               </p>
             )}
             <div className="kn-game-actions">
-              {checked ? (
+              {checked && !atEnd ? (
                 <button type="button" className={btn.primary} onClick={next} aria-keyshortcuts={settings.shortcuts ? 'Enter' : undefined}>
                   {isLast ? 'See results' : 'Next question'}
                   {settings.shortcuts && <kbd className="kbd-inline" aria-hidden="true">Enter</kbd>}
                 </button>
               ) : (
                 <button type="button" className={btn.primary} onClick={check} aria-keyshortcuts={settings.shortcuts ? 'Enter' : undefined}>
-                  Check answer
+                  {atEnd ? (isLast ? 'See results' : 'Next question') : 'Check answer'}
                   {settings.shortcuts && <kbd className="kbd-inline" aria-hidden="true">Enter</kbd>}
                 </button>
               )}
@@ -442,6 +448,7 @@ export function Session() {
 
         {i === 0 && !checked && (
           <div className="stack-sm caption quiz-tips">
+            {atEnd && <p>Right and wrong show on your results, after the last question.</p>}
             <p>
               The <Icon name="strike" />
               <span className="sr-only">Eliminate</span> button on a choice crosses it out while you think.
@@ -452,7 +459,7 @@ export function Session() {
             </p>
             {settings.shortcuts && (
               <p className="kbd-hint">
-                <kbd>A</kbd> to <kbd>D</kbd> or <kbd>1</kbd> to <kbd>4</kbd> choose. <kbd>Enter</kbd> checks, then goes next.
+                <kbd>A</kbd> to <kbd>D</kbd> or <kbd>1</kbd> to <kbd>4</kbd> choose. <kbd>Enter</kbd> {atEnd ? 'goes to the next question' : 'checks, then goes next'}.
               </p>
             )}
           </div>
