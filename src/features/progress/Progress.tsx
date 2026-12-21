@@ -1,34 +1,44 @@
 import { Link } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { useAnnounce } from '../../ui/Status';
-import { LEVEL_WEIGHTS, PARTS, partsFor } from '../../domain/let-config';
-import { examScore, pct, recentByArea, weakestSubjects } from '../../domain/scoring';
-import { useExams } from '../../db/hooks';
-import { useQuizzes } from '../quizzes/useQuizzes';
-import { AttemptTable, type AttemptRow } from '../../ui/AttemptTable';
+import { PARTS, PASSING_AVERAGE, partsFor } from '../../domain/let-config';
+import { pct, recentByArea, weakestSubjects, weekOf, weeklyScores } from '../../domain/scoring';
+import { streak } from '../../domain/dates';
 import { useStats } from './useStats';
 import { btn } from '../../ui/btn';
-import { Gauge, scoreTone } from '../../ui/Gauge';
+import { scoreTone } from '../../ui/Gauge';
 import { Empty } from '../../ui/Empty';
 import { loadDemoData } from '../../db/repo';
 import { AsyncButton } from '../../ui/AsyncButton';
 import { subareaName } from '../../domain/subjects';
-import { StreakCard } from './StreakCard';
+import { WeekChart } from './WeekChart';
 
-const fmt = (p: number | null) => (p === null ? 'No answers' : `${Math.round(p)}%`);
+const WEEKS = 8;
+const points = (n: number) => `${n} point${n === 1 ? '' : 's'}`;
+/** How far a score is from the passing average, in points. */
+const toPassing = (p: number) => {
+  const d = Math.round(p) - PASSING_AVERAGE;
+  return d === 0 ? `At ${PASSING_AVERAGE}%` : d < 0 ? `${points(-d)} to ${PASSING_AVERAGE}%` : `${points(d)} over ${PASSING_AVERAGE}%`;
+};
 
+/** A score as a bar, with a mark at the passing average. */
+const Meter = ({ value }: { value: number }) => (
+  <span className={`meter ${scoreTone(value)}`} aria-hidden="true">
+    <i style={{ width: `${value}%` }} />
+  </span>
+);
+
+/** Four numbers, the score each week, and every subject from weakest up: all on one screen. */
 export function Progress() {
   const stats = useStats();
-  const exams = useExams();
-  const quizData = useQuizzes();
   const announce = useAnnounce();
-  if (!stats || !exams || !quizData) return <Page title="Stats">{null}</Page>;
-  const { attempts, qmap, settings, parts, days, today, todayAttempts, todayCorrect } = stats;
+  if (!stats) return <Page title="Stats">{null}</Page>;
+  const { attempts, qmap, settings, parts, days, today } = stats;
 
   if (!attempts.length)
     return (
       <Page title="Stats">
-        <Empty icon="stats" title="No answers yet" text="Your score, each subject and your weakest subjects show here after your first answers.">
+        <Empty icon="stats" title="No answers yet" text="Your score each week and each subject show here after your first answers.">
           <Link className={btn.primary} to="/quizzes">
             Take a quiz
           </Link>
@@ -39,146 +49,82 @@ export function Progress() {
       </Page>
     );
 
-  // Subjects over the same recent window as each part's figure, so a part's subjects add up to its figure.
-  const recentAttempts = [...recentByArea(attempts, qmap).values()].flat();
-  const bySubject = weakestSubjects(recentAttempts, qmap);
-
+  // The score: each part's last 150 answers together, the same window as the rating and the subjects below.
   const levelParts = partsFor(settings.level);
-
-  // The ring: accuracy over each part's recent window, all parts together.
   const recent = levelParts.map((a) => parts[a]).filter((v) => v !== undefined);
-  const answered = recent.reduce((s, v) => s + v!.total, 0);
-  const right = Math.round(recent.reduce((s, v) => s + (v!.pct * v!.total) / 100, 0));
+  const answered = recent.reduce((s, v) => s + v.total, 0);
+  const right = Math.round(recent.reduce((s, v) => s + (v.pct * v.total) / 100, 0));
+  const score = answered ? (right / answered) * 100 : null;
+  const bySubject = weakestSubjects([...recentByArea(attempts, qmap).values()].flat(), qmap);
 
-  // Recent activity, as Pocket Prep's Stats keeps its study activity: the latest quiz takes and mocks together.
-  const quizName = (id: string) => {
-    const z = quizData.quizzes.find((x) => x.id === id);
-    return z ? `${subareaName(z.subarea)}, ${z.name}` : 'Removed quiz';
-  };
-  const recentRows: AttemptRow[] = [
-    ...quizData.takes.map((t) => ({
-      key: t.id,
-      to: `/quizzes/results/${encodeURIComponent(t.id)}`,
-      name: quizName(t.quizId),
-      note: 'quiz',
-      at: t.at,
-      correct: t.correct,
-      total: t.total,
-      pct: t.total ? (t.correct / t.total) * 100 : 0,
-    })),
-    ...exams
-      .filter((e) => e.status === 'graded')
-      .map((e) => {
-        const sc = examScore(e, qmap);
-        return { key: e.id, to: `/mock/${e.id}/results`, name: e.label, note: `mock exam · ${PARTS[e.part].name}`, at: e.submittedAt ?? e.updatedAt, correct: sc.correct, total: sc.total, pct: sc.pct };
-      }),
-  ]
-    .sort((a, b) => (a.at < b.at ? 1 : -1))
-    .slice(0, 5);
+  const monday = weekOf(today);
+  const answers = [...days.values()].reduce((s, n) => s + n, 0);
+  const thisWeek = [...days].filter(([d]) => d >= monday);
+  const run = streak(days, today);
 
   return (
     <Page title="Stats" wide>
-      <div className="bento">
-        {/* One ring for how often you are right, and the counts behind it. */}
-        <section className="tile summary-strip stats-strip" aria-label="Your score">
-          <Gauge pct={answered ? (right / answered) * 100 : null} label="correct" />
-          <div className="stack">
-            <div>
-              <p className="stats-count">
-                <span className="num">{right}</span> of <span className="num">{answered}</span> answered correctly
-              </p>
-              <p className="caption">From your last 150 answers in each part.</p>
-            </div>
-            <dl className="stat-row">
-              <div>
-                <dt>Answers</dt>
-                <dd className="num">{attempts.length}</dd>
-              </div>
-              <div>
-                <dt>Study days</dt>
-                <dd className="num">{days.size}</dd>
-              </div>
-            </dl>
-          </div>
+      <div className="stats-kpis">
+        <section className="tile stat-kpi" aria-labelledby="kpi-correct">
+          <h2 id="kpi-correct" className="stat-label">
+            Correct
+          </h2>
+          <p className="figure num">{score === null ? '–' : `${Math.round(score)}%`}</p>
+          {score !== null && <Meter value={score} />}
+          <p className="caption">{score === null ? 'No scored answers yet' : toPassing(score)}</p>
+        </section>
+        <section className="tile stat-kpi" aria-labelledby="kpi-answers">
+          <h2 id="kpi-answers" className="stat-label">
+            Answers
+          </h2>
+          <p className="figure num">{answers}</p>
+          <p className="caption">{thisWeek.reduce((s, [, n]) => s + n, 0)} this week</p>
+        </section>
+        <section className="tile stat-kpi" aria-labelledby="kpi-days">
+          <h2 id="kpi-days" className="stat-label">
+            Study days
+          </h2>
+          <p className="figure num">{days.size}</p>
+          <p className="caption">{thisWeek.length} this week</p>
+        </section>
+        <section className="tile stat-kpi" aria-labelledby="kpi-streak">
+          <h2 id="kpi-streak" className="stat-label">
+            Week streak
+          </h2>
+          <p className="figure num">{run}</p>
+          <p className="caption">{run === 1 ? 'Day' : 'Days'} in a row</p>
+        </section>
+      </div>
+
+      <div className="stats-main">
+        <section className="tile" aria-labelledby="pr-weeks">
+          <h2 id="pr-weeks">Correct each week</h2>
+          <WeekChart weeks={weeklyScores(attempts, qmap, today, WEEKS)} />
         </section>
 
-        {/* Two tiles that read as one: each part's figure on the left, every subject behind it on the right, weakest
-            first, each row opening that subject's quizzes. */}
-        <section className="tile span-3" aria-labelledby="pr-subjects">
-          <h2 id="pr-subjects">By part</h2>
-          <ul className="list">
-            {levelParts.map((a) => {
-              const p = parts[a]?.pct ?? null;
-              const n = parts[a]?.total ?? 0;
-              return (
-                <li key={a} className="stack-sm">
-                  <div className="spread">
-                    <span className="setting-name">{PARTS[a].name}</span>
-                    <span className={`num attempts-pct ${p === null ? '' : scoreTone(p)}`}>{fmt(p)}</span>
-                  </div>
-                  <div className="kn-progress kn-progress--block">
-                    <progress value={p ?? 0} max={100} aria-hidden="true" />
-                    {n ? `${Math.round(((p ?? 0) * n) / 100)} of your last ${n} correct` : 'No answers yet'} ·{' '}
-                    {Math.round(LEVEL_WEIGHTS[settings.level][a]! * 100)}% of your rating
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        <section className="tile span-3" aria-labelledby="pr-weak">
-          <h2 id="pr-weak">By subject, weakest first</h2>
+        <section className="tile" aria-labelledby="pr-subjects">
+          <h2 id="pr-subjects">By subject</h2>
           {bySubject.length === 0 ? (
-            <p className="muted">Subjects appear here after 3 or more answers each.</p>
+            <p className="muted">Subjects show here after 3 or more answers each.</p>
           ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Subject</th>
-                  <th scope="col" className="num">
-                    Answers
-                  </th>
-                  <th scope="col" className="num">
-                    Accuracy
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {/* Each row opens that subject's quizzes. */}
-                {bySubject.map((w) => {
-                  const p = pct(w.tally)!;
-                  return (
-                    <tr key={`${w.area}-${w.subarea}`}>
-                      <th scope="row">
-                        <Link to={`/quizzes/${w.area}/${w.subarea}`}>{subareaName(w.subarea)}</Link>
-                        <span className="caption">{PARTS[w.area].name}</span>
-                      </th>
-                      <td className="num">{w.tally.total}</td>
-                      <td className={`num attempts-pct ${scoreTone(p)}`}>{fmt(p)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <ul className="stat-rows list-plain">
+              {bySubject.map((w) => {
+                const p = pct(w.tally)!;
+                return (
+                  <li key={`${w.area}-${w.subarea}`}>
+                    <div className="spread">
+                      <Link to={`/quizzes/${w.area}/${w.subarea}`} data-tip={PARTS[w.area].name}>
+                        {subareaName(w.subarea)}
+                      </Link>
+                      <span className={`num attempts-pct ${scoreTone(p)}`}>{Math.round(p)}%</span>
+                    </div>
+                    <Meter value={p} />
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </section>
-
-        {/* Study days: the streak, and the Year and Month views of every day with answers. */}
-        <StreakCard days={days} today={today} todayCount={todayAttempts.length} todayCorrect={todayCorrect} />
-
-        {recentRows.length > 0 && (
-          <section className="tile" aria-labelledby="pr-recent">
-            <div className="spread">
-              <h2 id="pr-recent">Recent activity</h2>
-              <span className="row">
-                {quizData.takes.length > 0 && <Link to="/quizzes/results">All quiz results</Link>}
-                {exams.some((e) => e.status === 'graded') && <Link to="/mock/results">All mock results</Link>}
-              </span>
-            </div>
-            <AttemptTable nameHead="Quiz or exam" rows={recentRows} />
-          </section>
-        )}
       </div>
     </Page>
   );

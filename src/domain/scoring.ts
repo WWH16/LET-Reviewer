@@ -3,6 +3,7 @@
 import { LEVEL_WEIGHTS, PART_FLOOR, PASSING_AVERAGE } from './let-config';
 import { shown } from './choices';
 import { DEMO_PREFIX } from './demo';
+import { addDays, dayKey, parseDay } from './dates';
 import type { Area, Attempt, Level, MockExam, Question } from './types';
 
 /** Item i of an exam as it was shown, with the exam's choice order. */
@@ -211,4 +212,28 @@ export function weakestSubjects(
       const [area, subarea] = k.split('/') as [Area, string];
       return { area, subarea, tally };
     });
+}
+
+/** The Monday a day's week starts on. */
+export const weekOf = (day: string) => addDays(day, -((parseDay(day).getDay() + 6) % 7));
+
+/** Right and answered in each of the last `weeks` weeks (Monday to Sunday), oldest first. `keep` picks the questions. */
+export function weeklyScores(
+  attempts: readonly Attempt[],
+  questions: ReadonlyMap<string, Question>,
+  today: string,
+  weeks: number,
+  keep: (q: Question) => boolean = () => true,
+): { week: string; tally: Tally }[] {
+  const out = Array.from({ length: weeks }, (_, i) => ({ week: addDays(weekOf(today), -7 * (weeks - 1 - i)), tally: { correct: 0, total: 0 } }));
+  const at = new Map(out.map((w) => [w.week, w.tally]));
+  for (const a of attempts) {
+    const q = questions.get(a.questionId);
+    const ok = isCorrect(a, q);
+    const t = ok === null || !keep(q!) ? undefined : at.get(weekOf(dayKey(a.at)));
+    if (!t) continue;
+    t.total++;
+    if (ok) t.correct++;
+  }
+  return out;
 }

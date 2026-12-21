@@ -3,10 +3,10 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parsePasted, previewImport, previewQuiz, validateItem } from './validate';
 import { examLabel } from './ids';
-import { dayKey, heatWeeks, monthWeeks, streak, studyDays } from './dates';
+import { dayKey, streak, studyDays } from './dates';
 import { drawMock, quotas } from './examDraw';
 import { PARTS } from './let-config';
-import { lastResults, missCounts, projectedRating, recentByArea, recentPartScores, tallyBy, weakestSubjects } from './scoring';
+import { lastResults, missCounts, projectedRating, recentByArea, recentPartScores, tallyBy, weakestSubjects, weeklyScores } from './scoring';
 import type { Attempt, Question } from './types';
 import sample from './sample-questions.json';
 
@@ -172,25 +172,7 @@ describe('days and streaks', () => {
     expect(streak(new Set(days), '2026-11-16')).toBe(2);
     expect(streak(new Set(days), '2026-11-17')).toBe(0);
   });
-  it('lays the activity grid out in Sunday-first weeks that stop at today', () => {
-    // 2026-11-16 is a Monday: this week holds Sunday and Monday only.
-    const weeks = heatWeeks(new Map([['2026-11-16', 12], ['2026-11-08', 150]]), '2026-11-16', 3);
-    expect(weeks.map((w) => w.length)).toEqual([7, 7, 2]);
-    expect(weeks[0][0].day).toBe('2026-11-01');
-    expect(weeks[1][0]).toEqual({ day: '2026-11-08', count: 150, level: 4 });
-    expect(weeks[2][1]).toEqual({ day: '2026-11-16', count: 12, level: 2 });
-    expect(weeks[2][0].level).toBe(0);
-  });
-  it('lays a month out in Sunday-first weeks with blanks around it', () => {
-    // November 2026 starts on a Sunday and has 30 days: five weeks, the last holding the 29th and 30th.
-    const nov = monthWeeks(2026, 10);
-    expect(nov).toHaveLength(5);
-    expect(nov[0][0]).toBe('2026-11-01');
-    expect(nov[4].filter(Boolean)).toEqual(['2026-11-29', '2026-11-30']);
-    // February 2026 starts on a Sunday and fills exactly four weeks; December 2026 starts on a Tuesday.
-    expect(monthWeeks(2026, 1)).toHaveLength(4);
-    expect(monthWeeks(2026, 11)[0].slice(0, 3)).toEqual([null, null, '2026-12-01']);
-  });
+
 });
 
 describe('exam draw', () => {
@@ -310,5 +292,28 @@ describe('weakestSubjects', () => {
       ['facilitating-learning', 1],
       ['assessment-of-learning', 3],
     ]);
+  });
+});
+
+describe('weeklyScores', () => {
+  it('scores each week from Monday, oldest first, for the subjects asked', () => {
+    const gen = q({ area: 'GenEd', subarea: 'Science', stem: 'Gen?' });
+    const prof = q({ stem: 'Prof?' });
+    const qmap = new Map([gen, prof].map((x) => [x.id, x]));
+    const att = (questionId: string, at: string, chosen: Attempt['chosen']): Attempt => ({ id: at + questionId, questionId, chosen, ms: 1, mode: 'quiz', at });
+    const attempts = [
+      att(gen.id, '2026-12-15T12:00:00', 'B'), // this week, right
+      att(gen.id, '2026-12-14T08:00:00', 'A'), // this week (Monday), wrong
+      att(prof.id, '2026-12-15T12:00:00', 'A'), // another part, left out by the filter
+      att(gen.id, '2026-12-01T12:00:00', 'B'), // two weeks ago, right
+      att(gen.id, '2026-11-29T12:00:00', 'B'), // a Sunday before the first week
+    ];
+    const weeks = weeklyScores(attempts, qmap, '2026-12-16', 3, (x) => x.area === 'GenEd');
+    expect(weeks).toEqual([
+      { week: '2026-11-30', tally: { correct: 1, total: 1 } },
+      { week: '2026-12-07', tally: { correct: 0, total: 0 } },
+      { week: '2026-12-14', tally: { correct: 1, total: 2 } },
+    ]);
+    expect(weeklyScores(attempts, qmap, '2026-12-16', 1)[0].tally).toEqual({ correct: 1, total: 3 });
   });
 });

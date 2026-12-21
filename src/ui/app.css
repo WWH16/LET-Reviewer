@@ -1513,102 +1513,6 @@ kbd {
 .streak-figure .figure {
   color: var(--ink);
 }
-.heat {
-  --cell: 0.8rem;
-  display: flex;
-  justify-content: flex-end;
-  gap: 3px;
-  overflow: hidden;
-}
-.heat-week {
-  display: grid;
-  flex: none;
-  grid-template-rows: 1rem;
-  grid-auto-rows: var(--cell);
-  gap: 3px;
-  width: var(--cell);
-}
-.heat-month {
-  width: 0;
-  color: var(--ink-muted);
-  font: 500 0.68rem/1rem var(--font-mono);
-  white-space: nowrap;
-}
-.heat-day {
-  width: 0.8rem;
-  height: 0.8rem;
-  border-radius: 3px;
-}
-[data-level='0'] {
-  background: var(--heat-0);
-}
-[data-level='1'] {
-  background: var(--heat-1);
-}
-[data-level='2'] {
-  background: var(--heat-2);
-}
-[data-level='3'] {
-  background: var(--heat-3);
-}
-[data-level='4'] {
-  background: var(--heat-4);
-}
-.heat-legend {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 3px;
-  color: var(--ink-muted);
-  font: 500 0.68rem/1rem var(--font-mono);
-}
-.heat-legend .heat-day:first-of-type {
-  margin-left: 0.4em;
-}
-.heat-legend .heat-day:last-of-type {
-  margin-right: 0.4em;
-}
-.cal {
-  display: grid;
-  gap: 0.5rem;
-  max-width: 24rem;
-}
-.cal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.cal-head h3 {
-  font-size: 1rem;
-}
-.flip {
-  display: inline-flex;
-  rotate: 180deg;
-}
-.cal-grid {
-  table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 3px;
-}
-.cal-grid :is(th, td) {
-  padding: 0;
-  border: 0;
-  text-align: center;
-}
-.cal-grid td {
-  height: 1.9rem;
-  border-radius: var(--radius-sm);
-  font: 500 0.75rem var(--font-mono);
-}
-.cal-grid td[data-level='4'] {
-  color: var(--on-accent);
-}
-.cal-grid td.is-today {
-  box-shadow: inset 0 0 0 2px var(--ink);
-}
-.cal-grid td.is-later {
-  color: var(--ink-disabled);
-}
 
 /* ---------- Sign in ---------- */
 /* One card in the middle, the name above it. */
@@ -2325,15 +2229,89 @@ summary {
 }
 
 /* ---------- Stats ---------- */
-.stats-strip {
-  justify-content: flex-start;
+/* Four numbers, then the score each week beside every subject. */
+.stats-kpis,
+.stats-main {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--gap-card);
 }
-.stats-strip > .gauge {
-  flex: none;
+.stats-main {
+  grid-template-columns: minmax(0, 1fr);
 }
-.stats-count {
-  font: 750 var(--type-card) / 1.2 var(--font-display);
-  letter-spacing: -0.035em;
+@media (min-width: 900px) {
+  .stats-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .stats-main {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  }
+}
+.stats-kpis > .tile {
+  gap: 0.4rem;
+  height: 100%;
+}
+.tile .stat-label {
+  margin: 0;
+  color: var(--ink-muted);
+  font: 500 var(--type-note) / 1.4 var(--font-sans);
+  letter-spacing: 0;
+}
+.stats-kpis p {
+  margin: 0;
+}
+/* A score as a bar, with the passing average marked in ink. */
+.meter {
+  position: relative;
+  display: block;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--track);
+}
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--game-hint-bar);
+}
+.meter.is-pass i {
+  background: var(--success);
+}
+.meter.is-low i {
+  background: var(--danger);
+}
+.meter::after {
+  content: '';
+  position: absolute;
+  left: 75%;
+  top: -0.2rem;
+  bottom: -0.2rem;
+  width: 2px;
+  background: var(--ink);
+}
+.stat-rows {
+  display: grid;
+  gap: 0.95rem;
+}
+.stat-rows li {
+  display: grid;
+  gap: 0.4rem;
+}
+.stat-rows a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.stat-rows a:hover {
+  text-decoration: underline;
+}
+.week-chart li {
+  position: relative;
+  border-radius: var(--radius-sm);
+}
+.week-chart li:hover {
+  background: color-mix(in srgb, var(--surface-sunken) 60%, transparent);
 }
 .gauge {
   position: relative;
