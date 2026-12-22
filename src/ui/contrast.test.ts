@@ -90,6 +90,12 @@ describe.each(Object.entries(themes))('%s theme', (_, t) => {
     expect(ratio(t[edge], t[bg])).toBeGreaterThanOrEqual(3);
   });
 
+  // The same for other edges and lines that say something: a step, a day, a box to type in, a bubble, a color, the scores.
+  it.each(['.progress-mark', '.day-dot', '.otp-box', '.bubble', '.swatch > span', '.score-plot polyline'])('the edge of %s', (rule) => {
+    const drawn = new RegExp(`\\n${rule} \\{[^}]*?\\b(?:border|box-shadow|stroke): [^;]*var\\(--([\\w-]+)\\);`).exec(read('./app.css'))?.[1] ?? '';
+    for (const bg of ['surface-raised', 'surface', 'surface-alt']) expect(ratio(t[drawn], t[bg]), `${drawn} on ${bg}`).toBeGreaterThanOrEqual(3);
+  });
+
   // The streak calendar sets day numbers in ink on each shade, and in on-accent on the fullest one.
   const shades = [...read('./app.css').matchAll(/--heat-[123]: color-mix\(in srgb, var\(--accent\) (\d+)%, var\(--surface\)\)/g)].map((m) => Number(m[1]));
   it('day numbers on the study-day shades', () => {
