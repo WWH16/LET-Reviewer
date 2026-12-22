@@ -3,7 +3,7 @@ import { Page } from '../../ui/Page';
 import { Empty } from '../../ui/Empty';
 import { AttemptHistory } from '../../ui/AttemptTable';
 import { btn } from '../../ui/btn';
-import { useExams, useQuestionMap } from '../../db/hooks';
+import { useExams, useQuestionMap, useSettings } from '../../db/hooks';
 import { PARTS } from '../../domain/let-config';
 import { examScore } from '../../domain/scoring';
 
@@ -11,7 +11,8 @@ import { examScore } from '../../domain/scoring';
 export function MockHistory() {
   const exams = useExams();
   const qmap = useQuestionMap();
-  if (!exams || !qmap) return <Page title="Mock results">{null}</Page>;
+  const settings = useSettings();
+  if (!exams || !qmap || !settings) return <Page title="Mock results">{null}</Page>;
 
   const graded = exams.filter((e) => e.status === 'graded').map((e) => ({ e, s: examScore(e, qmap) }));
   if (!graded.length)
@@ -52,6 +53,7 @@ export function MockHistory() {
           <h2 id="mh-list">Every exam, newest first</h2>
           <AttemptHistory
             nameHead="Exam"
+            shortcuts={settings.shortcuts}
             filter={{ label: 'Part', all: 'All parts', groups: [...new Set(graded.map(({ e }) => e.part))].map((p) => [p, PARTS[p].name]) }}
             rows={graded.map(({ e, s }) => ({
               key: e.id,

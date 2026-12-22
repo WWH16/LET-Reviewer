@@ -180,6 +180,14 @@ export function Settings() {
                   <SettingToggle label="One item at a time" hint="In on-screen mock exams, show one item per screen." checked={s.oneAtATime} onChange={(oneAtATime) => saveSettings({ oneAtATime })} />
                 </div>
               </section>
+
+              {/* Voice control and a stray key press can set off a single-key shortcut, so they all turn off here. */}
+              <section className="tile" aria-labelledby="set-keys">
+                <h2 id="set-keys">Keyboard</h2>
+                <div>
+                  <SettingToggle label="Single-key shortcuts" hint="Answer, flag and move with one key, such as A to D, F and Enter." checked={s.shortcuts} onChange={(shortcuts) => saveSettings({ shortcuts })} />
+                </div>
+              </section>
             </>
           )}
 

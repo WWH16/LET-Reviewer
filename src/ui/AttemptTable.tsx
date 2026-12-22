@@ -62,16 +62,19 @@ export function AttemptTable({ rows, nameHead }: { rows: AttemptRow[]; nameHead:
 const PAGE = 20;
 
 /**
- * A history page's list: a search over the names and notes (`/` jumps to it), the table, and the pages under it.
+ * A history page's list: a search over the names and notes (`/` jumps to it, with `shortcuts`), the table, and the pages under it.
  * The pager is always there, so its place never moves; Previous and Next are off at the ends.
  */
 export function AttemptHistory({
   rows,
   nameHead,
   filter,
+  shortcuts,
 }: {
   rows: AttemptRow[];
   nameHead: string;
+  /** The Single-key shortcuts setting. */
+  shortcuts: boolean;
   /** The one filter: its label, the word for no filter, and the groups as [value, name]. Shown with two groups or more. */
   filter?: { label: string; all: string; groups: [string, string][] };
 }) {
@@ -82,6 +85,7 @@ export function AttemptHistory({
   const [page, setPage] = useState(0);
 
   useEffect(() => {
+    if (!shortcuts) return;
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || t.closest('input, textarea, select, [contenteditable]')) return;
@@ -90,7 +94,7 @@ export function AttemptHistory({
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, []);
+  }, [shortcuts]);
 
   const words = query.trim().toLowerCase();
   const found = rows.filter(
@@ -109,7 +113,7 @@ export function AttemptHistory({
             id={`${id}-q`}
             className="kn-input"
             type="search"
-            aria-keyshortcuts="/"
+            aria-keyshortcuts={shortcuts ? '/' : undefined}
             value={query}
             onChange={(e) => (setQuery(e.target.value), setPage(0))}
           />
