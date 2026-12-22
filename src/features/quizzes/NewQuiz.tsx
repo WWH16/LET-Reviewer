@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FocusEvent, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FocusEvent, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Page } from '../../ui/Page';
@@ -83,6 +83,13 @@ export function NewQuiz() {
   const subs = area && settings && qmap ? subjectsOf(area, settings.subjects, qmap.values()) : [];
   const sub = subs.find((s) => s.id === subPick) ?? subs[0] ?? null;
   const subjectName = sub?.name ?? '';
+  /** A subject was just added: the list has it a moment later, and takes the focus then. */
+  const added = useRef(false);
+  useEffect(() => {
+    if (!added.current || sub?.id !== subPick) return;
+    added.current = false;
+    document.getElementById('nq-sub')?.focus();
+  });
 
   const parsed = useMemo(() => parsePasted(text), [text]);
   const preview = useMemo(
@@ -118,8 +125,8 @@ export function NewQuiz() {
       setSubPick(subject.id);
       announce(`${name} added to ${PARTS[area].name}`);
     }
-    flushSync(() => setAdding(false));
-    document.getElementById('nq-sub')?.focus();
+    added.current = true;
+    setAdding(false);
   };
   /** Leaving the name empty says so, unless she is leaving for Add or Cancel beside it. */
   const leftName = (e: FocusEvent<HTMLInputElement>) => {
