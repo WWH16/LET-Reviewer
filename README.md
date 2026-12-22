@@ -29,7 +29,7 @@
 
 ## About
 
-LET Prep helps future teachers prepare for the **Licensure Examination for Teachers (LET)**. It keeps one question bank on your phone, offers several ways to practise, and shows how far you are from the LET's passing marks.
+LET Prep helps future teachers prepare for the **Licensure Examination for Teachers (LET)**. It keeps one question bank on your phone, offers several ways to practise, and shows your score in each subject.
 
 It runs entirely in the browser, installs like an app, and works without an internet connection. An account is optional and only needed to keep your progress on more than one device.
 
@@ -53,14 +53,14 @@ The app writes a ready-made prompt. You send it to Claude in a normal chat, past
 <tr>
 <td valign="top">
 
-**Mock exams in LET format**<br>
+**Mock exams**<br>
 Questions are split evenly across the subjects you pick, on a timer that saves as you go. You can take a mock on screen, or print it on A4, Letter or Folio paper and tap in the answers afterwards.
 
 </td>
 <td valign="top">
 
-**Stats that match the exam**<br>
-See your score each week and in each subject, how far each one is from the 75% passing average, and your time per question beside what the LET allows. A mock exam's results also show the 50% minimum for a part.
+**Stats**<br>
+See your score each week and in each subject, how far each one is from 75%, and your usual time per question.
 
 </td>
 </tr>
