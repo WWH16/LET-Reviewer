@@ -39,7 +39,9 @@ export function Dialog({
       className="kn-dialog"
       aria-labelledby={id}
       onClose={() => {
-        onClose();
+        // Only when Escape or the cross closed it. A button that closes it has done its own work by now, and the way out
+        // must not run on top of that.
+        if (open) onClose();
         opener.current?.focus();
       }}
     >
