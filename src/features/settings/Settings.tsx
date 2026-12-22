@@ -24,6 +24,7 @@ import { Icon } from '../../ui/Icon';
 import { IconTile } from '../../ui/IconTile';
 import { SignOutButton } from './SignOutButton';
 import { SettingRow, SettingToggle } from '../../ui/SettingRow';
+import { CheckChoice } from '../quizzes/CheckChoice';
 
 /**
  * The sections stay on the left and open on the right, Profile first. A phone shows one at a time: the list, then the
@@ -159,6 +160,15 @@ export function Settings() {
                   )}
                   <SettingRow htmlFor="s-date" label="Target exam date" hint="Home counts the days down to it.">
                     <DateField id="s-date" value={s.examDate} min={isoDay(new Date())} onChange={(examDate) => saveSettings({ examDate })} />
+                  </SettingRow>
+                </div>
+              </section>
+
+              <section className="tile" aria-labelledby="set-quiz">
+                <h2 id="set-quiz">Quizzes</h2>
+                <div>
+                  <SettingRow label="Right and wrong" hint="Check at the end shows them only on the results, as in the LET.">
+                    <CheckChoice />
                   </SettingRow>
                 </div>
               </section>

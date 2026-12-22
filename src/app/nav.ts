@@ -40,7 +40,7 @@ export interface SettingsPage {
 
 export const SETTINGS_PAGES: SettingsPage[] = [
   { id: 'profile', label: 'Profile', line: 'Your name and avatar.', icon: 'user', tone: 'coral' },
-  { id: 'exam', label: 'Exam', line: 'Level, major, exam date and the mock exam timer.', icon: 'graduation', tone: 'plum' },
+  { id: 'exam', label: 'Exam', line: 'Level, major, exam date, and how quizzes and mock exams run.', icon: 'graduation', tone: 'plum' },
   { id: 'reminder', label: 'Reminder', line: 'A daily study reminder in your calendar.', icon: 'bell', tone: 'olive' },
   ...(syncAvailable ? [{ id: 'account', label: 'Account', line: 'Your sign-in, syncing, and deleting your account.', icon: 'cloud', tone: 'coral' } satisfies SettingsPage] : []),
   { id: 'data', label: 'Data', line: 'Back up, restore, sample answers, and erase this device.', icon: 'database', tone: 'plum' },
