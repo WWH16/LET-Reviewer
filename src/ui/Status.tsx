@@ -1,3 +1,4 @@
+import { focusHeading } from './focus';
 import { Icon } from './Icon';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 
@@ -20,10 +21,16 @@ export function StatusProvider({ failureText, children }: { failureText: (reason
   const writing = useRef<number | undefined>(undefined);
   const timer = useRef<number | undefined>(undefined);
   const box = useRef<HTMLDivElement>(null);
+  /** What had the focus before it came to the message. It gets the focus back when the message goes. */
+  const cameFrom = useRef<HTMLElement | null>(null);
 
   const clear = useCallback(() => {
     window.clearTimeout(writing.current);
     window.clearTimeout(timer.current);
+    if (box.current?.contains(document.activeElement)) {
+      if (cameFrom.current?.isConnected) cameFrom.current.focus();
+      else focusHeading();
+    }
     setNote(null);
   }, []);
 
@@ -76,7 +83,13 @@ export function StatusProvider({ failureText, children }: { failureText: (reason
     <Ctx.Provider value={announce}>
       {children}
       {/* Empty, it is only hidden from sight: screen readers must already know the region when a message lands. */}
-      <div ref={box} className={note ? `kn-toast toast${note.failed ? ' is-failed' : ''}` : 'sr-only'}>
+      <div
+        ref={box}
+        onFocus={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) cameFrom.current = e.relatedTarget as HTMLElement | null;
+        }}
+        className={note ? `kn-toast toast${note.failed ? ' is-failed' : ''}` : 'sr-only'}
+      >
         {note && <Icon name={note.failed ? 'alert' : 'check'} />}
         <div className="kn-toast__body">
           <p className="kn-toast__title" role="status" aria-live="polite">
