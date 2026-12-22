@@ -40,8 +40,12 @@ export default defineConfig({
           { src: 'maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      // Only the latin font files go in the offline cache: English and Filipino need no others.
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2,png,svg}'], globIgnores: ['**/*-{latin-ext,vietnamese,cyrillic,cyrillic-ext,greek}-*.woff2'] },
+      // Of the font files, the offline cache takes the latin ones, all that English and Filipino need, and
+      // Bricolage's latin-ext, which holds the peso sign. DM Sans has no peso sign in any file.
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,woff2,png,svg}'],
+        globIgnores: ['**/dm-sans-latin-ext-*.woff2', '**/*-{vietnamese,cyrillic,cyrillic-ext,greek}-*.woff2'],
+      },
     }),
   ],
 });
