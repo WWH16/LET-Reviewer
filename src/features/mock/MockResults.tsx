@@ -35,9 +35,11 @@ export function MockResults() {
   const scoreRef = useRef<HTMLHeadingElement>(null);
   const timeUp = (location.state as { timeUp?: boolean } | null)?.timeUp;
 
+  // When the time ran out this screen opened by itself: the focus goes to the score, which then also says why.
+  const loaded = !!(exam && exams && qmap && settings);
   useEffect(() => {
-    if (timeUp) scoreRef.current?.focus();
-  }, [timeUp]);
+    if (timeUp && loaded) scoreRef.current?.focus();
+  }, [timeUp, loaded]);
 
   // Back to top shows once the score is out of view.
   const [scrolled, setScrolled] = useState(false);
@@ -130,12 +132,16 @@ export function MockResults() {
         { to: '/mock/results', label: 'Mock results' },
       ]}
     >
-      {timeUp && <p className="kn-notice">Time is up. Your answers were submitted.</p>}
+      {timeUp && (
+        <p id="mr-time-up" className="kn-notice">
+          Time is up. Your answers were submitted.
+        </p>
+      )}
       {/* The score on a bar with a mark at 75%, then what to do about it. */}
       <section className="tile" aria-labelledby="mr-score">
         <div className="spread">
           <div>
-            <h2 id="mr-score" ref={scoreRef} tabIndex={-1}>
+            <h2 id="mr-score" ref={scoreRef} tabIndex={-1} aria-describedby={timeUp ? 'mr-time-up' : undefined}>
               {s.correct} of {s.total} right. {standing}
             </h2>
             <p className="caption">
