@@ -76,7 +76,15 @@ export function App() {
 
   return (
     <>
-      <a className="kn-skip" href="#main">
+      {/* What follows the # is the screen's address here, so the browser's own jump to #main would open "Not found". */}
+      <a
+        className="kn-skip"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          document.querySelector<HTMLElement>('main h1')?.focus();
+        }}
+      >
         Skip to main content
       </a>
       {/* A finished or printed exam leaves its own route at once, so only a running one takes the header away. */}
