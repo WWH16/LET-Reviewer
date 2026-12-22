@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { useAnnounce } from '../../ui/Status';
 import { PARTS, PASSING_AVERAGE, partsFor } from '../../domain/let-config';
-import { pct, recentByArea, weakestSubjects, weekOf, weeklyScores } from '../../domain/scoring';
+import { pct, weakestSubjects, weekOf, weeklyScores } from '../../domain/scoring';
 import { streak } from '../../domain/dates';
 import { useStats } from './useStats';
 import { btn } from '../../ui/btn';
@@ -66,7 +66,7 @@ export function Progress() {
   const answered = recent.reduce((s, v) => s + v.total, 0);
   const right = Math.round(recent.reduce((s, v) => s + (v.pct * v.total) / 100, 0));
   const score = answered ? (right / answered) * 100 : null;
-  const bySubject = weakestSubjects([...recentByArea(attempts, qmap).values()].flat(), qmap);
+  const bySubject = weakestSubjects(attempts, qmap);
 
   const monday = weekOf(today);
   const answers = [...days.values()].reduce((s, n) => s + n, 0);

@@ -24,7 +24,7 @@ export function SubjectPanel({ subject: s, takes }: { subject: SubjectStat; take
         </div>
         <div>
           <dt>Accuracy</dt>
-          <dd className="num">{s.acc.pct === null ? 'None yet' : `${Math.round(s.acc.pct)}%`}</dd>
+          <dd className="num">{s.pct === null ? 'None yet' : `${Math.round(s.pct)}%`}</dd>
         </div>
       </dl>
       <ul className="list quiz-rows">

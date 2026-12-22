@@ -6,7 +6,7 @@ import { examLabel } from './ids';
 import { dayKey, streak, studyDays } from './dates';
 import { drawMock, quotas } from './examDraw';
 import { PARTS } from './let-config';
-import { lastResults, missCounts, projectedRating, recentByArea, recentPartScores, tallyBy, weakestSubjects, weeklyScores } from './scoring';
+import { lastResults, missCounts, projectedRating, recentByArea, recentPartScores, subjectScores, tallyBy, weakestSubjects, weeklyScores } from './scoring';
 import type { Attempt, Question } from './types';
 import sample from './sample-questions.json';
 
@@ -249,6 +249,22 @@ describe('Progress window', () => {
     expect(part.total).toBe(150);
     expect(rows).toBe(part.total);
     expect(bySub.has(old.subarea)).toBe(false);
+  });
+});
+
+describe('subjectScores', () => {
+  it("counts a subject's answers among its part's most recent 150, and all of them when it has none there", () => {
+    const old = q({ subarea: 'Foundations of Education', stem: 'Long ago?' });
+    const now = q({ subarea: 'The Teaching Profession', stem: 'Lately?' });
+    const qs = new Map([old, now].map((x) => [x.id, x]));
+    const att = (i: number, questionId: string, chosen: 'A' | 'B'): Attempt => ({ id: `a${i}`, questionId, chosen, ms: 1000, mode: 'quiz', at: new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString() });
+    // Two misses, then 150 right answers: the misses are out of the window.
+    const attempts = [att(0, old.id, 'B'), att(1, old.id, 'A'), att(2, now.id, 'A'), att(3, now.id, 'A'), ...Array.from({ length: 150 }, (_, i) => att(i + 4, now.id, 'B'))];
+    const scores = subjectScores(attempts, qs);
+    expect(scores.get(`ProfEd/${now.subarea}`)).toEqual({ correct: 150, total: 150 });
+    expect(scores.get(`ProfEd/${old.subarea}`)).toEqual({ correct: 1, total: 2 });
+    // The ranking uses the same scores.
+    expect(weakestSubjects(attempts, qs, 1).map((w) => w.tally)).toEqual([{ correct: 1, total: 2 }, { correct: 150, total: 150 }]);
   });
 });
 

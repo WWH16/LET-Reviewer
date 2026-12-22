@@ -162,6 +162,16 @@ export function recentPartScores(attempts: readonly Attempt[], questions: Readon
   return out;
 }
 
+/**
+ * Each subject's score, by 'area/subject', over its part's most recent 150 answers. Every screen shows this one.
+ * A subject with none among those keeps the score of its older answers.
+ */
+export function subjectScores(attempts: readonly Attempt[], questions: ReadonlyMap<string, Question>): Map<string, Tally> {
+  const subject = (q: Question) => `${q.area}/${q.subarea}`;
+  const recent = [...recentByArea(attempts, questions).values()].flat();
+  return new Map([...tallyBy(attempts, questions, subject), ...tallyBy(recent, questions, subject)]);
+}
+
 export interface Rating {
   /** Weighted average, or null if a part has no data yet. */
   rating: number | null;
@@ -204,14 +214,13 @@ export interface WeakSubject {
   tally: Tally;
 }
 
-/** Her subjects, lowest-scoring first, each with at least `minAttempts` answers. */
+/** Her subjects, lowest-scoring first, each with a score from at least `minAttempts` answers. */
 export function weakestSubjects(
   attempts: readonly Attempt[],
   questions: ReadonlyMap<string, Question>,
   minAttempts = 3,
 ): WeakSubject[] {
-  const tallies = tallyBy(attempts, questions, (q) => `${q.area}/${q.subarea}`);
-  return [...tallies]
+  return [...subjectScores(attempts, questions)]
     .filter(([, t]) => t.total >= minAttempts)
     .sort(([, a], [, b]) => pct(a)! - pct(b)! || b.total - a.total)
     .map(([k, tally]) => {

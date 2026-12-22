@@ -42,7 +42,7 @@ export function Home() {
   const name = settings.name.trim();
 
   // Weakest first. A subject with no answers yet has no score to rank, so it goes last.
-  const subjects = subjectStats(quizData, settings).sort((a, b) => (a.acc.pct ?? 101) - (b.acc.pct ?? 101));
+  const subjects = subjectStats(quizData, settings).sort((a, b) => (a.pct ?? 101) - (b.pct ?? 101));
 
   // Newest first, as useExams orders them.
   const latest = exams.find((e) => e.status === 'graded');
@@ -118,7 +118,7 @@ export function Home() {
                     <h3>
                       <Link to={`/quizzes/${s.area}/${s.id}`}>{s.name}</Link>
                     </h3>
-                    <Gauge small pct={s.acc.pct} label={s.acc.pct === null ? 'Not taken yet' : 'correct'} />
+                    <Gauge small pct={s.pct} label={s.pct === null ? 'Not taken yet' : 'correct'} />
                     <Link
                       className={`${btn.quiet} kn-btn--sm`}
                       to={`/session?mode=quiz&quiz=${encodeURIComponent(nextQuiz(s.quizzes, quizData.started)!.id)}`}
