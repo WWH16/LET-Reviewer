@@ -30,9 +30,12 @@ export async function getSettings(): Promise<Settings> {
   setSubjectNames(s.subjects);
   return s;
 }
+/** Read and written in one go, so of two changes close together neither puts the other one back. */
 export async function saveSettings(patch: Partial<Settings>) {
-  const current = await getSettings();
-  await db.settings.put({ ...current, ...patch, id: 'settings', updatedAt: nowIso(), deleted: false });
+  await db.transaction('rw', db.settings, async () => {
+    const current = await getSettings();
+    await db.settings.put({ ...current, ...patch, id: 'settings', updatedAt: nowIso(), deleted: false });
+  });
 }
 
 // ---------- Questions ----------
