@@ -65,6 +65,16 @@ html,
 body {
   overflow-x: clip;
 }
+/* Wide windows: the page is as wide as the window, scrollbar or not, so nothing shifts between screens and the header
+   reaches the edge. Narrower ones keep the room set aside above, since their content comes up to the scrollbar. */
+@media screen and (min-width: 1100px) {
+  html {
+    scrollbar-gutter: auto;
+  }
+  #root {
+    width: 100vw;
+  }
+}
 body.kn-page {
   background: var(--surface-alt);
   -webkit-font-smoothing: antialiased;
