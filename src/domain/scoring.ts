@@ -4,7 +4,7 @@ import { LEVEL_WEIGHTS, PART_FLOOR, PASSING_AVERAGE } from './let-config';
 import { shown } from './choices';
 import { DEMO_PREFIX } from './demo';
 import { addDays, dayKey, parseDay } from './dates';
-import type { Area, Attempt, Level, MockExam, Question } from './types';
+import type { Area, Attempt, Level, MockExam, Question, QuizTake } from './types';
 
 /** Item i of an exam as it was shown, with the exam's choice order. */
 export const examItem = (e: MockExam, i: number, qmap: ReadonlyMap<string, Question>) => {
@@ -27,7 +27,7 @@ export function isCorrect(a: Attempt, q: Question | undefined): boolean | null {
   return a.chosen === q.answer;
 }
 
-/** One finished or ended quiz take, rebuilt from its answers. */
+/** One quiz take, rebuilt from its answers. */
 export interface PastTake {
   id: string;
   quizId: string;
@@ -77,6 +77,12 @@ export function pastTakes(attempts: readonly Attempt[], questions: ReadonlyMap<s
       attempts: list,
     }))
     .sort((a, b) => (a.at < b.at ? 1 : -1));
+}
+
+/** The takes that have a score: finished or ended. One of the `open` ones with questions left has none yet. */
+export function scoredTakes(takes: readonly PastTake[], open: readonly Pick<QuizTake, 'id' | 'items' | 'results'>[]): PastTake[] {
+  const going = new Set(open.filter((t) => t.results.length < t.items.length).map((t) => t.id));
+  return takes.filter((t) => !going.has(t.id));
 }
 
 export interface Tally {

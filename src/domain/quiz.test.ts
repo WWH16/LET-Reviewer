@@ -91,6 +91,16 @@ describe('past quiz takes', () => {
       ['legacy-a1', 'a1 a2'],
     ]);
   });
+  it('gives no score to a take still in progress, and one to a take with every question answered', async () => {
+    const { scoredTakes } = await import('./scoring');
+    const take = (id: string) => ({ id, quizId: 'quiz-a', at: '', correct: 1, total: 1, attempts: [] });
+    const answered = { id: '1', chosen: 'A' as const, correct: true };
+    const open = [
+      { id: 'going', items: ['1', '2'], results: [answered] },
+      { id: 'all-answered', items: ['1'], results: [answered] },
+    ];
+    expect(scoredTakes([take('ended'), take('going'), take('all-answered')], open).map((t) => t.id)).toEqual(['ended', 'all-answered']);
+  });
 });
 
 describe('nextQuiz', () => {

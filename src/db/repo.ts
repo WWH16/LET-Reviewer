@@ -115,6 +115,22 @@ export async function dropTake(id: string) {
   await setMeta(TAKES, (await getTakes()).filter((x) => x.id !== id));
 }
 
+/**
+ * Discards a take left midway. Its answers still count for their subject, but as practice, as a review's do, so no past
+ * take lists them. Returns what puts it back.
+ */
+export async function discardTake(t: QuizTake): Promise<() => Promise<void>> {
+  const ids = await db.attempts.filter((a) => a.takeId === t.id).primaryKeys();
+  // The take and its answers change together, or not at all.
+  const move = (take: () => Promise<void>, answers: Pick<Attempt, 'mode' | 'takeId'>) =>
+    db.transaction('rw', db.meta, db.attempts, async () => {
+      await take();
+      await db.attempts.where('id').anyOf(ids).modify(answers);
+    });
+  await move(() => dropTake(t.id), { mode: 'review', takeId: undefined });
+  return () => move(() => saveTake(t), { mode: 'quiz', takeId: t.id });
+}
+
 // ---------- Attempts ----------
 
 export async function recordAttempt(a: Omit<Attempt, 'id' | 'at'>): Promise<Attempt> {

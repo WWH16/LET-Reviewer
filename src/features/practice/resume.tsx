@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useExams, useMeta } from '../../db/hooks';
-import { dropTake, saveExam, saveTake } from '../../db/repo';
+import { discardTake, saveExam } from '../../db/repo';
 import { PARTS } from '../../domain/let-config';
 import { fmtDateTime } from '../../domain/dates';
 import { subareaName } from '../../domain/subjects';
@@ -72,7 +72,7 @@ export function useUnfinished(): UnfinishedItem[] | undefined {
   return [...quizzes, ...mocks].sort((a, b) => (a.at < b.at ? 1 : -1));
 }
 
-/** Takes the item off Unfinished. The answers given so far stay saved; only the place in it goes. With undo. */
+/** Takes the item off Unfinished. A quiz's answers so far still count for their subject, but make no quiz score. With undo. */
 function Discard({ item }: { item: UnfinishedItem }) {
   const announce = useAnnounce();
   return (
@@ -81,9 +81,9 @@ function Discard({ item }: { item: UnfinishedItem }) {
       aria-label={`Discard ${item.name}`}
       onClick={async () => {
         const { take, exam } = item;
-        if (take) await dropTake(take.id);
         if (exam) await saveExam({ ...exam, deleted: true });
-        announce(`${item.kind} discarded`, () => (take ? saveTake(take) : exam ? saveExam(exam) : undefined));
+        const undo = take ? await discardTake(take) : () => exam && saveExam(exam);
+        announce(`${item.kind} discarded`, undo);
       }}
     >
       Discard

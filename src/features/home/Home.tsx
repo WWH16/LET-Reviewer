@@ -121,7 +121,7 @@ export function Home() {
                     <Gauge small pct={s.acc.pct} label={s.acc.pct === null ? 'Not taken yet' : 'correct'} />
                     <Link
                       className={`${btn.quiet} kn-btn--sm`}
-                      to={`/session?mode=quiz&quiz=${encodeURIComponent(nextQuiz(s.quizzes, quizData.takes)!.id)}`}
+                      to={`/session?mode=quiz&quiz=${encodeURIComponent(nextQuiz(s.quizzes, quizData.started)!.id)}`}
                       aria-label={`Take a quiz in ${s.name}`}
                     >
                       Take a quiz

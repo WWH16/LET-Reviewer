@@ -1,19 +1,25 @@
 import { useMemo } from 'react';
-import { useAttempts, useQuestionMap } from '../../db/hooks';
+import { useAttempts, useMeta, useQuestionMap } from '../../db/hooks';
 import { groupQuizzes } from '../../domain/quiz';
-import { lastResults, missCounts, pastTakes } from '../../domain/scoring';
+import { lastResults, missCounts, pastTakes, scoredTakes } from '../../domain/scoring';
 import { partsFor } from '../../domain/let-config';
 import { subjectsOf } from '../../domain/subjects';
-import type { Settings } from '../../domain/types';
+import type { QuizTake, Settings } from '../../domain/types';
 
-/** Every quiz, each question's latest result and how often it was missed, and every past take, for the Quizzes screens. `undefined` while loading. */
+/**
+ * Every quiz, each question's latest result and how often it was missed, and every take with a score, for the Quizzes
+ * screens. `started` has the takes still in progress too. `undefined` while loading.
+ */
 export function useQuizzes() {
   const qmap = useQuestionMap();
   const attempts = useAttempts();
+  const open = useMeta<QuizTake[]>('quizTakes', []);
   return useMemo(() => {
-    if (!qmap || !attempts) return undefined;
-    return { quizzes: groupQuizzes(qmap.values()), last: lastResults(attempts, qmap), misses: missCounts(attempts, qmap), takes: pastTakes(attempts, qmap), qmap };
-  }, [qmap, attempts]);
+    if (!qmap || !attempts || !open) return undefined;
+    const started = pastTakes(attempts, qmap);
+    const takes = scoredTakes(started, open);
+    return { quizzes: groupQuizzes(qmap.values()), last: lastResults(attempts, qmap), misses: missCounts(attempts, qmap), takes, started, qmap };
+  }, [qmap, attempts, open]);
 }
 
 /** Every subject that has a quiz, part by part, with its quizzes and how often its latest answers were right. */
