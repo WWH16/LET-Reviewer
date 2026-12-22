@@ -290,6 +290,7 @@ export function Session() {
   const q = shown(qmap.get(items[i])!, orders.get(items[i]));
   const isLast = i === items.length - 1;
   const correct = chosen === q.answer;
+  const lastMinute = leftMs < 60000;
 
   const check = async () => {
     // One answer a question: a second press while it saves, or before the next question shows, saves nothing.
@@ -399,8 +400,9 @@ export function Session() {
           </span>
           <strong className="quiz-score">
             {timed && (
-              <span className={`quiz-timer ${leftMs < 60000 ? 'is-low' : ''}`} role="timer" aria-label={`Time left ${mmss(leftMs)}`}>
-                <Icon name="timer" /> {mmss(leftMs)}
+              <span className={`quiz-timer ${lastMinute ? 'is-low' : ''}`} role="timer" aria-label={`Time left ${mmss(leftMs)}`}>
+                <Icon name={lastMinute ? 'alert' : 'timer'} /> {mmss(leftMs)}
+                {lastMinute && ' left'}
               </span>
             )}
             {!atEnd && <span>Score {results.filter((r) => r.correct).length}</span>}
