@@ -132,6 +132,17 @@ legend {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* A hidden input is as large as its label, so with the keyboard on it the screen scrolls until the whole choice shows. */
+label:has(> input.sr-only) {
+  position: relative;
+}
+label > input.sr-only,
+.kn-answer input {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
 /* The empty status region sits at the top, so it adds no height to a page that fits the screen. */
 #root > .sr-only {
   top: 0;
