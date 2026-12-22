@@ -18,7 +18,7 @@ export function MockHistory() {
   const graded = exams.filter((e) => e.status === 'graded').map((e) => ({ e, s: examScore(e, qmap) }));
   if (!graded.length)
     return (
-      <Page title="Mock results">
+      <Page title="Mock results" crumbs={[{ to: '/mock', label: 'Mock exams' }]}>
         <Empty icon="mock" title="No graded exams yet" text="Each mock exam you submit shows here with its score.">
           <Link className={btn.primary} to="/mock">
             Take a mock exam
