@@ -421,6 +421,10 @@ export function NewQuiz() {
           In the chat, press <strong>Copy</strong> at the top right of the code block. Do not select the text by hand.
         </p>
         <div className="row">
+          {/* In a new tab, so this screen keeps its place. */}
+          <a className={btn.secondary} href="https://claude.ai/new" target="_blank" rel="noreferrer">
+            Open Claude
+          </a>
           <button type="button" className={btn.secondary} onClick={pasteClipboard}>
             Paste from clipboard
           </button>
