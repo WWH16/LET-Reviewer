@@ -718,6 +718,12 @@ td.num {
 }
 
 /* ---------- Fields ---------- */
+/* A field's edge has to stand out from its card, 3 to 1 (WCAG 1.4.11). Kiln's grey for radio buttons does; its field
+   border does not. */
+.kn-input,
+.kn-select select {
+  border-color: var(--game-radio);
+}
 .kn-input[aria-invalid='true'] {
   border-color: var(--danger);
 }
@@ -733,7 +739,7 @@ textarea.kn-input.mono {
 /* Text edited where it is read: it keeps its own type, and a dashed line says it can be typed over. */
 textarea.kn-input.edit-text {
   min-height: var(--size-field);
-  border: 1px dashed var(--border-strong);
+  border-style: dashed;
   background: transparent;
   field-sizing: content;
   resize: none;

@@ -84,6 +84,12 @@ describe.each(Object.entries(themes))('%s theme', (_, t) => {
     expect(ratio(t[fg], t[bg])).toBeGreaterThanOrEqual(min);
   });
 
+  // Not text either: the edge that says there is a field, on its own fill, a card and the page. Kiln gives it border-strong.
+  const edge = /\.kn-input,\n\.kn-select select \{\n  border-color: var\(--([\w-]+)\)/.exec(read('./app.css'))?.[1] ?? 'border-strong';
+  it.each(['surface-raised', 'surface', 'surface-alt'])("a field's edge on %s", (bg) => {
+    expect(ratio(t[edge], t[bg])).toBeGreaterThanOrEqual(3);
+  });
+
   // The streak calendar sets day numbers in ink on each shade, and in on-accent on the fullest one.
   const shades = [...read('./app.css').matchAll(/--heat-[123]: color-mix\(in srgb, var\(--accent\) (\d+)%, var\(--surface\)\)/g)].map((m) => Number(m[1]));
   it('day numbers on the study-day shades', () => {
