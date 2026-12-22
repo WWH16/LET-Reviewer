@@ -677,6 +677,26 @@ td.num {
 .kn-btn--sm.icon-btn {
   width: var(--size-control-sm);
 }
+/* On touch, an icon is as wide as it is tall, and a name that opens a screen takes a tap above and below its line too. */
+@media (pointer: coarse) {
+  .icon-btn,
+  .kn-btn--sm.icon-btn {
+    width: var(--tap);
+  }
+  :is(.row-name, .gap-name, .subject-cards h3 a) {
+    display: block;
+    position: relative;
+  }
+  :is(.row-name, .gap-name, .subject-cards h3 a)::after {
+    content: '';
+    position: absolute;
+    inset: -0.75rem 0;
+  }
+  /* Its button sits close under the name, so more of the room is above. */
+  .subject-cards h3 a::after {
+    inset: -1.2rem 0 -0.45rem;
+  }
+}
 .kn-btn[aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--accent-soft);
@@ -1353,6 +1373,15 @@ kbd {
     }
   }
 }
+/* On the narrowest phones the header keeps one row with the offline icon in it too. */
+@media (max-width: 359px) {
+  .kn-header__inner {
+    column-gap: 0.4rem;
+  }
+  .kn-header__actions {
+    gap: 0.3rem;
+  }
+}
 /* Offline is calm, since nothing is lost; a failed sync is the one state in danger red. */
 .kn-btn.sync-status {
   color: var(--ink-muted);
@@ -1834,6 +1863,24 @@ kbd {
   .quiz-count {
     grid-row: 2;
     grid-column: 1 / -1;
+  }
+  /* The buttons are wider on touch, so closer together. */
+  @media (pointer: coarse) {
+    .quiz-tools {
+      gap: 0.3em;
+    }
+  }
+}
+/* On narrow phones the clock and the score join the count, so the buttons keep one row. */
+@media (max-width: 374px) {
+  .quiz-tools {
+    grid-column: 1 / -1;
+  }
+  .quiz-count {
+    grid-column: 1;
+  }
+  .quiz-score {
+    grid-row: 2;
   }
 }
 /* Answered, in ink as on the mock exam's bubble sheet: green is only for a right answer, and this bar does not say which were right. */
