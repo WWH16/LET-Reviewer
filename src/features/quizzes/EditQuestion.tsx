@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { Dialog } from '../../ui/Dialog';
 import { focusHeading } from '../../ui/focus';
@@ -35,6 +35,7 @@ export function EditQuestion() {
   /** Field id to its error; a field's error shows once she leaves it empty or presses Save. */
   const [errors, setErrors] = useState<Record<string, string>>({});
   const navigate = useNavigate();
+  const opened = useLocation().key;
   const announce = useAnnounce();
   const DRAFT = `question:${id}`;
 
@@ -76,6 +77,8 @@ export function EditQuestion() {
     if (!value.trim()) setErrors((all) => ({ ...all, [field]: message }));
   };
 
+  /** Back to the list she came from, or to the quiz in a tab that opened on this question. */
+  const goBack = () => (opened === 'default' ? navigate(quiz) : navigate(-1));
   const save = async () => {
     const found: Record<string, string> = {};
     if (!q.stem.trim()) found['eq-stem'] = EMPTY_STEM;
@@ -90,12 +93,12 @@ export function EditQuestion() {
     clearDraft(DRAFT);
     guard.release();
     announce('Question saved');
-    navigate(-1);
+    goBack();
   };
   const cancel = () => {
     clearDraft(DRAFT);
     guard.release();
-    navigate(-1);
+    goBack();
   };
   const discard = () => {
     clearDraft(DRAFT);
