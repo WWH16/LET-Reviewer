@@ -1,6 +1,5 @@
 import { useSettings } from '../../db/hooks';
 import { saveSettings } from '../../db/repo';
-import { Icon } from '../../ui/Icon';
 
 /**
  * When right and wrong show: after each question, or only on the results, as in the LET. It is one setting for every
@@ -17,7 +16,6 @@ export function CheckChoice() {
         ] as const
       ).map(([end, text]) => (
         <button key={text} type="button" aria-pressed={atEnd === end} onClick={() => saveSettings({ answersAtEnd: end })}>
-          {atEnd === end && <Icon name="check" />}
           {text}
         </button>
       ))}

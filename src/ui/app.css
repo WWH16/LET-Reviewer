@@ -251,7 +251,7 @@ legend {
   font-size: var(--type-title);
 }
 /* The title's line: the title, and the page's buttons at its end. */
-.page-head > h1 {
+.page-head > :is(h1, .row) {
   min-width: 0;
 }
 /* The page's lead line sits close under its title. */
@@ -706,15 +706,37 @@ td.num {
   flex: none;
   padding-inline: 0.75em;
 }
-/* The chosen half has a tick: of two halves, the fill alone does not say which one is on, least of all in the dark.
-   On the narrowest phone the words wrap, since a second half scrolled out of sight is a choice nobody sees. */
+/* On the narrowest phones the three parts of the LET still fit beside each other. */
+@media (max-width: 359px) {
+  .kn-segmented button {
+    padding-inline: 0.45em;
+    font-size: 0.75rem;
+  }
+}
+/* The chosen part has a tick: the fill alone does not say which one is on, least of all in the dark. The tick keeps the
+   words' colour in high contrast, where fills are taken away. */
+.kn-segmented button[aria-pressed='true']::before {
+  forced-color-adjust: preserve-parent-color;
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.35em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  vertical-align: -0.15em;
+}
+/* On the narrowest phone the words wrap, since a second half scrolled out of sight is a choice nobody sees. */
 .check-choice button {
   display: inline-flex;
   flex: initial;
   align-items: center;
   justify-content: center;
-  gap: 0.35em;
   padding-inline: clamp(0.4em, 1.5vw, 0.75em);
+}
+.check-choice button::before {
+  flex: none;
 }
 
 /* ---------- Fields ---------- */
