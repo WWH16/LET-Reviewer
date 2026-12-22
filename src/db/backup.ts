@@ -5,6 +5,7 @@ import { getSettings, nowIso, setMeta } from './repo';
 import { clearAllDrafts } from './draft';
 import { KEYS, SCHEMA_VERSION, settingsAfterErase, type Backup } from '../domain/types';
 import { upgradeQuestion } from '../domain/quiz';
+import { isoDay } from '../domain/dates';
 
 export async function exportBackup(): Promise<{ filename: string; text: string }> {
   const [questions, attempts, mockExams, settings] = await Promise.all([
@@ -24,8 +25,7 @@ export async function exportBackup(): Promise<{ filename: string; text: string }
   };
   // Only a note for Settings. A device too full to keep it still gets its backup, which is when she needs one most.
   await setMeta('lastBackup', { at: backup.exportedAt, attempts: attempts.length }).catch(() => {});
-  const day = backup.exportedAt.slice(0, 10);
-  return { filename: `let-prep-backup-${day}.json`, text: JSON.stringify(backup) };
+  return { filename: `let-prep-backup-${isoDay(new Date())}.json`, text: JSON.stringify(backup) };
 }
 
 // Every record is checked before anything is replaced. A damaged or hand-made file would otherwise be stored,
