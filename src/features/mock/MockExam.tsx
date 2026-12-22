@@ -518,7 +518,7 @@ export function MockExam() {
               <span className="exam-count">
                 Item <span className="num">{at}</span> of <span className="num">{total}</span>
               </span>
-              <button type="button" className={btn.primary} disabled={at >= total} onClick={() => goTo(at + 1)}>
+              <button type="button" className={btn.secondary} disabled={at >= total} onClick={() => goTo(at + 1)}>
                 Next
               </button>
             </div>
