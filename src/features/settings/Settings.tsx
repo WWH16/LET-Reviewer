@@ -167,7 +167,7 @@ export function Settings() {
               <section className="tile" aria-labelledby="set-quiz">
                 <h2 id="set-quiz">Quizzes</h2>
                 <div>
-                  <SettingRow label="Right and wrong" hint="Check at the end shows them only on the results, as in the LET.">
+                  <SettingRow label="Right and wrong" hint="Check at the end shows them only on the results.">
                     <CheckChoice />
                   </SettingRow>
                 </div>

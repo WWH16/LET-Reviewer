@@ -704,12 +704,15 @@ td.num {
   flex: none;
   padding-inline: 0.75em;
 }
-/* The chosen half has a tick: of two halves, the fill alone does not say which one is on, least of all in the dark. */
+/* The chosen half has a tick: of two halves, the fill alone does not say which one is on, least of all in the dark.
+   On the narrowest phone the words wrap, since a second half scrolled out of sight is a choice nobody sees. */
 .check-choice button {
   display: inline-flex;
+  flex: initial;
   align-items: center;
   justify-content: center;
   gap: 0.35em;
+  padding-inline: clamp(0.4em, 1.5vw, 0.75em);
 }
 
 /* ---------- Fields ---------- */
@@ -791,6 +794,9 @@ textarea.kn-input.edit-text:focus {
 }
 .setting-name {
   font-weight: 700;
+}
+.setting-control {
+  max-width: 100%;
 }
 .setting-control:empty {
   display: none;
@@ -1854,7 +1860,6 @@ kbd {
   }
   .quiz-actions > .check-choice button {
     flex: 1 1 auto;
-    padding-inline: 0.4em;
   }
 }
 
