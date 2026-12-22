@@ -42,12 +42,19 @@ export function TakeResults({
   const limit = limitMs ? `${allowed} minute${allowed === 1 ? '' : 's'}` : '';
   return (
     <>
-      <section className={`tile score-card ${scoreTone(pct)}`} aria-labelledby="tr-score">
+      <section className={`tile score-card ${answered.length ? scoreTone(pct) : 'is-none'}`} aria-labelledby="tr-score">
         <h2 id="tr-score" className="sr-only">
           Your score
         </h2>
         <p ref={scoreRef} tabIndex={-1} className="figure">
-          {Math.round(pct)}%<span className="sr-only">, {correct} of {answered.length} right</span>
+          {/* Only a timed quiz can end with no answer. */}
+          {answered.length ? (
+            <>
+              {Math.round(pct)}%<span className="sr-only">, {correct} of {answered.length} right</span>
+            </>
+          ) : (
+            'No answers'
+          )}
         </p>
         <p className="score-time">
           <Icon name="timer" />

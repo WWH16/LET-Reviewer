@@ -1108,6 +1108,10 @@ kbd {
   border-color: var(--accent-border);
   background: var(--retry-soft);
 }
+.score-card.is-none {
+  border-color: var(--border);
+  background: var(--surface);
+}
 .score-card .kn-btn--neutral {
   background: var(--surface);
 }
