@@ -9,7 +9,7 @@ import { counts } from '../../domain/quiz';
 import { subjectsOf } from '../../domain/subjects';
 import { count } from '../../domain/words';
 import type { Area, MockExam, PaperSize } from '../../domain/types';
-import { examLink, newExam } from './newExam';
+import { FORMS, examLink, newExam } from './newExam';
 import { btn } from '../../ui/btn';
 import { Select } from '../../ui/Select';
 import { AttemptTable } from '../../ui/AttemptTable';
@@ -173,7 +173,7 @@ export function MockSetup() {
           <span className="tiled">
             <IconTile icon={form === 'digital' ? 'monitor' : 'printer'} tone="olive" />
             <span>
-              {subjects.length === all.length ? 'All subjects' : `${subjects.length} of ${all.length} subjects`}, {form === 'digital' ? 'on screen' : 'printed'}
+              {subjects.length === all.length ? 'All subjects' : `${subjects.length} of ${all.length} subjects`}, {FORMS[form]}
             </span>
           </span>
           <span className={btn.quiet} aria-hidden="true">

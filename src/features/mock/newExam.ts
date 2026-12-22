@@ -4,6 +4,9 @@ import { examLabel } from '../../domain/ids';
 import { timeLimit } from '../../domain/let-config';
 import type { Area, MockExam, Question, Settings } from '../../domain/types';
 
+/** How an exam is taken, in words. */
+export const FORMS: Record<MockExam['form'], string> = { digital: 'on screen', printed: 'printed' };
+
 /** A new mock, digital or printed, with each item's choices in a fresh shuffled order. Not saved yet. */
 export function newExam(o: {
   part: Area;

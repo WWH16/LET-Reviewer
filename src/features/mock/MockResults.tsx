@@ -13,7 +13,7 @@ import { count } from '../../domain/words';
 import { shuffle } from '../../domain/examDraw';
 import { saveExam, updateExam } from '../../db/repo';
 import { ExamNotFound } from './ExamNotFound';
-import { examLink, newExam } from './newExam';
+import { FORMS, examLink, newExam } from './newExam';
 import { btn } from '../../ui/btn';
 import { scoreTone } from '../../ui/Gauge';
 import { Icon } from '../../ui/Icon';
@@ -146,7 +146,7 @@ export function MockResults() {
               {s.correct} of {s.total} right. {standing}
             </h2>
             <p className="caption">
-              {PARTS[exam.part].name}, {exam.form === 'digital' ? 'on screen' : 'printed'}.{' '}
+              {PARTS[exam.part].name}, {FORMS[exam.form]}.{' '}
               {time === null
                 ? 'Time not entered.'
                 : `Time ${time}${exam.timeLimitMin === null ? '' : ` of ${count(Math.round(exam.timeLimitMin), 'minute')}`}${pace === null ? '' : `, ${pace} s per answered item`}.`}
