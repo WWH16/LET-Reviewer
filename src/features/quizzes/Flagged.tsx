@@ -45,7 +45,9 @@ export function Flagged() {
             {flagged.map((q) => (
               <li key={q.id} className="work-row">
                 <Link className="search-hit" to={`/question/${encodeURIComponent(q.id)}`}>
-                  <span className="search-stem">{q.stem}</span>
+                  <span className="search-stem" lang={q.lang}>
+                    {q.stem}
+                  </span>
                   <span className="caption">
                     {subareaName(q.subarea)}
                     {quizOf.has(q.id) ? `, ${quizOf.get(q.id)}` : ', no answer key yet'}

@@ -166,7 +166,9 @@ function SearchResults({ data, parts, query }: { data: NonNullable<ReturnType<ty
           {hits.slice(0, HITS_SHOWN).map((q) => (
             <li key={q.id}>
               <Link className="search-hit" to={`/question/${encodeURIComponent(q.id)}`}>
-                <span className="search-stem">{q.stem}</span>
+                <span className="search-stem" lang={q.lang}>
+                  {q.stem}
+                </span>
                 <span className="caption">
                   {subareaName(q.subarea)}
                   {quizOf.has(q.id) ? `, ${quizOf.get(q.id)}` : ', no answer key yet'}
