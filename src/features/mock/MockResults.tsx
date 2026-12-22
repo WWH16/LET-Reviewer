@@ -11,6 +11,7 @@ import { counts } from '../../domain/quiz';
 import { subjectsOf } from '../../domain/subjects';
 import { shuffle } from '../../domain/examDraw';
 import { saveExam, updateExam } from '../../db/repo';
+import { ExamNotFound } from './ExamNotFound';
 import { examLink, newExam } from './newExam';
 import { btn } from '../../ui/btn';
 import { scoreTone } from '../../ui/Gauge';
@@ -50,6 +51,7 @@ export function MockResults() {
     window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 
 
+  if (exam === null) return <ExamNotFound />;
   if (!exam || !qmap || !settings || !exams) return <Page title="Exam results">{null}</Page>;
   if (exam.deleted)
     return (

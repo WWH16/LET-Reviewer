@@ -12,6 +12,7 @@ import { KEYS, type Key } from '../../domain/types';
 import { btn } from '../../ui/btn';
 import { Icon } from '../../ui/Icon';
 import { requestSync } from '../../sync/trigger';
+import { ExamNotFound } from './ExamNotFound';
 
 /**
  * The answers on a printed sheet: scanned from a photo, which then stays beside what the app read so only the unsure
@@ -73,6 +74,7 @@ export function MockEntry() {
     return () => document.removeEventListener('keydown', onKey);
   }, [shortcuts]);
 
+  if (exam === null || exam?.deleted) return <ExamNotFound />;
   if (!exam || !settings || current === null) return <Page title="Enter answers">{null}</Page>;
   if (exam.status === 'graded') return <Navigate to={`/mock/${exam.id}/results`} replace />;
 

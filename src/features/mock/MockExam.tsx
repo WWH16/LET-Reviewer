@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState, type MutableRefObject, type PointerEvent as ReactPointerEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { ChoiceGroup } from '../../ui/ChoiceGroup';
 import { Stem } from '../../ui/Stem';
@@ -13,9 +13,9 @@ import { formatClock } from '../../domain/dates';
 import { PARTS } from '../../domain/let-config';
 import { KEYS, type Key, type MockExam as Exam, type Question } from '../../domain/types';
 import { btn } from '../../ui/btn';
-import { Empty } from '../../ui/Empty';
 import { FullScreenButton } from '../../ui/FullScreenButton';
 import { requestSync } from '../../sync/trigger';
+import { ExamNotFound } from './ExamNotFound';
 
 const MILESTONES = [30, 10, 5, 1];
 
@@ -283,17 +283,8 @@ export function MockExam() {
   );
   const onTimeUp = useCallback(() => submit(true), [submit]);
 
-  if (exam === undefined || !qmap || !settings) return <Page title="Mock exam">{null}</Page>;
-  if (!exam || exam.deleted)
-    return (
-      <Page title="Exam not found">
-        <Empty icon="mock" title="This exam is not on this device" text="It may have been removed, or made on another device.">
-          <Link className={btn.primary} to="/mock">
-            Back to Mock exams
-          </Link>
-        </Empty>
-      </Page>
-    );
+  if (exam === null || exam?.deleted) return <ExamNotFound />;
+  if (!exam || !qmap || !settings) return <Page title="Mock exam">{null}</Page>;
   if (exam.status === 'graded' && !submitting.current) return <Navigate to={`/mock/${exam.id}/results`} replace />;
   if (exam.form === 'printed') return <Navigate to={`/mock/${exam.id}/print`} replace />;
 

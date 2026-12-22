@@ -4,6 +4,7 @@ import { Page } from '../../ui/Page';
 import { useExam, useExamQuestions } from '../../db/hooks';
 import { clearDraft, readDraft, writeDraft } from '../../db/draft';
 import { updateExam } from '../../db/repo';
+import { ExamNotFound } from './ExamNotFound';
 import { paperClockKey } from './newExam';
 import { formatClock } from '../../domain/dates';
 import { PARTS } from '../../domain/let-config';
@@ -83,6 +84,7 @@ export function MockPrint() {
   const { id } = useParams();
   const exam = useExam(id);
   const qmap = useExamQuestions(exam);
+  if (exam === null || exam?.deleted) return <ExamNotFound />;
   if (!exam || !qmap) return <Page title="Print exam">{null}</Page>;
 
   const paper = exam.paper ?? { size: 'a4' as const, columns: 2 as const, large: false, answerKey: true };

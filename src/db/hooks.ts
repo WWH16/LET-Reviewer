@@ -16,7 +16,7 @@ export const useQuestionMap = () =>
  * One exam's questions by id, as the exam shows them, read by key instead of loading the whole bank.
  * `undefined` while loading, `null` when there is no exam.
  */
-export const useExamQuestions = (exam: MockExam | undefined) =>
+export const useExamQuestions = (exam: MockExam | null | undefined) =>
   useLiveQuery(async () => {
     if (!exam) return null;
     const qs = await db.questions.bulkGet(exam.itemIds);
@@ -32,7 +32,8 @@ export const useSettings = () => useLiveQuery(getSettings);
 export const useExams = () =>
   useLiveQuery(async () => (await db.mockExams.orderBy('createdAt').reverse().toArray()).filter((e) => !e.deleted));
 
-export const useExam = (id: string | undefined) => useLiveQuery(() => (id ? db.mockExams.get(id) : undefined), [id]);
+/** `null` when this device has no such exam, so a screen can say so instead of loading for ever. */
+export const useExam = (id: string | undefined) => useLiveQuery(async () => (id && (await db.mockExams.get(id))) || null, [id]);
 
 export const useMeta = <T>(key: string, fallback: T) => useLiveQuery(() => getMeta(key, fallback), [key]);
 
