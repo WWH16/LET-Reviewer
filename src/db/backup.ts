@@ -24,7 +24,7 @@ export async function exportBackup(): Promise<{ filename: string; text: string }
     settings: settings ?? null,
   };
   // Only a note for Settings. A device too full to keep it still gets its backup, which is when she needs one most.
-  await setMeta('lastBackup', { at: backup.exportedAt, attempts: attempts.length }).catch(() => {});
+  await setMeta('lastBackup', { at: backup.exportedAt }).catch(() => {});
   return { filename: `let-prep-backup-${isoDay(new Date())}.json`, text: JSON.stringify(backup) };
 }
 

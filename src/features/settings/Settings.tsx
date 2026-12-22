@@ -4,10 +4,9 @@ import { Page } from '../../ui/Page';
 import { Dialog } from '../../ui/Dialog';
 import { useAnnounce } from '../../ui/Status';
 import { downloadText } from '../../ui/clipboard';
-import { useDemoCount, useMeta, useSettings } from '../../db/hooks';
+import { useDemoCount, useLastBackup, useMeta, useSettings } from '../../db/hooks';
 import { clearDemoData, loadDemoData, protectStorage, saveSettings } from '../../db/repo';
 import { checkBackup, deviceCounts, eraseDevice, exportBackup, restoreBackup, type Counts } from '../../db/backup';
-import { db } from '../../db/db';
 import { parsePasted } from '../../domain/validate';
 import type { Backup, Settings as S } from '../../domain/types';
 import { btn } from '../../ui/btn';
@@ -39,7 +38,7 @@ export function Settings() {
   const picked = SETTINGS_PAGES.find((x) => x.id === section);
   const page = picked ?? SETTINGS_PAGES[0];
   const s = useSettings();
-  const lastBackup = useMeta<{ at: string; attempts: number } | null>('lastBackup', null);
+  const lastBackup = useLastBackup();
   const [protectedStore, setProtected] = useState<boolean | null>(null);
   /** Protect storage was pressed and the browser said no. */
   const [refused, setRefused] = useState('');
@@ -47,7 +46,6 @@ export function Settings() {
   const [restoreMsg, setRestoreMsg] = useState<{ text: string; questions?: boolean } | null>(null);
   // What erasing would remove, shown in the confirmation. Null while it is closed.
   const [erase, setErase] = useState<Counts | null>(null);
-  const [attempts, setAttempts] = useState(0);
   const demo = useDemoCount();
   const sync = useMeta<SyncState>('sync', EMPTY_STATE);
   const restoreInput = useRef<HTMLInputElement>(null);
@@ -58,7 +56,6 @@ export function Settings() {
 
   useEffect(() => {
     navigator.storage?.persisted?.().then(setProtected);
-    db.attempts.count().then(setAttempts);
   }, []);
 
   // Runs after Page has focused the heading, so the named control wins.
@@ -101,8 +98,6 @@ export function Settings() {
     if (!r.ok) return setRestoreMsg({ text: r.error });
     setRestore({ backup: r.backup, incoming: r.counts, device: await deviceCounts() });
   };
-
-  const since = lastBackup ? attempts - lastBackup.attempts : attempts;
 
   return (
     <Page
@@ -211,7 +206,7 @@ export function Settings() {
                 label="Backup file"
                 hint={
                   lastBackup
-                    ? `Last backup ${fmtDate(lastBackup.at)}. ${since} answer${since === 1 ? '' : 's'} since then.`
+                    ? `Last backup ${fmtDate(lastBackup.at)}. ${count(lastBackup.since, 'answer')} since then.`
                     : sync?.signedIn
                       ? 'No backup file yet. Your account keeps a copy online; a file is a second one.'
                       : 'No backup yet. Your progress lives only on this device.'

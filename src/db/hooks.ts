@@ -40,6 +40,13 @@ export const useMeta = <T>(key: string, fallback: T) => useLiveQuery(() => getMe
 /** How many sample answers (Settings, Sample data) are on this device. */
 export const useDemoCount = () => useLiveQuery(() => db.attempts.where('id').startsWith(DEMO_PREFIX).count());
 
+/** The last backup file and how many answers came after it. One read: in two, the count of every answer shows first. */
+export const useLastBackup = () =>
+  useLiveQuery(async () => {
+    const last = await getMeta<{ at: string } | null>('lastBackup', null);
+    return last && { at: last.at, since: await db.attempts.where('at').above(last.at).count() };
+  });
+
 /** What Unfinished lists: quiz takes whose quiz is still there, and mock exams not graded yet. */
 export const useUnfinishedCount = () =>
   useLiveQuery(async () => {
