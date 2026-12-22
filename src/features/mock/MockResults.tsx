@@ -153,14 +153,14 @@ export function MockResults() {
           </div>
           <div className="row">
             {someMissed && (
-              <button type="button" className={btn.primary} onClick={() => retake(missedIds)}>
+              <AsyncButton className={btn.primary} onClick={() => retake(missedIds)}>
                 Practice the {missedIds.length} missed
-              </button>
+              </AsyncButton>
             )}
             {allIds.length > 0 && (
-              <button type="button" className={someMissed ? btn.secondary : btn.primary} onClick={() => retake(allIds)}>
+              <AsyncButton className={someMissed ? btn.secondary : btn.primary} onClick={() => retake(allIds)}>
                 Retake {count(allIds.length, 'item')}
-              </button>
+              </AsyncButton>
             )}
           </div>
         </div>
@@ -236,8 +236,7 @@ export function MockResults() {
                     </p>
                   )}
                   <div className="row">
-                    <button
-                      type="button"
+                    <AsyncButton
                       className={btn.secondary}
                       onClick={() => {
                         if (againIds.length) return retake(againIds);
@@ -246,7 +245,7 @@ export function MockResults() {
                       }}
                     >
                       Retake {count(againIds.length, 'item')}
-                    </button>
+                    </AsyncButton>
                   </div>
                 </div>
               </details>
