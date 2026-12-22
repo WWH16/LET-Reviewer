@@ -13,6 +13,7 @@ import { formatClock } from '../../domain/dates';
 import { PARTS } from '../../domain/let-config';
 import { KEYS, type Key, type MockExam as Exam, type Question } from '../../domain/types';
 import { btn } from '../../ui/btn';
+import { focusHeading } from '../../ui/focus';
 import { FullScreenButton } from '../../ui/FullScreenButton';
 import { requestSync } from '../../sync/trigger';
 import { ExamNotFound } from './ExamNotFound';
@@ -469,7 +470,7 @@ export function MockExam() {
       {restored && (
         <p className="kn-notice spread">
           <span>{restored}</span>
-          <button type="button" className="kn-text-button" onClick={() => setRestored(null)}>
+          <button type="button" className="kn-text-button" onClick={() => (focusHeading(), setRestored(null))}>
             Dismiss
           </button>
         </p>

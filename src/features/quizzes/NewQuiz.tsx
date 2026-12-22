@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FocusEvent, type FormEvent } from 'r
 import { flushSync } from 'react-dom';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Page } from '../../ui/Page';
+import { focusHeading } from '../../ui/focus';
 import { useAnnounce } from '../../ui/Status';
 import { FieldError, describedBy } from '../../ui/FieldError';
 import { clearDraft, readDraft, writeDraft } from '../../db/draft';
@@ -161,6 +162,7 @@ export function NewQuiz() {
     setRestored(false);
     setTopicError('');
     setPasteError('');
+    focusHeading();
   };
 
   const pasteClipboard = async () => {

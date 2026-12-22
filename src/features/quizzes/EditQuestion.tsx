@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { Dialog } from '../../ui/Dialog';
+import { focusHeading } from '../../ui/focus';
 import { useAnnounce } from '../../ui/Status';
 import { db } from '../../db/db';
 import { removeQuestion, restoreQuestions, saveQuestion } from '../../db/repo';
@@ -101,6 +102,7 @@ export function EditQuestion() {
     setQ(saved);
     setErrors({});
     setRestored(false);
+    focusHeading();
   };
 
   return (
