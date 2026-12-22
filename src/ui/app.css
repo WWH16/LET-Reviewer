@@ -911,6 +911,12 @@ dialog.command {
   background: var(--accent-soft);
   color: var(--accent-soft-ink);
 }
+.command-none {
+  margin: 0;
+}
+.command-none:not(:empty) {
+  padding: 1.2rem 0.7rem 0.6rem;
+}
 
 /* ---------- Toast, update notice, tooltip ---------- */
 .toast,

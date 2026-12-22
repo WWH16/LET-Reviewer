@@ -34,6 +34,8 @@ export function CommandMenu() {
     setQuery('');
     setActive(0);
     d.showModal();
+    // It remembers where it was scrolled to the last time.
+    document.getElementById(`${id}-list`)?.scrollTo(0, 0);
   };
 
   useEffect(() => {
@@ -62,7 +64,9 @@ export function CommandMenu() {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       if (!items.length) return;
-      setActive((current + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length);
+      const next = (current + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+      setActive(next);
+      document.getElementById(`${id}-${next}`)?.scrollIntoView({ block: 'nearest' });
     } else if (e.key === 'Enter' && items[current]) {
       e.preventDefault();
       go(items[current].to);
@@ -91,7 +95,7 @@ export function CommandMenu() {
           id={`${id}-q`}
           type="text"
           role="combobox"
-          aria-expanded="true"
+          aria-expanded={items.length > 0}
           aria-controls={`${id}-list`}
           aria-activedescendant={items[current] ? `${id}-${current}` : undefined}
           aria-autocomplete="list"
@@ -101,10 +105,11 @@ export function CommandMenu() {
           onChange={(e) => {
             setQuery(e.target.value);
             setActive(0);
+            document.getElementById(`${id}-list`)?.scrollTo(0, 0);
           }}
           onKeyDown={onKeyDown}
         />
-        <ul id={`${id}-list`} role="listbox" aria-label="Screens" className="command-list">
+        <ul id={`${id}-list`} role="listbox" aria-label="Screens" className="command-list" hidden={!items.length}>
           {items.map((c, i) => (
             <li
               key={c.to}
@@ -117,8 +122,11 @@ export function CommandMenu() {
               {c.label}
             </li>
           ))}
-          {!items.length && <li className="muted">No screen matches.</li>}
         </ul>
+        {/* Always there, so a screen reader says it when it fills. */}
+        <p className="command-none muted" role="status">
+          {!items.length && 'No screen matches.'}
+        </p>
       </dialog>
     </>
   );
