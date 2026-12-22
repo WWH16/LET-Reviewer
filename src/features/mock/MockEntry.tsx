@@ -12,6 +12,7 @@ import { KEYS, type Key, type MockExam } from '../../domain/types';
 import { count } from '../../domain/words';
 import { btn } from '../../ui/btn';
 import { Icon } from '../../ui/Icon';
+import { NumberField } from '../../ui/NumberField';
 import { useAnnounce } from '../../ui/Status';
 import { requestSync } from '../../sync/trigger';
 import { ExamNotFound } from './ExamNotFound';
@@ -236,7 +237,7 @@ export function MockEntry() {
         )}
         <div className="kn-field">
           <label htmlFor="entry-min">Minutes it took you (optional)</label>
-          <input className="kn-input" id="entry-min" type="number" inputMode="numeric" min={1} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+          <NumberField id="entry-min" min={1} max={999} value={minutes} onChange={setMinutes} />
         </div>
         <div className="row">
           {/* The main button is the safe one: grade once every item has an answer, keep going until then. */}
