@@ -2185,7 +2185,7 @@ textarea.edit-stem {
 .lengths .figure {
   font-size: 2.6rem;
 }
-/* A score on one bar, with the LET's 50% minimum and 75% passing average marked under it. */
+/* A score on one bar, with a mark at 75% under it, as on Stats. */
 .pass-line {
   position: relative;
   padding-block: 1.8rem 1.6rem;
@@ -2220,22 +2220,10 @@ textarea.edit-stem {
   top: 1.5rem;
   bottom: 0;
   align-content: end;
-  padding-inline: 0.4rem;
-  white-space: nowrap;
+  padding-left: 0.4rem;
+  border-left: 2px solid var(--ink);
   color: var(--ink-muted);
   font-weight: 500;
-}
-@media (max-width: 500px) {
-  .pass-line > span {
-    padding-inline: 0.25rem;
-    font-size: 0.72rem;
-  }
-}
-.pass-line > .is-floor {
-  border-right: 2px solid var(--ink);
-}
-.pass-line > .is-average {
-  border-left: 2px solid var(--ink);
 }
 /* One line that says the usual setting, and opens to change it. */
 .fold {

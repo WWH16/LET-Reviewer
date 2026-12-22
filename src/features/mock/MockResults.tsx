@@ -136,7 +136,7 @@ export function MockResults() {
       ]}
     >
       {timeUp && <p className="kn-notice">Time is up. Your answers were submitted.</p>}
-      {/* The score against the LET's two lines, then what to do about it. */}
+      {/* The score on a bar with a mark at 75%, then what to do about it. */}
       <section className="tile" aria-labelledby="mr-score">
         <div className="spread">
           <div>
@@ -163,21 +163,12 @@ export function MockResults() {
             )}
           </div>
         </div>
-        <div
-          className="pass-line"
-          role="img"
-          aria-label={`You, ${Math.round(s.pct)}%. The minimum for a part is ${PART_FLOOR}%, and the passing average is ${PASSING_AVERAGE}%.`}
-        >
+        <div className="pass-line" role="img" aria-label={`You, ${Math.round(s.pct)}%, on a bar with a mark at ${PASSING_AVERAGE}%.`}>
           <strong style={{ left: `clamp(2.7rem, ${s.pct}%, 100% - 2.7rem)` }}>You, {Math.round(s.pct)}%</strong>
           <div className="pass-track">
             <i className={scoreTone(s.pct)} style={{ width: `${s.pct}%` }} />
           </div>
-          <span className="is-floor" style={{ right: `${100 - PART_FLOOR}%` }}>
-            {PART_FLOOR}% minimum
-          </span>
-          <span className="is-average" style={{ left: `${PASSING_AVERAGE}%` }}>
-            {PASSING_AVERAGE}% passing
-          </span>
+          <span style={{ left: `${PASSING_AVERAGE}%` }}>{PASSING_AVERAGE}%</span>
         </div>
       </section>
 
