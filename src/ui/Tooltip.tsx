@@ -5,7 +5,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
  * pause, and at once on keyboard focus (never on touch, where the control's own label is the only way). A
  * control with `aria-keyshortcuts` shows its keys in it too, in the platform's own words. The tooltip is extra:
  * each control still has its own `aria-label` or visible text. It sits in the top layer (popover), so dialogs
- * and scrolling panels never cover or cut it.
+ * and scrolling panels never cover or cut it. It stays while the pointer is on it, to be read zoomed in, and the
+ * pointer goes through it: what lies under it can still be clicked, and shows its own tip.
  */
 const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent);
 const KEY: Record<string, [mac: string, other: string]> = {
@@ -30,6 +31,9 @@ export function shortcutKeys(shortcut: string | null): string[] {
 
 type Tip = { text: string; keys: string[] };
 
+/** The space between a control and its tooltip, and between the tooltip and the screen's edge. */
+const GAP = 8;
+
 export function TooltipLayer() {
   const ref = useRef<HTMLDivElement>(null);
   const target = useRef<HTMLElement | null>(null);
@@ -47,13 +51,20 @@ export function TooltipLayer() {
       target.current = el;
       setTip({ text: el.dataset.tip ?? '', keys: shortcutKeys(el.getAttribute('aria-keyshortcuts')) });
     };
-    const over = (e: PointerEvent) => {
+    // The way over the gap counts as on it.
+    const onTip = ({ clientX: x, clientY: y }: PointerEvent) => {
+      const r = ref.current?.getBoundingClientRect();
+      return !!r && x > r.left - GAP && x < r.right + GAP && y > r.top - GAP && y < r.bottom + GAP;
+    };
+    /** The control the pointer is on, or whose tooltip it is on. */
+    let over: HTMLElement | null = null;
+    const move = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
-      const el = (e.target as Element | null)?.closest<HTMLElement>('[data-tip]') ?? null;
-      if (el === target.current) return;
+      const el = (e.target as Element | null)?.closest<HTMLElement>('[data-tip]') ?? (target.current && onTip(e) ? target.current : null);
+      if (el === over) return;
+      over = el;
       clearTimeout(timer.current);
-      if (!el) return hide();
-      timer.current = window.setTimeout(() => show(el), 150);
+      timer.current = window.setTimeout(() => (el ? show(el) : hide()), 150);
     };
     const focus = (e: FocusEvent) => {
       const el = (e.target as Element | null)?.closest?.<HTMLElement>('[data-tip]') ?? null;
@@ -63,7 +74,7 @@ export function TooltipLayer() {
     const blur = (e: FocusEvent) => {
       if (target.current && !target.current.contains(e.relatedTarget as Node | null)) hide();
     };
-    document.addEventListener('pointerover', over);
+    document.addEventListener('pointermove', move);
     document.addEventListener('pointerdown', hide);
     document.addEventListener('keydown', hide);
     document.addEventListener('focusin', focus);
@@ -72,7 +83,7 @@ export function TooltipLayer() {
     window.addEventListener('blur', hide);
     return () => {
       clearTimeout(timer.current);
-      document.removeEventListener('pointerover', over);
+      document.removeEventListener('pointermove', move);
       document.removeEventListener('pointerdown', hide);
       document.removeEventListener('keydown', hide);
       document.removeEventListener('focusin', focus);
@@ -95,11 +106,10 @@ export function TooltipLayer() {
     }
     if (!on || !t) return;
     const r = t.getBoundingClientRect();
-    const gap = 8;
     const { offsetWidth: w, offsetHeight: h } = el;
-    const top = r.bottom + gap + h > window.innerHeight - gap ? r.top - gap - h : r.bottom + gap;
+    const top = r.bottom + GAP + h > window.innerHeight - GAP ? r.top - GAP - h : r.bottom + GAP;
     // The page's width without the scrollbar, so a tooltip at the right edge never slips under it.
-    const left = Math.min(Math.max(gap, r.left + r.width / 2 - w / 2), document.documentElement.clientWidth - gap - w);
+    const left = Math.min(Math.max(GAP, r.left + r.width / 2 - w / 2), document.documentElement.clientWidth - GAP - w);
     el.style.left = `${Math.round(left)}px`;
     el.style.top = `${Math.round(top)}px`;
   }, [tip]);
