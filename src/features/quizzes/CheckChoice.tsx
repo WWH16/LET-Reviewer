@@ -1,5 +1,6 @@
 import { useSettings } from '../../db/hooks';
 import { saveSettings } from '../../db/repo';
+import { Icon } from '../../ui/Icon';
 
 /**
  * When right and wrong show: after each question, or only on the results, as in the LET. It is one setting for every
@@ -8,7 +9,7 @@ import { saveSettings } from '../../db/repo';
 export function CheckChoice() {
   const atEnd = !!useSettings()?.answersAtEnd;
   return (
-    <div className="kn-segmented" role="group" aria-label="When to check answers">
+    <div className="kn-segmented check-choice" role="group" aria-label="When to check answers">
       {(
         [
           [false, 'Check each answer'],
@@ -16,6 +17,7 @@ export function CheckChoice() {
         ] as const
       ).map(([end, text]) => (
         <button key={text} type="button" aria-pressed={atEnd === end} onClick={() => saveSettings({ answersAtEnd: end })}>
+          {atEnd === end && <Icon name="check" />}
           {text}
         </button>
       ))}

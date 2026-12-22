@@ -704,6 +704,13 @@ td.num {
   flex: none;
   padding-inline: 0.75em;
 }
+/* The chosen half has a tick: of two halves, the fill alone does not say which one is on, least of all in the dark. */
+.check-choice button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+}
 
 /* ---------- Fields ---------- */
 .kn-input[aria-invalid='true'] {
@@ -1841,12 +1848,13 @@ kbd {
   .kn-game-actions > .kn-btn--primary {
     flex: 1 1 100%;
   }
-  /* As wide as the button under it, its two halves even, so neither is cut off on the narrowest phone. */
-  .quiz-actions > .kn-segmented {
+  /* As wide as the button under it. */
+  .quiz-actions > .check-choice {
     width: auto;
   }
-  .quiz-actions > .kn-segmented button {
-    flex: 1;
+  .quiz-actions > .check-choice button {
+    flex: 1 1 auto;
+    padding-inline: 0.4em;
   }
 }
 
