@@ -194,8 +194,10 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
               type="button"
               className={btn.primary}
               aria-busy={busy === 'sync'}
-              disabled={!!busy}
+              // Not `disabled`, which would drop the focus.
+              aria-disabled={!!busy}
               onClick={async () => {
+                if (busy) return;
                 setBusy('sync');
                 const synced = await auth()
                   .then((a) => a.syncNow())
