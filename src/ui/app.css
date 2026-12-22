@@ -1021,6 +1021,9 @@ kbd {
 }
 .back-link {
   align-self: flex-start;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
 }
 .back-link svg {
   rotate: 180deg;
@@ -1961,6 +1964,7 @@ kbd {
    centred paragraphs are hard to read. */
 .quiz .kn-game-round > .kn-eyebrow {
   justify-content: center;
+  overflow-wrap: anywhere;
 }
 .quiz .stem {
   width: 100%;
@@ -2835,6 +2839,10 @@ summary {
 }
 .name-cell > [inert] {
   visibility: hidden;
+}
+.name-row > .stack-sm {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 form.name-row {
   flex-wrap: nowrap;
