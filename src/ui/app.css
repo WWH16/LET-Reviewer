@@ -1203,7 +1203,8 @@ kbd {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--gap-heading);
 }
-/* Up to four filters, sometimes in a narrow column: they wrap, so none is cut off. */
+/* Up to four filters, sometimes in a narrow column: they wrap, so none is cut off. The gap draws the lines, between
+   rows too, so Kiln's own line between two of them goes. */
 .review-filters {
   flex-wrap: wrap;
   gap: 1px;
@@ -1212,8 +1213,15 @@ kbd {
 }
 .review-filters button {
   flex: 1 1 auto;
-  border: 0;
   background: var(--surface);
+}
+.review-filters button + button {
+  border-left: 0;
+}
+@media (forced-colors: active) {
+  .review-filters {
+    background: ButtonBorder;
+  }
 }
 .review-filters button:hover,
 .review-filters button[aria-pressed='true'] {
