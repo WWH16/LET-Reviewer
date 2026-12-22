@@ -183,12 +183,24 @@ export function MockExam() {
     setSheetOpen(false);
     sheetToggle.current?.focus();
   }, []);
-  // Close the phone sheet with Escape, and with Android's back gesture where CloseWatcher exists,
+  // The phone sheet opens at its top, where Close and the jumps are, wherever its bubbles were scrolled to, and the focus
+  // goes there too: it comes last on the page, so by Tab it would be past every question.
+  useEffect(() => {
+    if (!sheetOpen) return;
+    sheetRef.current?.scrollTo(0, 0);
+    sheetRef.current?.querySelector('h2')?.focus({ preventScroll: true });
+    // Tabbing out of it closes it, or what gets the focus next would be under it. A tap on a question leaves it open.
+    const onFocusIn = (e: FocusEvent) => {
+      const t = e.target as HTMLElement;
+      if (!t.closest('#answer-sheet, dialog') && t.matches(':focus-visible')) setSheetOpen(false);
+    };
+    document.addEventListener('focusin', onFocusIn);
+    return () => document.removeEventListener('focusin', onFocusIn);
+  }, [sheetOpen]);
+  // Close it with Escape, and with Android's back gesture where CloseWatcher exists,
   // so back closes the sheet instead of leaving the exam.
   useEffect(() => {
     if (!sheetOpen) return;
-    // It opens at its top, where Close and the jumps are, wherever its bubbles were scrolled to.
-    sheetRef.current?.scrollTo(0, 0);
     const CW = (window as unknown as { CloseWatcher?: new () => { onclose: (() => void) | null; destroy(): void } }).CloseWatcher;
     if (CW) {
       const w = new CW();
@@ -520,7 +532,7 @@ export function MockExam() {
         >
           {sheetOpen && <div className="sheet-grab exam-narrow" aria-hidden="true" {...grab} />}
           <div className="spread">
-            <h2>Answer sheet</h2>
+            <h2 tabIndex={-1}>Answer sheet</h2>
             {sheetOpen && (
               <button type="button" className={`${btn.quiet} kn-btn--sm exam-narrow`} onClick={closeSheet}>
                 Close
