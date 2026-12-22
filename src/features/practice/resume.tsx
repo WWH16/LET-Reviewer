@@ -40,7 +40,8 @@ export function useUnfinished(): UnfinishedItem[] | undefined {
   if (!takes || !exams || !data) return undefined;
   const quizzes = takes.flatMap((t): UnfinishedItem[] => {
     const z = data.quizzes.find((x) => x.id === t.quizId);
-    if (!z) return [];
+    // Takes from before the app waited for the first answer can have none.
+    if (!z || !t.results.length) return [];
     return [
       {
         key: t.id,

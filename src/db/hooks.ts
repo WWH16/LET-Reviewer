@@ -46,5 +46,5 @@ export const useUnfinishedCount = () =>
     const takes = await getMeta<QuizTake[]>('quizTakes', []);
     const quizzes = new Set((await db.questions.toArray()).filter((q) => !q.deleted).map((q) => q.quizId));
     const mocks = await db.mockExams.filter((e) => !e.deleted && e.status !== 'graded').count();
-    return takes.filter((t) => quizzes.has(t.quizId)).length + mocks;
+    return takes.filter((t) => t.results.length && quizzes.has(t.quizId)).length + mocks;
   });
