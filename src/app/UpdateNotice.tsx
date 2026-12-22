@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { btn } from '../ui/btn';
-import { inExam } from './nav';
+import { answering } from './nav';
 
 /** How often an app left open (a phone keeps it in the background for days) asks whether a new version is out. */
 const CHECK_MS = 60 * 60 * 1000;
@@ -23,7 +23,8 @@ const readSnooze = () => {
  * background, its files saved for offline use before it can take over; it then waits, so nothing is ever
  * swapped mid-session. This notice says it is ready, and Update reloads into it. Later hides it for 30
  * minutes, then it comes back. Her data lives in the browser's database and her sign-in in its storage, so
- * an update touches neither. Never shown during a running mock exam: it waits until she leaves the exam.
+ * an update touches neither. Never shown in a quiz or a running mock exam, where it would cover the answers: it waits
+ * until she leaves.
  */
 export function UpdateNotice() {
   const [snoozedUntil, setSnoozedUntil] = useState(readSnooze);
@@ -69,7 +70,7 @@ export function UpdateNotice() {
     setNow(Date.now());
   };
 
-  if (!needRefresh || inExam(pathname) || now < snoozedUntil) return null;
+  if (!needRefresh || answering(pathname) || now < snoozedUntil) return null;
   return (
     <div className="kn-toast update-notice" role="status">
       <div className="kn-toast__body stack-sm">

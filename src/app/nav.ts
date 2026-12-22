@@ -34,6 +34,9 @@ export const PLACES: Place[] = [
 /** True while a mock exam has the screen to itself (/mock/<its id>). The list at /mock/results is not one. */
 export const inExam = (path: string) => /^\/mock\/(?!results$)[^/]+$/.test(path);
 
+/** True in a quiz or a running mock exam, where a notice would cover the answers. A quiz's results share its address. */
+export const answering = (path: string) => path === '/session' || inExam(path);
+
 export interface SettingsPage {
   id: string;
   label: string;
