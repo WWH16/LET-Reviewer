@@ -9,6 +9,7 @@ import '@fontsource/ibm-plex-mono/latin-600.css';
 import '../ui/app.css';
 import { App } from './App';
 import { StatusProvider } from '../ui/Status';
+import { failureText } from '../db/saveError';
 import { UpdateNotice } from './UpdateNotice';
 import { TooltipLayer } from '../ui/Tooltip';
 import { Empty } from '../ui/Empty';
@@ -39,7 +40,7 @@ const router = createHashRouter([
     path: '*',
     errorElement: <Crashed />,
     element: (
-      <StatusProvider>
+      <StatusProvider failureText={failureText}>
         <App />
         {/* Offline support and updates: registers the service worker, then offers each new version. */}
         <UpdateNotice />

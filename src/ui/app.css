@@ -922,6 +922,9 @@ dialog.command {
 .toast > .kn-icon {
   margin-top: 0;
 }
+.toast.is-failed > .kn-icon {
+  color: var(--coral);
+}
 .kn-toast__close {
   position: relative;
   font-size: 1rem;
