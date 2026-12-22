@@ -7,7 +7,7 @@ import { ChoiceGroup } from '../../ui/ChoiceGroup';
 import { Stem } from '../../ui/Stem';
 import { useQuestionMap, useSettings } from '../../db/hooks';
 import { db } from '../../db/db';
-import { dropTake, flagQuestion, getTakes, nowIso, recordAttempt, saveSettings, saveTake, uuid } from '../../db/repo';
+import { dropTake, flagQuestion, getTakes, nowIso, recordAttempt, saveSettings, uuid } from '../../db/repo';
 import { saveError } from '../../db/saveError';
 import { shuffle } from '../../domain/examDraw';
 import { counts } from '../../domain/quiz';
@@ -33,8 +33,9 @@ const mmss = (ms: number) => {
 };
 
 /**
- * One take of a quiz. The take is saved as she answers, so leaving midway keeps her place: Unfinished lists it
- * and Continue (`&take=`) picks up at the next unanswered question. Finishing or ending the take clears it.
+ * One take of a quiz. The take is saved with each answer, so leaving midway keeps her place: Unfinished lists it
+ * and Continue (`&take=`) picks up at the next unanswered question. Finishing or ending the take clears it. A look
+ * that answers nothing leaves nothing behind.
  * With Check at the end on, right and wrong wait for the results, as in the LET. It is one setting for every quiz, review and
  * practice, chosen on the first question, the quiz page or Settings, and changed any time with the closed eye at the top.
  *
@@ -113,8 +114,6 @@ export function Session() {
           spentMs: 0,
           updatedAt: nowIso(),
         };
-        // Not waited for: a take that cannot be saved still opens, and the app says so.
-        if (items.length && !mixed) saveTake(next);
       }
       setTake(next);
       setI(Math.min(next.results.length, next.items.length - 1));
