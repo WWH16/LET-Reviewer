@@ -1,8 +1,8 @@
-/** Copies text. Falls back to a hidden textarea where the Clipboard API is blocked. */
-export async function copyText(text: string): Promise<void> {
+/** Copies text, and returns whether it worked. Falls back to a hidden textarea where the Clipboard API is blocked. */
+export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
-    return;
+    return true;
   } catch {
     const t = document.createElement('textarea');
     t.value = text;
@@ -11,8 +11,9 @@ export async function copyText(text: string): Promise<void> {
     t.style.opacity = '0';
     document.body.appendChild(t);
     t.select();
-    document.execCommand('copy');
+    const copied = document.execCommand('copy');
     t.remove();
+    return copied;
   }
 }
 

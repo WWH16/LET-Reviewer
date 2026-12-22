@@ -59,6 +59,7 @@ export function NewQuiz() {
   const [text, setText] = useState(last?.text ?? '');
   /** The right card's step: the prompt to copy, or the reply to paste. A saved reply comes back on its own step. */
   const [step, setStep] = useState<'ask' | 'paste'>(last?.text ? 'paste' : 'ask');
+  const [copyError, setCopyError] = useState('');
   const [clipError, setClipError] = useState('');
   const [subError, setSubError] = useState('');
   const [topicError, setTopicError] = useState('');
@@ -389,12 +390,13 @@ export function NewQuiz() {
             <label htmlFor="nq-prompt" className="sr-only">
               Prompt
             </label>
-            <textarea id="nq-prompt" className="kn-input mono" readOnly rows={12} value={prompt} aria-describedby="nq-prompt-help" />
+            <textarea id="nq-prompt" className="kn-input mono" readOnly rows={12} value={prompt} aria-describedby={describedBy('nq-prompt', copyError, 'nq-prompt-help')} />
             <span id="nq-prompt-help" className="kn-hint">
               {fromFile
                 ? 'Paste it into a new Claude chat, attach your file, and send it. The reply comes back as one code block.'
                 : 'Paste it into a new Claude chat and send it. The reply comes back as one code block.'}
             </span>
+            <FieldError input="nq-prompt" text={copyError} alert />
           </div>
           <div className="row">
             <button
@@ -402,7 +404,14 @@ export function NewQuiz() {
               className={btn.primary}
               onClick={async () => {
                 if (!stepOneReady()) return;
-                await copyText(prompt);
+                setCopyError('');
+                if (!(await copyText(prompt))) {
+                  const box = document.getElementById('nq-prompt') as HTMLTextAreaElement;
+                  box.focus();
+                  box.select();
+                  setCopyError('The browser blocked copying. The prompt is selected: copy it with a long press or Ctrl+C, then go to step 2.');
+                  return;
+                }
                 // The reply goes in the same place, so it is ready when you come back from the chat.
                 goTo('paste');
                 announce('Prompt copied. Send it in a new chat, then paste the reply here.');
