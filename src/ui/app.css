@@ -1743,6 +1743,10 @@ kbd {
     grid-column: 1 / -1;
   }
 }
+/* Answered, in ink as on the mock exam's bubble sheet: green is only for a right answer, and this bar does not say which were right. */
+.kn-game-progress [data-state='done'] {
+  background: var(--ink-muted);
+}
 .quiz-timer {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
