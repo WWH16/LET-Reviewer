@@ -2837,6 +2837,10 @@ summary {
   grid-area: 1 / 1;
   align-self: center;
 }
+/* What is wrong with the row goes under it. */
+.name-cell > .kn-error {
+  grid-row: 2;
+}
 .name-cell > [inert] {
   visibility: hidden;
 }

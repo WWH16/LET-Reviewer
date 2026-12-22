@@ -85,12 +85,11 @@ function NameList({
   const announce = useAnnounce();
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
-  /** A message about the list itself: a rename that clashes, or a name that cannot go yet. */
-  const [error, setError] = useState('');
+  /** What is wrong with one row, shown under it: a rename that clashes, or a name that cannot go yet. */
+  const [error, setError] = useState<{ row: string; text: string } | null>(null);
   const [addError, setAddError] = useState('');
   const taken = (name: string, except?: string) => items.some((x) => x.id !== except && x.name.toLowerCase() === name.toLowerCase());
   const newId = `${id}-new`;
-  const listError = `${id}-list-error`;
 
   const add = (e: FormEvent) => {
     e.preventDefault();
@@ -106,8 +105,8 @@ function NameList({
     onChange([...items, { id: subjectId(name, new Set(items.map((x) => x.id))), name }]);
   };
   const remove = (x: Subject, n: number, button: HTMLElement) => {
-    if (n > 0) return setError(`${x.name} still has ${n} question${n === 1 ? '' : 's'}. Remove its quizzes first.`);
-    setError('');
+    if (n > 0) return setError({ row: x.id, text: `${x.name} still has ${n} question${n === 1 ? '' : 's'}. Remove its quizzes first.` });
+    setError(null);
     leaveRow(button);
     const at = items.findIndex((y) => y.id === x.id);
     onChange(items.filter((y) => y.id !== x.id));
@@ -121,8 +120,8 @@ function NameList({
   const rename = (e: FormEvent<HTMLFormElement>, x: Subject) => {
     e.preventDefault();
     const clean = String(new FormData(e.currentTarget).get('name') ?? '').trim();
-    if (clean && clean !== x.name && taken(clean, x.id)) return setError(`${clean} is already here.`);
-    setError('');
+    if (clean && clean !== x.name && taken(clean, x.id)) return setError({ row: x.id, text: `${clean} is already here.` });
+    setError(null);
     close(x.id);
     if (clean && clean !== x.name) onChange(items.map((y) => (y.id === x.id ? { ...y, name: clean } : y)));
   };
@@ -134,6 +133,8 @@ function NameList({
         <ul className="list">
           {items.map((x) => {
             const n = used(x);
+            const row = `${id}-${x.id}`;
+            const wrong = error?.row === x.id ? error.text : '';
             return (
               <li key={x.id} className="name-cell">
                 {/* The row stays in the cell, hidden, under its rename field: the cell keeps its height, so no row moves. */}
@@ -143,7 +144,7 @@ function NameList({
                     <span className="caption">{n ? `${n} question${n === 1 ? '' : 's'}` : 'No quizzes yet'}</span>
                   </span>
                   <span className="row">
-                    <button type="button" id={`${id}-rename-${x.id}`} className={`${btn.quiet} kn-btn--sm`} aria-label={`Rename ${x.name}`} onClick={() => (setError(''), setEditing(x.id))}>
+                    <button type="button" id={`${id}-rename-${x.id}`} className={`${btn.quiet} kn-btn--sm`} aria-label={`Rename ${x.name}`} onClick={() => (setError(null), setEditing(x.id))}>
                       Rename
                     </button>
                     <button type="button" className={`${btn.quiet} kn-btn--sm`} aria-label={`Remove ${x.name}`} onClick={(e) => remove(x, n, e.currentTarget)}>
@@ -158,10 +159,10 @@ function NameList({
                       name="name"
                       type="text"
                       aria-label={`New name for ${x.name}`}
-                      aria-invalid={!!error}
-                      aria-describedby={error ? listError : undefined}
+                      aria-invalid={!!wrong}
+                      aria-describedby={describedBy(row, wrong)}
                       defaultValue={x.name}
-                      onInput={() => setError('')}
+                      onInput={() => setError(null)}
                       autoFocus
                       onKeyDown={(e) => e.key === 'Escape' && close(x.id)}
                     />
@@ -175,15 +176,11 @@ function NameList({
                     </span>
                   </form>
                 )}
+                <FieldError input={row} text={wrong} alert />
               </li>
             );
           })}
         </ul>
-      )}
-      {error && (
-        <p id={listError} role="alert" className="kn-error">
-          {error}
-        </p>
       )}
       <form className="kn-field" onSubmit={add} noValidate>
         <label htmlFor={newId}>New {word}</label>
