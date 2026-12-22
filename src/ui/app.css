@@ -1363,16 +1363,29 @@ kbd {
 /* ---------- Home ---------- */
 /* The countdown beside the week, then the ways to study, then the work left beside the subjects. */
 .home-top,
-.home-work,
+.home-body,
 .modes,
 .subject-cards {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--gap-card);
 }
-.home-work > * {
+.home-body {
+  row-gap: var(--gap-heading);
+}
+.home-body > * {
   align-content: start;
   min-width: 0;
+}
+/* On phones, work left midway or due today comes before the ways to study, so it is on the first screen. With none left,
+   the ways to study stay first. The Tab key follows the same order where the browser can. */
+@media (max-width: 620px) {
+  .home-body:has(.work-row) {
+    reading-flow: grid-order;
+  }
+  .home-body:has(.work-row) > [aria-labelledby='left-title'] {
+    order: -1;
+  }
 }
 @media (min-width: 375px) {
   .modes,
@@ -1389,8 +1402,11 @@ kbd {
   }
 }
 @media (min-width: 901px) {
-  .home-work:has(> :nth-child(2)) {
+  .home-body:has(> :nth-child(3)) {
     grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  }
+  .home-body > :first-child {
+    grid-column: 1 / -1;
   }
   .modes {
     grid-template-columns: repeat(4, minmax(0, 1fr));

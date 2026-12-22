@@ -69,39 +69,39 @@ export function Home() {
         <WeekStreak days={days} today={today} />
       </div>
 
-      <section className="stack" aria-labelledby="modes-title">
-        <h2 id="modes-title" className="kn-section__title">
-          Ways to study
-        </h2>
-        <ul className="modes list-plain">
-          {modes.map((m, i) => {
-            const body = (
-              <>
-                <span className={`kn-icon-tile ${['', 'kn-icon-tile--plum', 'kn-icon-tile--olive'][i % 3]}`}>
-                  <Icon name={m.icon} />
-                </span>
-                <span>
-                  <span className="setting-name">{m.name}</span>
-                  <span className="caption">{m.line}</span>
-                </span>
-              </>
-            );
-            return (
-              <li key={m.name}>
-                {m.to ? (
-                  <Link className="kn-card" to={m.to}>
-                    {body}
-                  </Link>
-                ) : (
-                  <div className="kn-card">{body}</div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      <div className="home-body">
+        <section className="stack" aria-labelledby="modes-title">
+          <h2 id="modes-title" className="kn-section__title">
+            Ways to study
+          </h2>
+          <ul className="modes list-plain">
+            {modes.map((m, i) => {
+              const body = (
+                <>
+                  <span className={`kn-icon-tile ${['', 'kn-icon-tile--plum', 'kn-icon-tile--olive'][i % 3]}`}>
+                    <Icon name={m.icon} />
+                  </span>
+                  <span>
+                    <span className="setting-name">{m.name}</span>
+                    <span className="caption">{m.line}</span>
+                  </span>
+                </>
+              );
+              return (
+                <li key={m.name}>
+                  {m.to ? (
+                    <Link className="kn-card" to={m.to}>
+                      {body}
+                    </Link>
+                  ) : (
+                    <div className="kn-card">{body}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
 
-      <div className="home-work">
         <WorkLeft pending={pending} due={dueForReview(stats.attempts, qmap, today).length} />
         {subjects.length > 0 && (
           <section className="stack" aria-labelledby="subjects-title">
