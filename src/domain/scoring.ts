@@ -222,6 +222,14 @@ export function paceByPart(attempts: readonly Attempt[], questions: ReadonlyMap<
     .sort((a, b) => b.seconds / b.allowed - a.seconds / a.allowed);
 }
 
+/** Seconds spent on each answered item of an exam, beside what the LET gives for one. `null` when there is no time to tell. */
+export function examPace(e: MockExam) {
+  const ms = e.form === 'digital' ? e.elapsedMs : (e.totalMin ?? 0) * 60000;
+  const answered = Object.values(e.answers).filter((k) => k !== null).length;
+  const seconds = answered && Math.round(ms / answered / 1000);
+  return seconds ? { seconds, allowed: paceMs(e.part) / 1000 } : null;
+}
+
 export interface WeakSubject {
   area: Area;
   subarea: string;

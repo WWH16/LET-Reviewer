@@ -5,7 +5,7 @@ import { AnswerReview } from '../../ui/AnswerReview';
 import { useExam, useExams, useQuestionMap, useSettings } from '../../db/hooks';
 import { formatClock } from '../../domain/dates';
 import { LEVEL_WEIGHTS, PARTS, PART_FLOOR, PASSING_AVERAGE } from '../../domain/let-config';
-import { examItem, examScore } from '../../domain/scoring';
+import { examItem, examPace, examScore } from '../../domain/scoring';
 import type { Area } from '../../domain/types';
 import { counts } from '../../domain/quiz';
 import { subjectsOf } from '../../domain/subjects';
@@ -86,6 +86,7 @@ export function MockResults() {
     .filter((s) => tally.has(s.id))
     .map((s) => ({ id: s.id, name: s.name, ...tally.get(s.id)!, pct: (tally.get(s.id)!.right / tally.get(s.id)!.total) * 100 }));
   const time = exam.form === 'digital' ? formatClock(exam.elapsedMs) : exam.totalMin === null ? null : exam.timeLimitMin === null ? `${exam.totalMin} minutes` : String(exam.totalMin);
+  const pace = examPace(exam);
   const gap = Math.round(s.pct) - PASSING_AVERAGE;
   const points = `${Math.abs(gap)} point${Math.abs(gap) === 1 ? '' : 's'}`;
   const standing =
@@ -145,6 +146,7 @@ export function MockResults() {
             <p className="caption">
               {PARTS[exam.part].name}, {exam.form === 'digital' ? 'on screen' : 'printed'}.{' '}
               {time === null ? 'Time not entered.' : `Time ${time}${exam.timeLimitMin === null ? '' : ` of ${Math.round(exam.timeLimitMin)} minutes`}.`}
+              {pace ? ` That is ${pace.seconds} s per answered item, and the LET allows ${pace.allowed} s.` : ''}
               {weight ? ` This part is ${Math.round(weight * 100)}% of your rating.` : ''}
             </p>
           </div>

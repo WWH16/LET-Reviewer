@@ -6,8 +6,8 @@ import { examLabel } from './ids';
 import { dayKey, streak, studyDays } from './dates';
 import { drawMock, quotas } from './examDraw';
 import { PARTS } from './let-config';
-import { lastResults, missCounts, paceByPart, projectedRating, recentByArea, recentPartScores, subjectScores, tallyBy, weakestSubjects, weeklyScores } from './scoring';
-import type { Attempt, Question } from './types';
+import { examPace, lastResults, missCounts, paceByPart, projectedRating, recentByArea, recentPartScores, subjectScores, tallyBy, weakestSubjects, weeklyScores } from './scoring';
+import type { Attempt, MockExam, Question } from './types';
 import sample from './sample-questions.json';
 
 const opts = { now: '2026-11-15T12:00:00.000Z', batchId: 'test' };
@@ -288,6 +288,18 @@ describe('paceByPart', () => {
       { area: 'GenEd', seconds: 45, allowed: 48 },
       { area: 'ProfEd', seconds: 60, allowed: 72 },
     ]);
+  });
+});
+
+describe('examPace', () => {
+  it('gives the seconds per answered item beside what the LET gives, and nothing without a time', () => {
+    const exam = (over: Partial<MockExam>) => ({ part: 'GenEd', form: 'digital', elapsedMs: 0, totalMin: null, answers: {}, ...over }) as MockExam;
+    // Item 2 was left blank, so the two minutes went to two items.
+    const answers: MockExam['answers'] = { 1: 'A', 2: null, 3: 'B' };
+    expect(examPace(exam({ elapsedMs: 120_000, answers }))).toEqual({ seconds: 60, allowed: 48 });
+    expect(examPace(exam({ part: 'ProfEd', form: 'printed', totalMin: 1, answers }))).toEqual({ seconds: 30, allowed: 72 });
+    expect(examPace(exam({ form: 'printed', answers }))).toBeNull();
+    expect(examPace(exam({ elapsedMs: 120_000 }))).toBeNull();
   });
 });
 
