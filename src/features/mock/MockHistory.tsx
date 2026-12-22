@@ -4,7 +4,7 @@ import { Empty } from '../../ui/Empty';
 import { AttemptHistory } from '../../ui/AttemptTable';
 import { btn } from '../../ui/btn';
 import { useExams, useQuestionMap } from '../../db/hooks';
-import { PARTS, PART_FLOOR } from '../../domain/let-config';
+import { PARTS } from '../../domain/let-config';
 import { examScore } from '../../domain/scoring';
 
 /** Every graded mock exam, newest first, with the totals across them. Each row opens that exam's results. */
@@ -58,7 +58,7 @@ export function MockHistory() {
               to: `/mock/${e.id}/results`,
               name: e.label,
               group: e.part,
-              note: `${PARTS[e.part].name} · ${e.form}${s.pct < PART_FLOOR ? ` · below the ${PART_FLOOR}% minimum` : ''}`,
+              note: `${PARTS[e.part].name} · ${e.form}`,
               at: e.submittedAt ?? e.updatedAt,
               correct: s.correct,
               total: s.total,
