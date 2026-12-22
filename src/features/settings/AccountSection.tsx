@@ -59,9 +59,10 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
     if (!required) return;
     document.title = `${title} · LET Prep`;
   }, [required, title]);
+  const loaded = !!sync;
   useEffect(() => {
     if (required) heading.current?.focus();
-  }, [required, step]);
+  }, [required, step, loaded]);
 
   // A switch slides the form in from the side of the tab picked (Create account from the right, Sign in from
   // the left), each part a beat after the one above; a new step slides in from the right. Transform and
