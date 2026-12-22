@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { Empty } from '../../ui/Empty';
 import { btn } from '../../ui/btn';
+import { leaveRow } from '../../ui/focus';
 import { useAnnounce } from '../../ui/Status';
 import { flagQuestion } from '../../db/repo';
 import { counts } from '../../domain/quiz';
@@ -54,7 +55,8 @@ export function Flagged() {
                   type="button"
                   className={btn.quiet}
                   aria-label={`Unflag: ${q.stem}`}
-                  onClick={async () => {
+                  onClick={async (e) => {
+                    leaveRow(e.currentTarget);
                     await flagQuestion(q.id, false);
                     announce('Question unflagged', () => flagQuestion(q.id, true));
                   }}

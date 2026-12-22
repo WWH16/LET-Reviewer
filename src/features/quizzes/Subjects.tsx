@@ -7,6 +7,7 @@ import { counts } from '../../domain/quiz';
 import { subjectId, subjectsOf } from '../../domain/subjects';
 import type { Area, Subject } from '../../domain/types';
 import { btn } from '../../ui/btn';
+import { leaveRow } from '../../ui/focus';
 import { useAnnounce } from '../../ui/Status';
 import { FieldError, describedBy } from '../../ui/FieldError';
 import { MajorHint } from '../settings/MajorHint';
@@ -104,9 +105,10 @@ function NameList({
     setDraft('');
     onChange([...items, { id: subjectId(name, new Set(items.map((x) => x.id))), name }]);
   };
-  const remove = (x: Subject, n: number) => {
+  const remove = (x: Subject, n: number, button: HTMLElement) => {
     if (n > 0) return setError(`${x.name} still has ${n} question${n === 1 ? '' : 's'}. Remove its quizzes first.`);
     setError('');
+    leaveRow(button);
     const at = items.findIndex((y) => y.id === x.id);
     onChange(items.filter((y) => y.id !== x.id));
     announce(`${x.name} removed`, () => onRestore(x, at));
@@ -144,7 +146,7 @@ function NameList({
                     <button type="button" id={`${id}-rename-${x.id}`} className={`${btn.quiet} kn-btn--sm`} aria-label={`Rename ${x.name}`} onClick={() => (setError(''), setEditing(x.id))}>
                       Rename
                     </button>
-                    <button type="button" className={`${btn.quiet} kn-btn--sm`} aria-label={`Remove ${x.name}`} onClick={() => remove(x, n)}>
+                    <button type="button" className={`${btn.quiet} kn-btn--sm`} aria-label={`Remove ${x.name}`} onClick={(e) => remove(x, n, e.currentTarget)}>
                       Remove
                     </button>
                   </span>

@@ -10,6 +10,7 @@ import { btn } from '../../ui/btn';
 import { AsyncButton } from '../../ui/AsyncButton';
 import { Gauge } from '../../ui/Gauge';
 import { IconTile } from '../../ui/IconTile';
+import { leaveRow } from '../../ui/focus';
 import { useAnnounce } from '../../ui/Status';
 import { useQuizzes } from '../quizzes/useQuizzes';
 import { examLink } from '../mock/newExam';
@@ -80,7 +81,8 @@ function Discard({ item }: { item: UnfinishedItem }) {
     <AsyncButton
       className={btn.quiet}
       aria-label={`Discard ${item.name}`}
-      onClick={async () => {
+      onClick={async (e) => {
+        leaveRow(e.currentTarget);
         const { take, exam } = item;
         if (exam) await saveExam({ ...exam, deleted: true });
         const undo = take ? await discardTake(take) : () => exam && saveExam(exam);
