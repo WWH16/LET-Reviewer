@@ -3,8 +3,7 @@ import { Link } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { useAnnounce } from '../../ui/Status';
 import { PARTS, PASSING_AVERAGE, partsFor } from '../../domain/let-config';
-import { pct, weakestSubjects, weekOf, weeklyScores } from '../../domain/scoring';
-import { streak } from '../../domain/dates';
+import { paceByPart, pct, weakestSubjects, weekOf, weeklyScores } from '../../domain/scoring';
 import { useStats } from './useStats';
 import { btn } from '../../ui/btn';
 import { scoreTone } from '../../ui/Gauge';
@@ -71,7 +70,7 @@ export function Progress() {
   const monday = weekOf(today);
   const answers = [...days.values()].reduce((s, n) => s + n, 0);
   const thisWeek = [...days].filter(([d]) => d >= monday);
-  const run = streak(days, today);
+  const pace = paceByPart(attempts, qmap).find((p) => levelParts.includes(p.area));
 
   // The subjects you have answered, by part, for the chart's filter.
   const answeredIn = new Set(
@@ -117,15 +116,17 @@ export function Progress() {
             <p className="figure num">{days.size}</p>
             <p className="caption">{thisWeek.length} this week</p>
           </section>
-          <section className="tile stat-kpi" aria-labelledby="kpi-streak">
+          <section className="tile stat-kpi" aria-labelledby="kpi-pace">
             <div className="spread">
-              <h2 id="kpi-streak" className="stat-label">
-                Week streak
+              <h2 id="kpi-pace" className="stat-label">
+                Pace
               </h2>
-              <IconTile icon="fire" />
+              <IconTile icon="timer" />
             </div>
-            <p className="figure num">{run}</p>
-            <p className="caption">{run === 1 ? 'Day' : 'Days'} in a row</p>
+            <p className={`figure num${pace && pace.seconds > pace.allowed ? ' is-low' : ''}`}>{pace ? `${pace.seconds} s` : '–'}</p>
+            <p className="caption">
+              {pace ? `per question in ${PARTS[pace.area].name}. The LET allows ${pace.allowed} s.` : 'No quiz answers yet'}
+            </p>
           </section>
         </div>
 

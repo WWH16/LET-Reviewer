@@ -1,6 +1,6 @@
 // Accuracy and the projected LET rating (plan §3, §6.6, §8.4).
 
-import { LEVEL_WEIGHTS, PART_FLOOR, PASSING_AVERAGE } from './let-config';
+import { LEVEL_WEIGHTS, PART_FLOOR, PASSING_AVERAGE, paceMs } from './let-config';
 import { shown } from './choices';
 import { DEMO_PREFIX } from './demo';
 import { addDays, dayKey, parseDay } from './dates';
@@ -206,6 +206,20 @@ export function projectedRating(level: Level, parts: Partial<Record<Area, number
     nearFloor,
     passes: rating === null ? null : rating >= PASSING_AVERAGE && belowFloor.length === 0,
   };
+}
+
+/**
+ * Her usual seconds per quiz question in each part, beside what the LET gives for one, the part with the least time to
+ * spare first. The median, so a question left open does not count as slow. Mock items have no time of their own.
+ */
+export function paceByPart(attempts: readonly Attempt[], questions: ReadonlyMap<string, Question>) {
+  const timed = attempts.filter((a) => a.ms !== null);
+  return [...recentByArea(timed, questions)]
+    .map(([area, list]) => {
+      const median = list.map((a) => a.ms!).sort((a, b) => a - b)[list.length >> 1];
+      return { area, seconds: Math.round(median / 1000), allowed: paceMs(area) / 1000 };
+    })
+    .sort((a, b) => b.seconds / b.allowed - a.seconds / a.allowed);
 }
 
 export interface WeakSubject {
