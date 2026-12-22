@@ -5,7 +5,7 @@ import { btn } from '../../ui/btn';
 import { Icon } from '../../ui/Icon';
 import { fmtDate } from '../../domain/dates';
 import { subareaName } from '../../domain/subjects';
-import { PARTS, PASSING_AVERAGE } from '../../domain/let-config';
+import { PARTS } from '../../domain/let-config';
 import type { Area } from '../../domain/types';
 import type { PastTake } from '../../domain/scoring';
 import { counts, type Quiz } from '../../domain/quiz';
@@ -47,10 +47,7 @@ export function QuizHistory() {
   return (
     <Page title="Quiz results" wide crumbs={[{ to: '/quizzes', label: 'Quizzes' }]}>
       <section className="tile" aria-labelledby="qh-chart">
-        <div className="spread">
-          <h2 id="qh-chart">Scores over time</h2>
-          <span className="caption">The dashed line is {PASSING_AVERAGE}%, the LET passing average.</span>
-        </div>
+        <h2 id="qh-chart">Scores over time</h2>
         <ScoreChart takes={takes} name={(t) => quizName(quizzes, t.quizId)} />
       </section>
       <section className="tile" aria-labelledby="qh-list">
