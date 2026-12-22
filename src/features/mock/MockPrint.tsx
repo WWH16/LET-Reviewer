@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, useParams } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { useExam, useExamQuestions } from '../../db/hooks';
@@ -29,6 +30,13 @@ function PaperClock({ exam }: { exam: MockExam }) {
   const key = paperClockKey(exam.id);
   const [start, setStart] = useState(() => readDraft<number>(key));
   const [now, setNow] = useState(Date.now);
+  const line = useRef<HTMLDivElement>(null);
+  // Start and Stop take each other's place, so the focus goes to the line they stand in, which says how the clock stands,
+  // and not to the other button: a second press of Enter would undo the first.
+  const turn = (to: number | null) => {
+    flushSync(() => setStart(to));
+    line.current?.focus();
+  };
   useEffect(() => {
     if (start === null) return;
     setNow(Date.now());
@@ -38,8 +46,8 @@ function PaperClock({ exam }: { exam: MockExam }) {
 
   if (start === null)
     return (
-      <div className="row">
-        <button type="button" className={btn.secondary} onClick={() => (writeDraft(key, Date.now()), setStart(Date.now()))}>
+      <div ref={line} className="row" role="group" tabIndex={-1} aria-label="Clock, stopped">
+        <button type="button" className={btn.secondary} onClick={() => (writeDraft(key, Date.now()), turn(Date.now()))}>
           <Icon name="timer" /> {exam.totalMin === null ? 'Start the clock' : 'Start again'}
         </button>
         {exam.totalMin !== null && <span className="muted">It took {exam.totalMin} minutes.</span>}
@@ -49,7 +57,7 @@ function PaperClock({ exam }: { exam: MockExam }) {
   const used = Math.max(0, now - start);
   const left = exam.timeLimitMin === null ? null : exam.timeLimitMin * 60000 - used;
   return (
-    <div className="row">
+    <div ref={line} className="row" role="group" tabIndex={-1} aria-label="Clock, running">
       <strong className="timer" role="timer" aria-label={left === null ? 'Time used' : left > 0 ? 'Time remaining' : 'Time over the limit'}>
         {formatClock(left === null ? used : Math.abs(left))}
       </strong>
@@ -59,7 +67,7 @@ function PaperClock({ exam }: { exam: MockExam }) {
         onClick={async () => {
           await updateExam(exam.id, { totalMin: Math.max(1, Math.round(used / 60000)) });
           clearDraft(key);
-          setStart(null);
+          turn(null);
         }}
       >
         Stop the clock
