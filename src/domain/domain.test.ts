@@ -282,12 +282,12 @@ describe('usualPace', () => {
 });
 
 describe('examPace', () => {
-  it('gives the seconds per answered item beside what the LET gives, and nothing without a time', () => {
-    const exam = (over: Partial<MockExam>) => ({ part: 'GenEd', form: 'digital', elapsedMs: 0, totalMin: null, answers: {}, ...over }) as MockExam;
+  it('gives the seconds per answered item, and nothing without a time', () => {
+    const exam = (over: Partial<MockExam>) => ({ form: 'digital', elapsedMs: 0, totalMin: null, answers: {}, ...over }) as MockExam;
     // Item 2 was left blank, so the two minutes went to two items.
     const answers: MockExam['answers'] = { 1: 'A', 2: null, 3: 'B' };
-    expect(examPace(exam({ elapsedMs: 120_000, answers }))).toEqual({ seconds: 60, allowed: 48 });
-    expect(examPace(exam({ part: 'ProfEd', form: 'printed', totalMin: 1, answers }))).toEqual({ seconds: 30, allowed: 72 });
+    expect(examPace(exam({ elapsedMs: 120_000, answers }))).toBe(60);
+    expect(examPace(exam({ form: 'printed', totalMin: 1, answers }))).toBe(30);
     expect(examPace(exam({ form: 'printed', answers }))).toBeNull();
     expect(examPace(exam({ elapsedMs: 120_000 }))).toBeNull();
   });

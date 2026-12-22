@@ -1,6 +1,5 @@
 // Scores, by quiz, part, subject and week, and pace (plan §3, §6.6, §8.4).
 
-import { paceMs } from './let-config';
 import { shown } from './choices';
 import { DEMO_PREFIX } from './demo';
 import { addDays, dayKey, parseDay } from './dates';
@@ -189,12 +188,11 @@ export function usualPace(attempts: readonly Attempt[]): number | null {
   return ms.length ? Math.round(ms[ms.length >> 1] / 1000) : null;
 }
 
-/** Seconds spent on each answered item of an exam, beside what the LET gives for one. `null` when there is no time to tell. */
-export function examPace(e: MockExam) {
+/** Seconds spent on each answered item of an exam. `null` when there is no time to tell. */
+export function examPace(e: MockExam): number | null {
   const ms = e.form === 'digital' ? e.elapsedMs : (e.totalMin ?? 0) * 60000;
   const answered = Object.values(e.answers).filter((k) => k !== null).length;
-  const seconds = answered && Math.round(ms / answered / 1000);
-  return seconds ? { seconds, allowed: paceMs(e.part) / 1000 } : null;
+  return (answered && Math.round(ms / answered / 1000)) || null;
 }
 
 export interface WeakSubject {

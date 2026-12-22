@@ -4,7 +4,7 @@ import { Page } from '../../ui/Page';
 import { AnswerReview } from '../../ui/AnswerReview';
 import { useExam, useExams, useQuestionMap, useSettings } from '../../db/hooks';
 import { formatClock } from '../../domain/dates';
-import { LEVEL_WEIGHTS, PARTS, PART_FLOOR, PASSING_AVERAGE } from '../../domain/let-config';
+import { PARTS, PASSING_AVERAGE } from '../../domain/let-config';
 import { examItem, examPace, examScore } from '../../domain/scoring';
 import type { Area } from '../../domain/types';
 import { counts } from '../../domain/quiz';
@@ -69,8 +69,6 @@ export function MockResults() {
     );
 
   const s = examScore(exam, qmap);
-  const weight = LEVEL_WEIGHTS[settings.level][exam.part];
-
 
   // The breakdown by subject, in the part's own order.
   const tally = new Map<string, { right: number; total: number }>();
@@ -89,12 +87,7 @@ export function MockResults() {
   const pace = examPace(exam);
   const gap = Math.round(s.pct) - PASSING_AVERAGE;
   const points = `${Math.abs(gap)} point${Math.abs(gap) === 1 ? '' : 's'}`;
-  const standing =
-    s.pct < PART_FLOOR
-      ? `Under the ${PART_FLOOR}% minimum, which fails the whole LET.`
-      : gap === 0
-        ? 'Right at the passing average.'
-        : `${points} ${gap > 0 ? 'over' : 'under'} the passing average.`;
+  const standing = gap === 0 ? `Right at ${PASSING_AVERAGE}%.` : `${points} ${gap > 0 ? 'over' : 'under'} ${PASSING_AVERAGE}%.`;
 
   const again = retakeSubs ?? bySubject.map((x) => x.id);
   const againIds = exam.itemIds.filter((id) => {
@@ -145,9 +138,9 @@ export function MockResults() {
             </h2>
             <p className="caption">
               {PARTS[exam.part].name}, {exam.form === 'digital' ? 'on screen' : 'printed'}.{' '}
-              {time === null ? 'Time not entered.' : `Time ${time}${exam.timeLimitMin === null ? '' : ` of ${Math.round(exam.timeLimitMin)} minutes`}.`}
-              {pace ? ` That is ${pace.seconds} s per answered item, and the LET allows ${pace.allowed} s.` : ''}
-              {weight ? ` This part is ${Math.round(weight * 100)}% of your rating.` : ''}
+              {time === null
+                ? 'Time not entered.'
+                : `Time ${time}${exam.timeLimitMin === null ? '' : ` of ${Math.round(exam.timeLimitMin)} minutes`}${pace === null ? '' : `, ${pace} s per answered item`}.`}
             </p>
           </div>
           <div className="row">
