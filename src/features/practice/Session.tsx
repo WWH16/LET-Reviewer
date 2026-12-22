@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { Icon } from '../../ui/Icon';
 import { ChoiceGroup } from '../../ui/ChoiceGroup';
@@ -45,6 +45,7 @@ const mmss = (ms: number) => {
  */
 export function Session() {
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const quizId = params.get('quiz') ?? '';
   const mode = params.get('mode');
   const review = mode === 'review';
@@ -230,9 +231,9 @@ export function Session() {
     setRun((r) => r + 1);
   };
 
+  const quizLink = `/quiz/${encodeURIComponent(quizId)}`;
   if (done) {
     const chosenBy = new Map(results.map((r) => [r.id, r.chosen]));
-    const quizLink = `/quiz/${encodeURIComponent(quizId)}`;
     const first = qmap.get(items[0])!;
     const subject = subareaName(first.subarea);
     return (
@@ -342,6 +343,9 @@ export function Session() {
     else advance();
   };
 
+  /** With nothing answered there is no score to show: back to where this quiz, review or practice starts. */
+  const end = () => (results.length ? setEnding(true) : navigate(review ? '/' : mixed ? '/quizzes/flagged' : quizLink, { replace: true }));
+
   const onKeyDown = (e: KeyboardEvent) => {
     if (!settings.shortcuts || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
     const t = e.target instanceof HTMLElement ? e.target : document.body;
@@ -368,7 +372,7 @@ export function Session() {
         {/* Where she is: the way out, the count, the score or the clock, and one bar per question. */}
         <div className="kn-game-status">
           <span className="quiz-tools">
-            <button type="button" className={`${btn.quiet} icon-btn`} aria-label={`End ${noun}`} data-tip={`End ${noun}`} onClick={() => (results.length ? setEnding(true) : setDone(true))}>
+            <button type="button" className={`${btn.quiet} icon-btn`} aria-label={`End ${noun}`} data-tip={`End ${noun}`} onClick={end}>
               <Icon name="cross" />
             </button>
             {/* Keeps the question in Flagged questions, on Quizzes, to practice again or fix. */}
