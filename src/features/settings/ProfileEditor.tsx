@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { saveSettings } from '../../db/repo';
 import type { Settings } from '../../domain/types';
 import { AVATAR_BASES, AVATAR_PARTS, Avatar, BASE_KEYS, choicesFor, partValue, partsFor, type AvatarPart } from '../../ui/Avatar';
+import { SavedTextField } from '../../ui/SavedTextField';
 import { useAnnounce } from '../../ui/Status';
 import { btn } from '../../ui/btn';
 
@@ -22,16 +23,7 @@ export function NameField({ s }: { s: Settings }) {
   return (
     <div className="kn-field">
       <label htmlFor="s-name">Name</label>
-      <input
-        className="kn-input"
-        id="s-name"
-        type="text"
-        autoComplete="given-name"
-        maxLength={40}
-        aria-describedby="s-name-hint"
-        value={s.name}
-        onChange={(e) => saveSettings({ name: e.target.value })}
-      />
+      <SavedTextField id="s-name" autoComplete="given-name" maxLength={40} aria-describedby="s-name-hint" value={s.name} onSave={(name) => saveSettings({ name })} />
       <p id="s-name-hint" className="kn-hint">
         Home greets you by this name, with LPT after it.
       </p>

@@ -13,6 +13,7 @@ import type { Backup, Settings as S } from '../../domain/types';
 import { btn } from '../../ui/btn';
 import { Select } from '../../ui/Select';
 import { DateField } from '../../ui/DateField';
+import { SavedTextField } from '../../ui/SavedTextField';
 import { fmtDate, isoDay } from '../../domain/dates';
 import { count } from '../../domain/words';
 import { ProfileEditor } from './ProfileEditor';
@@ -156,7 +157,7 @@ export function Settings() {
                   </SettingRow>
                   {s.level === 'secondary' && (
                     <SettingRow htmlFor="s-major" label="Major">
-                      <input className="kn-input" id="s-major" type="text" placeholder="For example, Filipino" value={s.major} onChange={(e) => saveSettings({ major: e.target.value })} />
+                      <SavedTextField id="s-major" placeholder="For example, Filipino" value={s.major} onSave={(major) => saveSettings({ major })} />
                     </SettingRow>
                   )}
                   <SettingRow htmlFor="s-date" label="Target exam date" hint="Home counts the days down to it.">
