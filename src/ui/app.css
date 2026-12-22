@@ -2986,6 +2986,109 @@ form.name-row > .row {
   outline-offset: 3px;
 }
 
+/* ---------- Windows high contrast ---------- */
+/* It takes every fill away, so what the app says with a fill is said again here, in the system's own colors. */
+@media (forced-colors: active) {
+  /* The calendar icon of a date field follows this, not the app's theme. */
+  :root {
+    color-scheme: light dark;
+  }
+  .kn-nav a[aria-current],
+  .rail a[aria-current] {
+    text-decoration: underline;
+  }
+  .kn-tab:not([aria-selected='true']) {
+    border-bottom-color: Canvas;
+  }
+  .kn-select .kn-icon {
+    color: CanvasText;
+  }
+  /* Picked or marked. On the results the squares that stand out are the missed ones. */
+  .bubble[aria-pressed='true'],
+  .kn-btn[aria-pressed='true'],
+  .command-list > li[aria-selected='true'],
+  .avatar-pick:has(input:checked),
+  .progress-steps > [aria-current] .progress-mark,
+  .qmap-cell:is(.is-answered, .is-wrong) {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .qmap-cell.is-flagged::after {
+    background: CanvasText;
+  }
+  .qmap-cell:is(.is-answered, .is-wrong).is-flagged::after {
+    background: HighlightText;
+  }
+  .qmap-cell.is-current:not(:focus-visible) {
+    outline: 2px solid CanvasText;
+    outline-offset: 1px;
+  }
+  .bubble-row.is-current {
+    outline: 1px solid CanvasText;
+  }
+  .bubble-row.is-unsure {
+    outline: 2px dashed CanvasText;
+  }
+  .week-chart label:has(:checked) {
+    border: 1px solid CanvasText;
+  }
+  .kn-toggle input::before {
+    background: ButtonText;
+  }
+  :is(.kn-toggle, .kn-check) input:checked {
+    border-color: Highlight;
+    background: Highlight;
+  }
+  :is(.kn-toggle, .kn-check) input:checked::before {
+    background: HighlightText;
+  }
+  /* The colors to pick from stay as they are. */
+  .swatch > span {
+    forced-color-adjust: none;
+  }
+  .swatch:has(input:checked) > span {
+    outline-color: Highlight;
+  }
+  .swatch:has(input:focus-visible) > span {
+    outline-color: CanvasText;
+  }
+  /* Bars and dots, the lines they run on, and the 75% mark. */
+  .pass-track,
+  .meter,
+  .kn-progress progress {
+    outline: 1px solid CanvasText;
+  }
+  :root :is(.pass-track, .meter, .score-plot) i,
+  .gap-track :is(i, em),
+  .kn-game-progress [data-state='current'],
+  .kn-progress progress::-webkit-progress-value {
+    background: Highlight;
+  }
+  .kn-progress progress::-moz-progress-bar {
+    background: Highlight;
+  }
+  .meter::after,
+  .gap-track::after,
+  .kn-game-progress [data-state='done'] {
+    background: CanvasText;
+  }
+  .gap-track::before,
+  .kn-game-progress span:not([data-state]) {
+    background: GrayText;
+  }
+  .score-plot polyline {
+    stroke: CanvasText;
+  }
+  .gauge-track {
+    stroke: GrayText;
+  }
+  .gauge-fill {
+    stroke: Highlight;
+  }
+}
+
 /* ---------- Print (mock exam booklet and answer sheet) ---------- */
 
 .paper {
