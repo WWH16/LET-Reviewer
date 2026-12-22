@@ -6,11 +6,12 @@ import { Icon } from '../ui/Icon';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { SyncStatus } from './SyncStatus';
 import { Home } from '../features/home/Home';
+import { db } from '../db/db';
 import { useMeta, useSettings, useUnfinishedCount } from '../db/hooks';
 import { CommandMenu } from './CommandMenu';
 import { inExam, PLACES } from './nav';
 import { Welcome } from '../features/home/Welcome';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Skeleton } from '../ui/Skeleton';
 
 // Study (the first screen) and Welcome load with the app; every other screen loads when first opened, so
@@ -51,7 +52,26 @@ function NotFound() {
   );
 }
 
+/** Every screen reads the database in this browser, so one that keeps it shut would only ever show an empty screen. */
+function NoStorage() {
+  return (
+    <Page title="Storage is blocked">
+      <Empty
+        icon="alert"
+        title="LET Prep cannot open its storage"
+        text="Your quizzes and answers are kept in this browser, but it does not let the app open them. Allow cookies and site data for this site, make sure the device has free space, then reload. Some private windows never allow it."
+      >
+        <button type="button" className={btn.primary} onClick={() => location.reload()}>
+          Reload
+        </button>
+      </Empty>
+    </Page>
+  );
+}
+
 export function App() {
+  const [noStorage, setNoStorage] = useState(false);
+  useEffect(() => void db.open().catch(() => setNoStorage(true)), []);
   const settings = useSettings();
   const unfinished = useUnfinishedCount();
   // A tab stays lit on the screens it leads to (Quizzes on a quiz session and a question's edit).
@@ -68,6 +88,7 @@ export function App() {
   // Signing in comes first: the app opens on the account form until she signs in or creates an account.
   // A build with no account service (no Supabase project) skips it and works on this device alone.
   const sync = useMeta<SyncState>('sync', EMPTY_STATE);
+  if (noStorage) return <NoStorage />;
   if (syncAvailable && sync === undefined) return null;
   if (syncAvailable && !sync?.signedIn) return <SignInScreen />;
 
