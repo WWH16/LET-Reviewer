@@ -338,6 +338,8 @@ export function Session() {
     if (key && !checked) {
       e.preventDefault();
       setChosen(key);
+      // Off the button last clicked, such as Full screen, so Enter checks the answer instead of pressing it again.
+      if (t.closest('button, a')) qHeading.current?.focus({ preventScroll: true });
     } else if (e.key === 'Enter' && t.tagName !== 'BUTTON' && t.tagName !== 'A') {
       e.preventDefault();
       if (checked) next();

@@ -403,6 +403,8 @@ export function MockExam() {
     // Arrows on a choice move between its options, as radio buttons do; the item keys wait for the heading.
     if (!act || (t.matches('input[type=radio]') && e.key.startsWith('Arrow'))) return;
     e.preventDefault();
+    // Off the button last clicked, such as Full screen, so Enter goes on to the next item instead of pressing it again.
+    if (t.closest('button, a')) document.getElementById(`item-h-${cur}`)?.focus({ preventScroll: true });
     act();
   };
 
