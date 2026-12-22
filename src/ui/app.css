@@ -78,6 +78,8 @@ body {
 body.kn-page {
   background: var(--surface-alt);
   -webkit-font-smoothing: antialiased;
+  /* One long word, such as a blank or a formula, breaks where its box ends. */
+  overflow-wrap: break-word;
 }
 #root {
   isolation: isolate;
@@ -89,7 +91,6 @@ a {
 h1,
 h2,
 h3 {
-  overflow-wrap: break-word;
   text-wrap: balance;
 }
 p {
@@ -353,6 +354,7 @@ legend {
 }
 .rail {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.15rem;
   margin: 0;
   padding: 0;
@@ -373,6 +375,7 @@ legend {
   gap: 0.5rem;
   min-height: var(--tap);
   padding: 0.35rem 0.7rem;
+  overflow-wrap: anywhere;
   border-radius: var(--radius-md);
   color: var(--ink);
   font-weight: 500;
@@ -1149,6 +1152,8 @@ kbd {
 /* ---------- Questions and answers ---------- */
 .stem {
   display: grid;
+  /* As wide as the card, not as its longest word. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.7em;
   max-width: 60ch;
 }
@@ -2742,6 +2747,7 @@ summary {
 .week-chart label {
   position: relative;
   border-radius: var(--radius-sm);
+  cursor: pointer;
 }
 /* Clear enough for the lines under it to show through. */
 .week-chart label:has(:checked) {
@@ -2752,7 +2758,6 @@ summary {
   outline-offset: 2px;
 }
 .gauge {
-  cursor: pointer;
   position: relative;
   width: 6.5rem;
   aspect-ratio: 1;
