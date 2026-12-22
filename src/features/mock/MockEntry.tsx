@@ -62,7 +62,8 @@ export function MockEntry() {
     if (document.querySelector('dialog[open]')) return;
     const k = e.key.toUpperCase();
     if ((KEYS as readonly string[]).includes(k)) set(current, k as Key);
-    else if (e.key === ' ' && t.tagName !== 'BUTTON') set(current, null);
+    // Not Space: that scrolls the page, and pressing it to read on would mark items blank unseen.
+    else if (k === '0') set(current, null);
     else if (e.key === 'Backspace') setCurrent(Math.max(1, current - 1));
     else return;
     e.preventDefault();
@@ -203,7 +204,7 @@ export function MockEntry() {
                 Skip
               </button>
               {settings.shortcuts && <span className="caption kbd-hint">
-                  <kbd>A</kbd> to <kbd>D</kbd> shade. <kbd>Space</kbd> marks blank. <kbd>Backspace</kbd> goes back.
+                  <kbd>A</kbd> to <kbd>D</kbd> shade. <kbd>0</kbd> marks blank. <kbd>Backspace</kbd> goes back.
                 </span>}
             </div>
           </section>
