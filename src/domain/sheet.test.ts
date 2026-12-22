@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { CORNERS, SHEET, TOP_MARK, bubbleAt, homography, readSheet } from './sheet';
+import { CORNERS, SHEET, TOP_MARK, bubbleAt, homography, readSheet, withScan } from './sheet';
 import { KEYS, type Key } from './types';
 
 type Pt = [number, number];
@@ -101,4 +101,17 @@ test('reads a sheet answered all the way down in a repeating pattern', () => {
     expect(r.unclear).toEqual([]);
     for (let n = 1; n <= 30; n++) expect(r.answers[n], `item ${n}`).toBe(key(n));
   }
+});
+
+test('a scan keeps what was entered by hand for the items it could not read', () => {
+  // By hand: 1, 2 and 3. The photo reads 1 and 2, and is not sure of 3.
+  expect(withScan({ 1: 'A', 2: 'B', 3: 'C' }, { 1: 'A', 2: 'D' })).toEqual({ 1: 'A', 2: 'D', 3: 'C' });
+  // An item she marked blank stays blank.
+  expect(withScan({ 3: null }, { 1: 'A' })).toEqual({ 1: 'A', 3: null });
+});
+
+test('a second scan drops what only the first one said, and keeps her corrections', () => {
+  const first = { 1: 'A', 2: 'B', 3: 'C' } as const;
+  // She corrected 2. The second photo reads only 1.
+  expect(withScan({ ...first, 2: 'D' }, { 1: 'B' }, first)).toEqual({ 1: 'B', 2: 'D' });
 });

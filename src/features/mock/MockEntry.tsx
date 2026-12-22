@@ -7,8 +7,8 @@ import { useExam, useSettings } from '../../db/hooks';
 import { clearDraft, readDraft } from '../../db/draft';
 import { paperClockKey } from './newExam';
 import { answerExam, gradeExam, updateExam } from '../../db/repo';
-import { MAX_SCAN_ITEMS, readSheet } from '../../domain/sheet';
-import { KEYS, type Key } from '../../domain/types';
+import { MAX_SCAN_ITEMS, readSheet, withScan } from '../../domain/sheet';
+import { KEYS, type Key, type MockExam } from '../../domain/types';
 import { btn } from '../../ui/btn';
 import { Icon } from '../../ui/Icon';
 import { requestSync } from '../../sync/trigger';
@@ -34,8 +34,8 @@ export function MockEntry() {
   const [confirm, setConfirm] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const [scanError, setScanError] = useState(false);
-  /** The last photo read, and the items it left unsure. Only on this page: the photo is never saved. */
-  const [scanned, setScanned] = useState<{ url: string; unclear: number[] } | null>(null);
+  /** The last photo read, what it said, and the items it left unsure. Only on this page: the photo is never saved. */
+  const [scanned, setScanned] = useState<{ url: string; answers: MockExam['answers']; unclear: number[] } | null>(null);
   useEffect(() => () => void (scanned && URL.revokeObjectURL(scanned.url)), [scanned]);
 
   const total = exam?.itemIds.length ?? 0;
@@ -110,9 +110,10 @@ export function MockEntry() {
     }
     setScanError(!read.ok);
     if (!read.ok) return;
-    await updateExam(exam.id, { answers: read.answers });
-    setCurrent(read.unclear[0] ?? 1);
-    setScanned({ url: URL.createObjectURL(photo), unclear: read.unclear });
+    const answers = withScan(exam.answers, read.answers, scanned?.answers);
+    await updateExam(exam.id, { answers });
+    setCurrent(read.unclear.find((n) => !(String(n) in answers)) ?? 1);
+    setScanned({ url: URL.createObjectURL(photo), answers: read.answers, unclear: read.unclear });
   };
 
   const items = (ns: number[]) => `${ns.length === 1 ? 'Item' : 'Items'} ${new Intl.ListFormat('en').format(ns.map(String))} ${ns.length === 1 ? 'was' : 'were'} not clear.`;

@@ -33,6 +33,16 @@ type Project = (x: number, y: number) => Pt;
 export type Image = { data: ArrayLike<number>; width: number; height: number };
 export type SheetRead = { ok: true; answers: Record<string, Key | null>; unclear: number[] } | { ok: false };
 
+type Answers = Readonly<Record<string, Key | null>>;
+/**
+ * The exam's answers after a scan: what the photo says, over what was entered by hand, so an answer stays where the photo
+ * is not clear. One that only the scan before it gave (`last`) goes: that may have been another sheet.
+ */
+export const withScan = (now: Answers, read: Answers, last: Answers = {}): Record<string, Key | null> => ({
+  ...Object.fromEntries(Object.entries(now).filter(([n, key]) => last[n] !== key)),
+  ...read,
+});
+
 /** The projective map that sends each `from` point to its `to` point (four pairs). */
 export function homography(from: Pt[], to: Pt[]): Project {
   const m: number[][] = [];
