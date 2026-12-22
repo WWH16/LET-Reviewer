@@ -29,7 +29,7 @@
 
 ## About
 
-LET Prep helps future teachers prepare for the **Licensure Examination for Teachers (LET)**. It keeps one question bank on your phone, offers several ways to practise, and reports progress the way the LET is actually scored.
+LET Prep helps future teachers prepare for the **Licensure Examination for Teachers (LET)**. It keeps one question bank on your phone, offers several ways to practise, and shows how far you are from the LET's passing marks.
 
 It runs entirely in the browser, installs like an app, and works without an internet connection. An account is optional and only needed to keep your progress on more than one device.
 
@@ -54,13 +54,13 @@ The app writes a ready-made prompt. You send it to Claude in a normal chat, past
 <td valign="top">
 
 **Mock exams in LET format**<br>
-Questions are drawn in proportion to each subject's weight, on a timer that saves as you go. You can take a mock on screen, or print it on A4, Letter or Folio paper and tap in the answers afterwards.
+Questions are split evenly across the subjects you pick, on a timer that saves as you go. You can take a mock on screen, or print it on A4, Letter or Folio paper and tap in the answers afterwards.
 
 </td>
 <td valign="top">
 
 **Stats that match the exam**<br>
-See accuracy by part and subject, a projected LET rating, warnings for the 75% passing rule and the 50% floor per part, and your weakest topics.
+See your score each week and in each subject, how far each one is from the 75% passing average, and your time per question beside what the LET allows. A mock exam's results also show the 50% minimum for a part.
 
 </td>
 </tr>
@@ -227,7 +227,7 @@ The logo is an L and a P that share one stem, with a pencil shading the P's bowl
 ## Disclaimer
 
 - **Not affiliated with the PRC.** LET Prep is not affiliated with or endorsed by the Professional Regulation Commission.
-- **Ratings are estimates.** The subject weights in `src/domain/let-config.ts` are placeholders until they are checked against the official Table of Specifications. A projected rating does not guarantee an exam result.
+- **Scores are a guide.** They come from your own practice questions and do not predict an exam result.
 - **Original content only.** The repository holds original sample questions only. Do not commit questions from review centres or other copyrighted sources: import them on your own device instead.
 
 ## License
