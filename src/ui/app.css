@@ -50,6 +50,7 @@
 @media (pointer: coarse) {
   :root {
     --tap: 44px;
+    --size-field: var(--tap);
   }
 }
 [data-theme='dark'] {
@@ -661,8 +662,6 @@ td.num {
   .kn-check,
   .kn-segmented button,
   .kn-tab,
-  .kn-input,
-  .kn-select select,
   .kn-nav a,
   tbody th a {
     min-height: var(--tap);
@@ -702,11 +701,11 @@ td.num {
   .kn-btn--sm.icon-btn {
     width: var(--tap);
   }
-  :is(.row-name, .gap-name, .subject-cards h3 a) {
+  :is(.row-name, .gap-name, .subject-cards h3 a, .spread > a) {
     display: block;
     position: relative;
   }
-  :is(.row-name, .gap-name, .subject-cards h3 a)::after {
+  :is(.row-name, .gap-name, .subject-cards h3 a, .spread > a)::after {
     content: '';
     position: absolute;
     inset: -0.75rem 0;
@@ -943,7 +942,12 @@ dialog.command {
   position: relative;
   font-size: 1rem;
 }
-.kn-toast__close::after {
+/* Both of its buttons take a tap a little past their edge. */
+.kn-toast__close,
+.kn-toast__action {
+  position: relative;
+}
+:is(.kn-toast__close, .kn-toast__action)::after {
   content: '';
   position: absolute;
   inset: -8px;
@@ -1795,6 +1799,20 @@ kbd {
   flex: 1;
   min-height: var(--size-field);
 }
+/* On touch it takes a tap up to the fields above and below, with a little more room for it. */
+@media (pointer: coarse) {
+  .field-head:has(.kn-text-button) {
+    padding-top: 0.5rem;
+  }
+  .field-head .kn-text-button {
+    position: relative;
+  }
+  .field-head .kn-text-button::after {
+    content: '';
+    position: absolute;
+    inset: -1.25rem 0 -0.25rem;
+  }
+}
 .field-head {
   display: flex;
   align-items: baseline;
@@ -2124,6 +2142,24 @@ kbd {
 .question-rows a {
   color: var(--ink);
   text-decoration: none;
+/* On touch, a tap anywhere on a row opens its question. */
+@media (pointer: coarse) {
+  .question-rows > li {
+    position: relative;
+  }
+  .question-rows a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  /* The first and the last row have no padding on their outer side. */
+  .question-rows > li:first-child a::after {
+    top: -0.75rem;
+  }
+  .question-rows > li:last-child a::after {
+    bottom: -0.75rem;
+  }
+}
 }
 .question-rows a:hover {
   color: var(--accent-text);
