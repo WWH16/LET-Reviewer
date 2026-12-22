@@ -1,4 +1,4 @@
-import { Link, Navigate, Route, Routes, useLocation, useMatch } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Page } from '../ui/Page';
 import { Avatar } from '../ui/Avatar';
 import { Brand } from '../ui/Brand';
@@ -8,7 +8,7 @@ import { SyncStatus } from './SyncStatus';
 import { Home } from '../features/home/Home';
 import { useMeta, useSettings, useUnfinishedCount } from '../db/hooks';
 import { CommandMenu } from './CommandMenu';
-import { PLACES } from './nav';
+import { inExam, PLACES } from './nav';
 import { Welcome } from '../features/home/Welcome';
 import { lazy, Suspense, useEffect } from 'react';
 import { Skeleton } from '../ui/Skeleton';
@@ -54,8 +54,6 @@ function NotFound() {
 export function App() {
   const settings = useSettings();
   const unfinished = useUnfinishedCount();
-  // A running mock exam (finished and printed ones redirect away from this route).
-  const inExam = useMatch('/mock/:id') !== null;
   // A tab stays lit on the screens it leads to (Quizzes on a quiz session and a question's edit).
   const { pathname, search } = useLocation();
 
@@ -81,7 +79,8 @@ export function App() {
       <a className="kn-skip" href="#main">
         Skip to main content
       </a>
-      <header className={inExam ? 'kn-header in-exam' : 'kn-header'}>
+      {/* A finished or printed exam leaves its own route at once, so only a running one takes the header away. */}
+      <header className={inExam(pathname) ? 'kn-header in-exam' : 'kn-header'}>
         <div className="kn-frame kn-header__inner">
           <Link className="kn-brand" to="/" aria-label="LET Prep, home">
             <Brand />

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useMatch } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { btn } from '../ui/btn';
+import { inExam } from './nav';
 
 /** How often an app left open (a phone keeps it in the background for days) asks whether a new version is out. */
 const CHECK_MS = 60 * 60 * 1000;
@@ -27,7 +28,7 @@ const readSnooze = () => {
 export function UpdateNotice() {
   const [snoozedUntil, setSnoozedUntil] = useState(readSnooze);
   const [now, setNow] = useState(() => Date.now());
-  const inExam = useMatch('/mock/:id') !== null;
+  const { pathname } = useLocation();
   const {
     needRefresh: [needRefresh],
     updateServiceWorker,
@@ -68,7 +69,7 @@ export function UpdateNotice() {
     setNow(Date.now());
   };
 
-  if (!needRefresh || inExam || now < snoozedUntil) return null;
+  if (!needRefresh || inExam(pathname) || now < snoozedUntil) return null;
   return (
     <div className="kn-toast update-notice" role="status">
       <div className="kn-toast__body stack-sm">

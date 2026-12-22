@@ -31,6 +31,9 @@ export const PLACES: Place[] = [
   { to: '/progress', label: 'Stats', icon: 'stats', here: (p) => p.startsWith('/progress') },
 ];
 
+/** True while a mock exam has the screen to itself (/mock/<its id>). The list at /mock/results is not one. */
+export const inExam = (path: string) => /^\/mock\/(?!results$)[^/]+$/.test(path);
+
 export interface SettingsPage {
   id: string;
   label: string;
