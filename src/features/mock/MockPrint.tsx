@@ -183,7 +183,7 @@ export function MockPrint() {
                 </div>
               ) : (
                 <div className="p-item" key={n}>
-                  <strong>{n}.</strong> (removed from bank)
+                  <strong>{n}.</strong> (removed from its quiz)
                 </div>
               ),
             )}
