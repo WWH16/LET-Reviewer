@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { btn } from '../../ui/btn';
 import { IconTile } from '../../ui/IconTile';
-import { count, type SubjectStat, type useQuizzes } from './useQuizzes';
+import { count } from '../../domain/words';
+import type { SubjectStat, useQuizzes } from './useQuizzes';
 import { fmtDate } from '../../domain/dates';
 import { ScoreChips } from './ScoreChips';
 

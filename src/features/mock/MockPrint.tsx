@@ -11,6 +11,7 @@ import { formatClock } from '../../domain/dates';
 import { PARTS } from '../../domain/let-config';
 import { KEYS, type MockExam, type PaperSize } from '../../domain/types';
 import { CORNERS, SHEET, TOP_MARK, bubbleAt, numberAt } from '../../domain/sheet';
+import { count } from '../../domain/words';
 import { btn } from '../../ui/btn';
 import { Icon } from '../../ui/Icon';
 
@@ -50,7 +51,7 @@ function PaperClock({ exam }: { exam: MockExam }) {
         <button type="button" className={btn.secondary} onClick={() => (writeDraft(key, Date.now()), turn(Date.now()))}>
           <Icon name="timer" /> {exam.totalMin === null ? 'Start the clock' : 'Start again'}
         </button>
-        {exam.totalMin !== null && <span className="muted">It took {exam.totalMin} minutes.</span>}
+        {exam.totalMin !== null && <span className="muted">It took {count(exam.totalMin, 'minute')}.</span>}
       </div>
     );
 
@@ -99,7 +100,7 @@ export function MockPrint() {
   const size = PAGE_SIZE[paper.size];
   const items = exam.itemIds.map((qid, i) => ({ n: i + 1, q: qmap.get(qid) }));
   const graded = exam.status === 'graded';
-  const time = exam.timeLimitMin === null ? 'no time limit' : `${Math.round(exam.timeLimitMin)} minutes`;
+  const time = exam.timeLimitMin === null ? 'no time limit' : count(Math.round(exam.timeLimitMin), 'minute');
 
   return (
     <Page title={`Print ${exam.label}`} heading={`${exam.label} on paper`} wide crumbs={[{ to: '/mock', label: 'Mock exams' }]}>
@@ -109,7 +110,7 @@ export function MockPrint() {
         <section className="tile" aria-labelledby="step-print">
           <h2 id="step-print">{graded ? 'Print it again' : '1. Print it'}</h2>
           <p>
-            {PARTS[exam.part].name}, {items.length} items, {paper.columns} column{paper.columns > 1 ? 's' : ''}
+            {PARTS[exam.part].name}, {count(items.length, 'item')}, {count(paper.columns, 'column')}
             {paper.large ? ', large print' : ''}. In the print window, set the paper to {size.name} and the margins to Default. Save it as a PDF to print at a shop.
           </p>
           <div className="row">
@@ -157,7 +158,7 @@ export function MockPrint() {
             <div className="spread">
               <span className="exam-id">{exam.label}</span>
               <span>
-                {PARTS[exam.part].name}, {items.length} items, {time}
+                {PARTS[exam.part].name}, {count(items.length, 'item')}, {time}
               </span>
             </div>
             <p style={{ marginTop: '0.5em' }}>
@@ -203,7 +204,7 @@ export function MockPrint() {
             <div style={{ textAlign: 'right' }}>
               <div className="exam-id">{exam.label}</div>
               <div>
-                {PARTS[exam.part].name}, {items.length} items
+                {PARTS[exam.part].name}, {count(items.length, 'item')}
               </div>
             </div>
           </div>

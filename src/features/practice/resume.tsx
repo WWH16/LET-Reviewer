@@ -4,6 +4,7 @@ import { discardTake, saveExam } from '../../db/repo';
 import { PARTS } from '../../domain/let-config';
 import { fmtDateTime } from '../../domain/dates';
 import { subareaName } from '../../domain/subjects';
+import { count } from '../../domain/words';
 import type { MockExam, QuizTake } from '../../domain/types';
 import { btn } from '../../ui/btn';
 import { AsyncButton } from '../../ui/AsyncButton';
@@ -133,7 +134,7 @@ export function PaperExams({ items }: { items: UnfinishedItem[] }) {
               <div>
                 <p className="setting-name">{x.name}</p>
                 <p className="caption">
-                  {x.total} items, printed {fmtDateTime(x.at)}
+                  {count(x.total, 'item')}, printed {fmtDateTime(x.at)}
                 </p>
               </div>
             </div>

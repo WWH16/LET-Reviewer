@@ -8,7 +8,8 @@ import { PARTS, partsFor } from '../../domain/let-config';
 import { searchQuestions } from '../../domain/quiz';
 import { subareaName } from '../../domain/subjects';
 import { btn } from '../../ui/btn';
-import { count, subjectStats, useQuizzes } from './useQuizzes';
+import { count } from '../../domain/words';
+import { subjectStats, useQuizzes } from './useQuizzes';
 import { SubjectPanel } from './SubjectPanel';
 
 /** Search results shown at once; a longer list asks for another word. */

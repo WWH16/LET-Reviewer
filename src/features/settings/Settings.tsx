@@ -14,6 +14,7 @@ import { btn } from '../../ui/btn';
 import { Select } from '../../ui/Select';
 import { DateField } from '../../ui/DateField';
 import { fmtDate, isoDay } from '../../domain/dates';
+import { count } from '../../domain/words';
 import { ProfileEditor } from './ProfileEditor';
 import { AccountSection } from './AccountSection';
 import { ReminderSection } from './ReminderSection';
@@ -333,12 +334,12 @@ export function Settings() {
         {restore && (
           <>
             <p>
-              The backup from {fmtDate(restore.backup.exportedAt)} has <span className="num">{restore.incoming.questions}</span> questions
-              and <span className="num">{restore.incoming.attempts}</span> answers.
+              The backup from {fmtDate(restore.backup.exportedAt)} has {count(restore.incoming.questions, 'question')} and{' '}
+              {count(restore.incoming.attempts, 'answer')}.
             </p>
             <p>
-              This device now has <span className="num">{restore.device.questions}</span> questions and{' '}
-              <span className="num">{restore.device.attempts}</span> answers. They will be replaced.
+              This device now has {count(restore.device.questions, 'question')} and {count(restore.device.attempts, 'answer')}. They will be
+              replaced.
             </p>
             <div className="row">
               <button type="button" className={btn.secondary} data-autofocus onClick={() => setRestore(null)}>

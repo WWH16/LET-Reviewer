@@ -9,6 +9,7 @@ import { examItem, examPace, examScore } from '../../domain/scoring';
 import type { Area } from '../../domain/types';
 import { counts } from '../../domain/quiz';
 import { subjectsOf } from '../../domain/subjects';
+import { count } from '../../domain/words';
 import { shuffle } from '../../domain/examDraw';
 import { saveExam, updateExam } from '../../db/repo';
 import { ExamNotFound } from './ExamNotFound';
@@ -87,10 +88,10 @@ export function MockResults() {
   const bySubject = subjectsOf(exam.part, settings.subjects, [...tally.keys()].map((subarea) => ({ area: exam.part, subarea })))
     .filter((s) => tally.has(s.id))
     .map((s) => ({ id: s.id, name: s.name, ...tally.get(s.id)!, pct: (tally.get(s.id)!.right / tally.get(s.id)!.total) * 100 }));
-  const time = exam.form === 'digital' ? formatClock(exam.elapsedMs) : exam.totalMin === null ? null : exam.timeLimitMin === null ? `${exam.totalMin} minutes` : String(exam.totalMin);
+  const time = exam.form === 'digital' ? formatClock(exam.elapsedMs) : exam.totalMin === null ? null : exam.timeLimitMin === null ? count(exam.totalMin, 'minute') : String(exam.totalMin);
   const pace = examPace(exam);
   const gap = Math.round(s.pct) - PASSING_AVERAGE;
-  const points = `${Math.abs(gap)} point${Math.abs(gap) === 1 ? '' : 's'}`;
+  const points = count(Math.abs(gap), 'point');
   const standing = gap === 0 ? `Right at ${PASSING_AVERAGE}%.` : `${points} ${gap > 0 ? 'over' : 'under'} ${PASSING_AVERAGE}%.`;
 
   const again = retakeSubs ?? bySubject.map((x) => x.id);
@@ -148,7 +149,7 @@ export function MockResults() {
               {PARTS[exam.part].name}, {exam.form === 'digital' ? 'on screen' : 'printed'}.{' '}
               {time === null
                 ? 'Time not entered.'
-                : `Time ${time}${exam.timeLimitMin === null ? '' : ` of ${Math.round(exam.timeLimitMin)} minutes`}${pace === null ? '' : `, ${pace} s per answered item`}.`}
+                : `Time ${time}${exam.timeLimitMin === null ? '' : ` of ${count(Math.round(exam.timeLimitMin), 'minute')}`}${pace === null ? '' : `, ${pace} s per answered item`}.`}
             </p>
           </div>
           <div className="row">
@@ -159,7 +160,7 @@ export function MockResults() {
             )}
             {allIds.length > 0 && (
               <button type="button" className={someMissed ? btn.secondary : btn.primary} onClick={() => retake(allIds)}>
-                Retake {allIds.length} items
+                Retake {count(allIds.length, 'item')}
               </button>
             )}
           </div>
@@ -226,7 +227,7 @@ export function MockResults() {
                           checked={again.includes(x.id)}
                           onChange={() => (setPickError(''), setRetakeSubs(bySubject.map((y) => y.id).filter((y) => (y === x.id ? !again.includes(y) : again.includes(y)))))}
                         />
-                        {x.name} <span className="caption">({x.total} items)</span>
+                        {x.name} <span className="caption">({count(x.total, 'item')})</span>
                       </label>
                     ))}
                   </fieldset>
@@ -245,7 +246,7 @@ export function MockResults() {
                         document.querySelector<HTMLInputElement>('[aria-labelledby="mr-retake"] input[type="checkbox"]')?.focus();
                       }}
                     >
-                      Retake {againIds.length} items
+                      Retake {count(againIds.length, 'item')}
                     </button>
                   </div>
                 </div>

@@ -7,6 +7,7 @@ import { PARTS, partsFor, timeLimit } from '../../domain/let-config';
 import { drawMock, quotas } from '../../domain/examDraw';
 import { counts } from '../../domain/quiz';
 import { subjectsOf } from '../../domain/subjects';
+import { count } from '../../domain/words';
 import type { Area, MockExam, PaperSize } from '../../domain/types';
 import { examLink, newExam } from './newExam';
 import { btn } from '../../ui/btn';
@@ -155,7 +156,7 @@ export function MockSetup() {
                 <Link className={btn.quiet} to={`/quizzes/new?area=${part}&sub=${encodeURIComponent(l.short[0].id)}`}>
                   Make a quiz
                 </Link>
-                <span className="caption">Needs {l.missing} more questions</span>
+                <span className="caption">Needs {count(l.missing, 'more question')}</span>
               </div>
             ) : (
               <p className="caption">Pick at least one subject.</p>
@@ -186,7 +187,7 @@ export function MockSetup() {
               <label key={s.id} className="kn-check">
                 <input type="checkbox" checked={subjects.includes(s.id)} onChange={() => toggle(s.id)} />
                 <span>
-                  {s.name} <span className="caption">{have.get(s.id) ?? 0} questions</span>
+                  {s.name} <span className="caption">{count(have.get(s.id) ?? 0, 'question')}</span>
                 </span>
               </label>
             ))}

@@ -12,7 +12,8 @@ import { counts, type Quiz } from '../../domain/quiz';
 import { NextSteps, TakeResults } from './TakeResults';
 import { ScoreChart } from './ScoreChart';
 import { ScoreChips, takePct } from './ScoreChips';
-import { count, useQuizzes } from './useQuizzes';
+import { count } from '../../domain/words';
+import { useQuizzes } from './useQuizzes';
 
 const quizName = (quizzes: Quiz[], id: string) => {
   const z = quizzes.find((x) => x.id === id);
@@ -84,7 +85,7 @@ export function QuizHistory() {
                       <>
                         {points !== 0 && <Icon name={points > 0 ? 'arrow-up' : 'arrow-down'} />}
                         {points > 0 ? '+' : ''}
-                        {points} points
+                        {points} {Math.abs(points) === 1 ? 'point' : 'points'}
                       </>
                     )}
                   </td>

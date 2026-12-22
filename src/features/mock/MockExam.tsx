@@ -561,7 +561,7 @@ export function MockExam() {
             : `Submit exam? ${[unanswered && `${unanswered} unanswered`, exam.flags.length && `${exam.flags.length} flagged`].filter(Boolean).join(', ')}`
         }
       >
-        {!unanswered && !exam.flags.length && <p>All {total} items are answered and none are flagged.</p>}
+        {!unanswered && !exam.flags.length && <p>{total === 1 ? 'The item is answered and not flagged.' : `All ${total} items are answered and none are flagged.`}</p>}
         <p className="muted">After submitting, answers are graded and can no longer change.</p>
         {/* Left and right arrows move between the two buttons; Enter presses the one in focus. */}
         <div

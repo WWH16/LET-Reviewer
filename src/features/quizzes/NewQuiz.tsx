@@ -15,6 +15,7 @@ import { quizPrompt } from '../../domain/prompts';
 import { newQuizId, topicTag } from '../../domain/quiz';
 import { parsePasted, previewQuiz } from '../../domain/validate';
 import type { Area } from '../../domain/types';
+import { count } from '../../domain/words';
 import { btn } from '../../ui/btn';
 import { IconTile } from '../../ui/IconTile';
 import { Select } from '../../ui/Select';
@@ -188,7 +189,7 @@ export function NewQuiz() {
       const t = topic.trim() || (fromFile ? 'From a file' : '');
       await importQuestions(t ? qs.map((q) => ({ ...q, tags: [topicTag(t)] })) : qs);
       protectStorage(); // first real data: ask the browser not to evict it
-      announce(`${subjectName} quiz saved with ${qs.length} questions`);
+      announce(`${subjectName} quiz saved with ${count(qs.length, 'question')}`);
       clearDraft(DRAFT);
       guard.release();
       navigate(start ? `/session?mode=quiz&quiz=${encodeURIComponent(id)}` : `/quizzes/${area}/${subarea}`);
@@ -479,7 +480,7 @@ export function NewQuiz() {
           )}
           {parsed.kind === 'questions' && parsed.answerCount !== undefined && parsed.answerCount !== parsed.items.length && (
             <p className="kn-notice">
-              The chat wrote {parsed.items.length} questions but {parsed.answerCount} answers, so some answers may sit on the wrong
+              The chat wrote {count(parsed.items.length, 'question')} but {count(parsed.answerCount, 'answer')}, so some answers may sit on the wrong
               question. Any with no answer, or an answer that does not match its choices, is left out below. For a clean quiz, ask
               the chat: &ldquo;Write exactly one answer for every
               question, with answerText copied from its choice.&rdquo;

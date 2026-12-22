@@ -44,6 +44,3 @@ export function subjectStats(data: NonNullable<ReturnType<typeof useQuizzes>>, s
 }
 
 export type SubjectStat = ReturnType<typeof subjectStats>[number];
-
-/** "1 question", "3 questions". */
-export const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : word.endsWith('z') ? 'zes' : 's'}`;
