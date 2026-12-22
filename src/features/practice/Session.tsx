@@ -8,6 +8,7 @@ import { Stem } from '../../ui/Stem';
 import { useQuestionMap, useSettings } from '../../db/hooks';
 import { db } from '../../db/db';
 import { dropTake, flagQuestion, getTakes, nowIso, recordAttempt, saveSettings, saveTake, uuid } from '../../db/repo';
+import { saveError } from '../../db/saveError';
 import { shuffle } from '../../domain/examDraw';
 import { counts } from '../../domain/quiz';
 import { choiceOrder, originalKey, shown } from '../../domain/choices';
@@ -58,6 +59,9 @@ export function Session() {
   const [chosen, setChosen] = useState<Key | null>(null);
   /** Check pressed with no choice yet: says so under the choices until she picks one. */
   const [needChoice, setNeedChoice] = useState(false);
+  /** Why the answer could not be saved: shown by the button, with the choice kept so she can press it again. */
+  const [notSaved, setNotSaved] = useState('');
+  const saving = useRef(false);
   const [checked, setChecked] = useState(false);
   const [eliminated, setEliminated] = useState<Set<string>>(new Set());
   const [done, setDone] = useState(false);
@@ -109,7 +113,8 @@ export function Session() {
           spentMs: 0,
           updatedAt: nowIso(),
         };
-        if (items.length && !mixed) await saveTake(next);
+        // Not waited for: a take that cannot be saved still opens, and the app says so.
+        if (items.length && !mixed) saveTake(next);
       }
       setTake(next);
       setI(Math.min(next.results.length, next.items.length - 1));
@@ -208,6 +213,7 @@ export function Session() {
     setI(0);
     setChosen(null);
     setNeedChoice(false);
+    setNotSaved('');
     setChecked(false);
     setEliminated(new Set());
     setDone(false);
@@ -287,31 +293,39 @@ export function Session() {
   const correct = chosen === q.answer;
 
   const check = async () => {
-    // One answer a question: a second press before the next question shows saves nothing.
-    if (checked || results.some((r) => r.id === q.id)) return;
+    // One answer a question: a second press while it saves, or before the next question shows, saves nothing.
+    if (saving.current || checked || results.some((r) => r.id === q.id)) return;
     if (!chosen) {
       setNeedChoice(true);
       document.querySelector<HTMLInputElement>(`input[name="q-${q.id}"]`)?.focus();
       return;
     }
-    // Checked at the end, nothing about this one shows: it is saved, then the next question opens.
-    if (!atEnd) setChecked(true);
     const saved = { ...take, results: [...results, { id: q.id, chosen, correct: chosen === q.answer }], spentMs: Date.now() - startedAt };
-    setTake(saved);
+    saving.current = true;
+    setNotSaved('');
     try {
       // A review's or practice's answers belong to no take, so Past results lists quizzes only.
-      await recordAttempt({
-        questionId: q.id,
-        chosen: originalKey(orders.get(q.id), chosen),
-        ms: Date.now() - shownAt.current,
-        mode: mixed ? 'review' : 'quiz',
-        ...(!mixed && { takeId: take.id }),
-      });
-      if (!mixed) await saveTake(saved);
+      await recordAttempt(
+        {
+          questionId: q.id,
+          chosen: originalKey(orders.get(q.id), chosen),
+          ms: Date.now() - shownAt.current,
+          mode: mixed ? 'review' : 'quiz',
+          ...(!mixed && { takeId: take.id }),
+        },
+        mixed ? undefined : saved,
+      );
+    } catch (e) {
+      return setNotSaved(saveError(e, 'this answer'));
     } finally {
-      // Saved first, so the last answer is not written back after the take is cleared. Even if saving fails, she goes on.
-      if (atEnd) next();
+      saving.current = false;
     }
+    // Only an answer that is kept counts. The verdict is on the choice that was saved, whatever she pressed meanwhile.
+    setTake(saved);
+    setChosen(chosen);
+    // Checked at the end, nothing about this one shows: the next question opens.
+    if (atEnd) next();
+    else setChecked(true);
   };
   const next = () => {
     if (isLast) return setDone(true);
@@ -434,7 +448,7 @@ export function Session() {
           {/* The foot of the question, always in sight: what the check says, then the button. The first question asks when to
               check, since Take on a list, Home and Past results all start a quiz without its page. */}
           <div className="quiz-actions">
-            {i === 0 && !checked && !(needChoice && !chosen) && <CheckChoice />}
+            {i === 0 && !checked && !notSaved && !(needChoice && !chosen) && <CheckChoice />}
             {checked && (
               <div className="kn-game-feedback" data-outcome={correct ? 'correct' : undefined}>
                 <h3 ref={fbHeading} tabIndex={-1}>
@@ -449,6 +463,11 @@ export function Session() {
             {needChoice && !chosen && (
               <p id="need-choice" role="alert" className="kn-error">
                 <Icon name="alert" /> Choose an answer first.
+              </p>
+            )}
+            {notSaved && !checked && (
+              <p role="alert" className="kn-error">
+                <Icon name="alert" /> {notSaved}
               </p>
             )}
             <div className="kn-game-actions">

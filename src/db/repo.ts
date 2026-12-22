@@ -105,10 +105,12 @@ export async function restoreQuestions(ids: string[]) {
 const TAKES = 'quizTakes';
 export const getTakes = () => getMeta<QuizTake[]>(TAKES, []);
 
-/** Saves a take, newest first. */
+/** Saves a take, newest first. Read and written in one go, so a save close behind another never puts the older one back. */
 export async function saveTake(t: QuizTake) {
-  const rest = (await getTakes()).filter((x) => x.id !== t.id);
-  await setMeta(TAKES, [{ ...t, updatedAt: nowIso() }, ...rest]);
+  await db.transaction('rw', db.meta, async () => {
+    const rest = (await getTakes()).filter((x) => x.id !== t.id);
+    await setMeta(TAKES, [{ ...t, updatedAt: nowIso() }, ...rest]);
+  });
 }
 
 export async function dropTake(id: string) {
@@ -133,10 +135,12 @@ export async function discardTake(t: QuizTake): Promise<() => Promise<void>> {
 
 // ---------- Attempts ----------
 
-export async function recordAttempt(a: Omit<Attempt, 'id' | 'at'>): Promise<Attempt> {
-  const full: Attempt = { ...a, id: uuid(), at: nowIso() };
-  await db.attempts.add(full);
-  return full;
+/** Saves one answer and, in a quiz, the take as it now stands: both or neither, so trying again never counts it twice. */
+export async function recordAttempt(a: Omit<Attempt, 'id' | 'at'>, take?: QuizTake) {
+  await db.transaction('rw', db.attempts, db.meta, async () => {
+    await db.attempts.add({ ...a, id: uuid(), at: nowIso() });
+    if (take) await saveTake(take);
+  });
 }
 
 // ---------- Mock exams ----------
