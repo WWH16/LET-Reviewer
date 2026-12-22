@@ -670,6 +670,9 @@ td.num {
   .kn-check input {
     margin-top: 0;
   }
+  .kn-segmented button {
+    min-width: var(--tap);
+  }
 }
 
 /* ---------- Buttons ---------- */
