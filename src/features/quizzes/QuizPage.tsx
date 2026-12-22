@@ -10,6 +10,7 @@ import type { Question } from '../../domain/types';
 import { btn } from '../../ui/btn';
 import type { IconName } from '../../ui/Icon';
 import { IconTile, type Tone } from '../../ui/IconTile';
+import { NumberField } from '../../ui/NumberField';
 import { count } from '../../domain/words';
 import { useQuizzes } from './useQuizzes';
 import { AsyncButton } from '../../ui/AsyncButton';
@@ -59,7 +60,7 @@ export function QuizPage() {
   ];
 
   const start = (only?: 'missed') => {
-    const min = timer === 'other' ? Math.max(1, Math.round(Number(minutes)) || pace) : pace;
+    const min = timer === 'other' && minutes ? Math.max(1, Number(minutes)) : pace;
     navigate(`/session?mode=quiz&quiz=${encodeURIComponent(z.id)}${only ? `&only=${only}` : ''}${timer === 'none' ? '' : `&timed=1&min=${min}`}`);
   };
 
@@ -102,14 +103,14 @@ export function QuizPage() {
             </div>
             {timer === 'other' && (
               <label className="minutes">
-                <input
-                  className="kn-input"
-                  type="number"
-                  inputMode="numeric"
+                <NumberField
                   min={1}
+                  max={999}
                   placeholder={String(pace)}
                   value={minutes}
-                  onChange={(e) => setMinutes(e.target.value)}
+                  onChange={setMinutes}
+                  // Left at 0, it shows the 1 minute the quiz will use.
+                  onBlur={() => minutes && setMinutes(String(Math.max(1, Number(minutes))))}
                 />
                 minutes
               </label>
