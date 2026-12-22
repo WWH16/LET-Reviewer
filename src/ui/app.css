@@ -484,7 +484,7 @@ legend {
   border-top: 1px dashed var(--success-border);
 }
 .score-plot svg,
-.score-plot ol {
+.score-plot :is(ol, fieldset) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -497,13 +497,13 @@ legend {
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
-.score-plot ol {
+.score-plot :is(ol, fieldset) {
   display: flex;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.score-plot li {
+.score-plot :is(li, label) {
   flex: 1;
 }
 .score-plot a {
@@ -2736,14 +2736,23 @@ summary {
   border-radius: 50%;
   background: var(--tone);
 }
-.week-chart li {
+.week-chart .week-now {
+  margin: 0 0 0.5rem;
+}
+.week-chart label {
   position: relative;
   border-radius: var(--radius-sm);
 }
-.week-chart li:hover {
-  background: color-mix(in srgb, var(--surface-sunken) 60%, transparent);
+/* Clear enough for the lines under it to show through. */
+.week-chart label:has(:checked) {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.week-chart label:has(:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 .gauge {
+  cursor: pointer;
   position: relative;
   width: 6.5rem;
   aspect-ratio: 1;
