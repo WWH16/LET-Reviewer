@@ -23,6 +23,7 @@ import {
   Flag,
   Flame,
   GraduationCap,
+  House,
   LogOut,
   Maximize,
   Minimize,
@@ -41,6 +42,7 @@ import {
 } from 'lucide-react';
 
 const ICONS = {
+  home: House,
   check: Check,
   // a question not answered yet
   'not-yet': CircleDashed,

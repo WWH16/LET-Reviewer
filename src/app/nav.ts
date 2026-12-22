@@ -7,6 +7,8 @@ import type { Tone } from '../ui/IconTile';
 export interface Place {
   to: string;
   label: string;
+  /** Over its name in the phone's bar. */
+  icon: IconName;
   /** True on the screens it leads to, so its link stays lit there. */
   here: (path: string, search: string) => boolean;
   /** Wide screens only: on phones it is reached from Home instead. */
@@ -17,15 +19,16 @@ const session = (path: string, search: string, mode: string) => path === '/sessi
 
 export const PLACES: Place[] = [
   // A review starts from Home's Work left.
-  { to: '/', label: 'Home', here: (p, s) => p === '/' || session(p, s, 'review') },
+  { to: '/', label: 'Home', icon: 'home', here: (p, s) => p === '/' || session(p, s, 'review') },
   {
     to: '/quizzes',
     label: 'Quizzes',
+    icon: 'practice',
     here: (p, s) => p.startsWith('/quiz') || p.startsWith('/question/') || session(p, s, 'quiz') || session(p, s, 'flagged'),
   },
-  { to: '/mock', label: 'Mock exams', here: (p) => p.startsWith('/mock') },
-  { to: '/unfinished', label: 'Unfinished', wideOnly: true, here: (p) => p === '/unfinished' },
-  { to: '/progress', label: 'Stats', here: (p) => p.startsWith('/progress') },
+  { to: '/mock', label: 'Mock exams', icon: 'mock', here: (p) => p.startsWith('/mock') },
+  { to: '/unfinished', label: 'Unfinished', icon: 'clock', wideOnly: true, here: (p) => p === '/unfinished' },
+  { to: '/progress', label: 'Stats', icon: 'stats', here: (p) => p.startsWith('/progress') },
 ];
 
 export interface SettingsPage {

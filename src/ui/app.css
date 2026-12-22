@@ -11,6 +11,8 @@
   --font-sans: 'DM Sans Variable', system-ui, sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* The height of the phone's bar of main screens, where there is one. */
+  --bar: 0px;
   --z-sticky: 5;
   --z-sheet: 10;
   --z-toast: 20;
@@ -239,7 +241,7 @@ legend {
 /* ---------- Page layout ---------- */
 .screen {
   font-size: var(--type-text);
-  padding-block: 1.5rem calc(var(--pad-section-end) + var(--safe-bottom));
+  padding-block: 1.5rem calc(var(--pad-section-end) + var(--bar) + var(--safe-bottom));
 }
 /* Reading and form screens: one column, as wide as Kiln's callout. */
 .screen--narrow {
@@ -846,7 +848,7 @@ dialog.command {
 .update-notice {
   position: fixed;
   right: max(1rem, env(safe-area-inset-right, 0px));
-  bottom: calc(1rem + var(--safe-bottom));
+  bottom: calc(1rem + var(--bar) + var(--safe-bottom));
   z-index: var(--z-toast);
   width: min(100vw - 2rem, 24rem);
 }
@@ -1265,15 +1267,55 @@ kbd {
 }
 
 /* ---------- Header ---------- */
-/* On phones the links take a row of their own under the name, as Kiln does on the narrowest screens. */
+.kn-nav .kn-icon {
+  display: none;
+}
+/* On phones the main screens sit in a bar at the bottom, by the thumb and always in sight, each an icon over its name.
+   A running exam or quiz has no bar, and neither do the sign-in and welcome screens. */
 @media (max-width: 700px) {
+  :root:has(.kn-nav):not(:has(.quiz, .in-exam)) {
+    --bar: 3.75rem;
+    /* What takes focus or is scrolled to stops above the bar, focus ring included. */
+    scroll-padding-bottom: calc(var(--bar) + 0.5rem + var(--safe-bottom));
+  }
   .kn-header__inner {
-    padding-block: calc(0.5rem + var(--safe-top)) 0.2rem;
+    padding-block: calc(0.35rem + var(--safe-top)) 0.35rem;
   }
   .kn-nav {
-    flex-basis: 100%;
-    order: 3;
-    justify-content: space-between;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--z-sticky);
+    box-sizing: border-box;
+    gap: 0;
+    min-height: calc(var(--bar) + var(--safe-bottom));
+    /* Side paddings stop at a share of the screen, so all four still fit with the text at twice its size. */
+    padding: 0.3rem min(0.5rem, 2vw) calc(0.3rem + var(--safe-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .kn-nav a {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    min-height: 3rem;
+    padding: 0;
+    font-size: 0.75rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .kn-nav .kn-icon {
+    display: block;
+    box-sizing: content-box;
+    padding: 0.15rem min(0.95rem, 4vw);
+    border-radius: var(--radius-pill);
+    font-size: 1.25rem;
+  }
+  /* The open screen: its icon on a tinted pill as well as in the accent, so colour is not the only sign. */
+  .kn-nav a[aria-current] .kn-icon {
+    background: var(--accent-soft);
   }
 }
 /* Offline is calm, since nothing is lost; a failed sync is the one state in danger red. */
@@ -2241,7 +2283,7 @@ textarea.edit-stem {
 .to-top {
   position: fixed;
   right: 1rem;
-  bottom: calc(1rem + var(--safe-bottom));
+  bottom: calc(1rem + var(--bar) + var(--safe-bottom));
   z-index: 1;
   background: var(--surface);
   box-shadow: var(--shadow-card-hover);

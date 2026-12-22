@@ -2,6 +2,7 @@ import { Link, Navigate, Route, Routes, useLocation, useMatch } from 'react-rout
 import { Page } from '../ui/Page';
 import { Avatar } from '../ui/Avatar';
 import { Brand } from '../ui/Brand';
+import { Icon } from '../ui/Icon';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { SyncStatus } from './SyncStatus';
 import { Home } from '../features/home/Home';
@@ -88,6 +89,7 @@ export function App() {
           <nav className="kn-nav" aria-label="Main">
             {PLACES.map((item) => (
               <Link key={item.to} to={item.to} className={item.wideOnly ? 'only-wide' : undefined} aria-current={item.here(pathname, search) ? 'page' : undefined}>
+                <Icon name={item.icon} />
                 {item.label}
                 {item.to === '/unfinished' && unfinished ? (
                   <span className="kn-badge kn-badge--accent nav-count">
