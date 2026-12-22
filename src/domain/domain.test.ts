@@ -6,7 +6,7 @@ import { examLabel } from './ids';
 import { dayKey, streak, studyDays } from './dates';
 import { drawMock, quotas } from './examDraw';
 import { PARTS } from './let-config';
-import { examPace, lastResults, missCounts, paceByPart, pastTakes, recentByArea, recentPartScores, subjectScores, tallyBy, weakestSubjects, weeklyScores } from './scoring';
+import { examPace, lastResults, missCounts, pastTakes, recentByArea, recentPartScores, subjectScores, tallyBy, usualPace, weakestSubjects, weeklyScores } from './scoring';
 import type { Attempt, MockExam, Question } from './types';
 import sample from './sample-questions.json';
 
@@ -267,26 +267,17 @@ describe('a removed question', () => {
   });
 });
 
-describe('paceByPart', () => {
-  it("puts each part's usual time per answer beside what the LET gives, the least time to spare first", () => {
-    const gen = q({ area: 'GenEd', subarea: 'English', stem: 'Gen?' });
-    const prof = q({ stem: 'Prof?' });
-    const major = q({ area: 'Major', subarea: 'English', stem: 'Major?' });
-    const qs = new Map([gen, prof, major].map((x) => [x.id, x]));
-    const att = (questionId: string, seconds: number | null, i: number): Attempt => ({ id: `${questionId}-${i}`, questionId, chosen: 'A', ms: seconds && seconds * 1000, mode: 'quiz', at: new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString() });
-    const attempts = [
-      // One question left open for an hour does not count as slow.
-      ...[3600, 40, 60].map((s, i) => att(prof.id, s, i)),
-      ...[50, 30, 45].map((s, i) => att(gen.id, s, i)),
-      // Mock items have no time of their own, and a whole exam of them does not hide the quizzes before it.
-      att(major.id, null, 0),
-      ...Array.from({ length: 150 }, (_, i) => att(gen.id, null, i + 3)),
-    ];
-    // General Education is quicker, but nearer its limit.
-    expect(paceByPart(attempts, qs)).toEqual([
-      { area: 'GenEd', seconds: 45, allowed: 48 },
-      { area: 'ProfEd', seconds: 60, allowed: 72 },
-    ]);
+describe('usualPace', () => {
+  it('gives the usual seconds per question over the latest 150 timed answers, and nothing before any', () => {
+    const att = (seconds: number | null, i: number): Attempt => ({ id: `a${i}`, questionId: 'q', chosen: 'A', ms: seconds && seconds * 1000, mode: 'quiz', at: new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString() });
+    const run = (seconds: number | null, from: number) => Array.from({ length: 150 }, (_, i) => att(seconds, from + i));
+    // One question left open for an hour does not count as slow.
+    const quiz = [3600, 40, 30].map(att);
+    expect(usualPace(quiz)).toBe(40);
+    // Mock items have no time of their own, and a whole exam of them does not hide the quizzes before it.
+    expect(usualPace([...quiz, ...run(null, 3)])).toBe(40);
+    expect(usualPace([...run(20, 150), ...run(60, 0)])).toBe(20);
+    expect(usualPace([])).toBeNull();
   });
 });
 

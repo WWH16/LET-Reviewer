@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { useAnnounce } from '../../ui/Status';
 import { PARTS, PASSING_AVERAGE, partsFor } from '../../domain/let-config';
-import { paceByPart, pct, weakestSubjects, weekOf, weeklyScores } from '../../domain/scoring';
+import { pct, usualPace, weakestSubjects, weekOf, weeklyScores } from '../../domain/scoring';
 import { useStats } from './useStats';
 import { btn } from '../../ui/btn';
 import { scoreTone } from '../../ui/Gauge';
@@ -17,19 +17,19 @@ import { Select } from '../../ui/Select';
 
 const WEEKS = 8;
 const points = (n: number) => `${n} point${n === 1 ? '' : 's'}`;
-/** How far a score is from the passing average, in points. */
+/** How far a score is from the 75% mark, in points. */
 const toPassing = (p: number) => {
   const d = Math.round(p) - PASSING_AVERAGE;
   return d === 0 ? `At ${PASSING_AVERAGE}%` : d < 0 ? `${points(-d)} to ${PASSING_AVERAGE}%` : `${points(d)} over ${PASSING_AVERAGE}%`;
 };
 
-/** The same distance, short, for a row whose scale already marks the passing average. */
+/** The same distance, short, for a row whose scale already marks 75%. */
 const gapText = (p: number) => {
   const d = Math.round(p) - PASSING_AVERAGE;
-  return d === 0 ? 'Passing' : d < 0 ? `${points(-d)} to go` : `${points(d)} over`;
+  return d === 0 ? `At ${PASSING_AVERAGE}%` : d < 0 ? `${points(-d)} to go` : `${points(d)} over`;
 };
 
-/** A score as a bar, with a mark at the passing average. */
+/** A score as a bar, with a mark at 75%. */
 const Meter = ({ value }: { value: number }) => (
   <span className={`meter ${scoreTone(value)}`} aria-hidden="true">
     <i style={{ width: `${value}%` }} />
@@ -70,7 +70,7 @@ export function Progress() {
   const monday = weekOf(today);
   const answers = [...days.values()].reduce((s, n) => s + n, 0);
   const thisWeek = [...days].filter(([d]) => d >= monday);
-  const pace = paceByPart(attempts, qmap).find((p) => levelParts.includes(p.area));
+  const pace = usualPace(attempts);
 
   // The subjects you have answered, by part, for the chart's filter.
   const answeredIn = new Set(
@@ -123,10 +123,8 @@ export function Progress() {
               </h2>
               <IconTile icon="timer" />
             </div>
-            <p className={`figure num${pace && pace.seconds > pace.allowed ? ' is-low' : ''}`}>{pace ? `${pace.seconds} s` : '–'}</p>
-            <p className="caption">
-              {pace ? `per question in ${PARTS[pace.area].name}. The LET allows ${pace.allowed} s.` : 'No quiz answers yet'}
-            </p>
+            <p className="figure num">{pace === null ? '–' : `${pace} s`}</p>
+            <p className="caption">{pace === null ? 'No quiz answers yet' : 'per question'}</p>
           </section>
         </div>
 
@@ -176,7 +174,7 @@ export function Progress() {
                 rows.length > 0 && (
                   <div key={a} className="stack-sm">
                     <h3 className="stat-group">{PARTS[a].name}</h3>
-                    {/* One scale for every subject, marked at the passing average: the coloured gap is what is left, or how far over. */}
+                    {/* One scale for every subject, marked at 75%: the coloured gap is what is left, or how far over. */}
                     <div className="gap-row" aria-hidden="true">
                       <div className="gap-axis">
                         <span style={{ left: 0 }}>0</span>

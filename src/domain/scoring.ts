@@ -176,17 +176,17 @@ export function subjectScores(attempts: readonly Attempt[], questions: ReadonlyM
 }
 
 /**
- * Her usual seconds per quiz question in each part, beside what the LET gives for one, the part with the least time to
- * spare first. The median, so a question left open does not count as slow. Mock items have no time of their own.
+ * Her usual seconds per quiz question: the median of her latest 150 timed answers, so a question left open does not
+ * count as slow. Mock items have no time of their own. `null` before any.
  */
-export function paceByPart(attempts: readonly Attempt[], questions: ReadonlyMap<string, Question>) {
-  const timed = attempts.filter((a) => a.ms !== null);
-  return [...recentByArea(timed, questions)]
-    .map(([area, list]) => {
-      const median = list.map((a) => a.ms!).sort((a, b) => a - b)[list.length >> 1];
-      return { area, seconds: Math.round(median / 1000), allowed: paceMs(area) / 1000 };
-    })
-    .sort((a, b) => b.seconds / b.allowed - a.seconds / a.allowed);
+export function usualPace(attempts: readonly Attempt[]): number | null {
+  const ms = attempts
+    .filter((a) => a.ms !== null)
+    .sort((a, b) => (a.at < b.at ? 1 : -1))
+    .slice(0, RECENT)
+    .map((a) => a.ms!)
+    .sort((a, b) => a - b);
+  return ms.length ? Math.round(ms[ms.length >> 1] / 1000) : null;
 }
 
 /** Seconds spent on each answered item of an exam, beside what the LET gives for one. `null` when there is no time to tell. */
