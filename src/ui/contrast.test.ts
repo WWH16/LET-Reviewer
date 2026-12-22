@@ -25,11 +25,6 @@ const ratio = (a: string, b: string) => {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 };
-/** `color-mix(in srgb, a share%, b)`, as app.css mixes the study-day shades. */
-const mix = (a: string, share: number, b: string) =>
-  `#${channels(a)
-    .map((c, i) => Math.round((c * share + channels(b)[i] * (100 - share)) / 100).toString(16).padStart(2, '0'))
-    .join('')}`;
 
 const light = block(':root, [data-theme="light"] {');
 const darkOwn = block('[data-theme="dark"] {');
@@ -94,12 +89,5 @@ describe.each(Object.entries(themes))('%s theme', (_, t) => {
   it.each(['.progress-mark', '.day-dot', '.otp-box', '.bubble', '.swatch > span', '.score-plot polyline'])('the edge of %s', (rule) => {
     const drawn = new RegExp(`\\n${rule} \\{[^}]*?\\b(?:border|box-shadow|stroke): [^;]*var\\(--([\\w-]+)\\);`).exec(read('./app.css'))?.[1] ?? '';
     for (const bg of ['surface-raised', 'surface', 'surface-alt']) expect(ratio(t[drawn], t[bg]), `${drawn} on ${bg}`).toBeGreaterThanOrEqual(3);
-  });
-
-  // The streak calendar sets day numbers in ink on each shade, and in on-accent on the fullest one.
-  const shades = [...read('./app.css').matchAll(/--heat-[123]: color-mix\(in srgb, var\(--accent\) (\d+)%, var\(--surface\)\)/g)].map((m) => Number(m[1]));
-  it('day numbers on the study-day shades', () => {
-    expect(shades).toHaveLength(3);
-    for (const s of shades) expect(ratio(t.ink, mix(t.accent, s, t.surface))).toBeGreaterThanOrEqual(4.5);
   });
 });

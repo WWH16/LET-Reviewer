@@ -6,7 +6,6 @@ import { useExam, useExams, useQuestionMap, useSettings } from '../../db/hooks';
 import { formatClock } from '../../domain/dates';
 import { PARTS, PASSING_AVERAGE } from '../../domain/let-config';
 import { examItem, examPace, examScore } from '../../domain/scoring';
-import type { Area } from '../../domain/types';
 import { counts } from '../../domain/quiz';
 import { subjectsOf } from '../../domain/subjects';
 import { count } from '../../domain/words';
@@ -104,7 +103,7 @@ export function MockResults() {
     return q && counts(q);
   });
   // Items not answered right: wrong or left blank, and still in a quiz.
-  const missedIds = exam.itemIds.filter((id, i) => {
+  const missedIds = exam.itemIds.filter((_, i) => {
     const q = examItem(exam, i, qmap);
     return q && counts(q) && exam.answers[String(i + 1)] !== q.answer;
   });

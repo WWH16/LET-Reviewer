@@ -40,12 +40,6 @@
   --pad-section-end: 2.5rem;
   --gap-card: 0.75rem;
   --gap-heading: 1.1rem;
-  /* Study days, from quiet to busy. Day numbers sit on these shades. */
-  --heat-0: var(--surface-sunken);
-  --heat-1: color-mix(in srgb, var(--accent) 18%, var(--surface));
-  --heat-2: color-mix(in srgb, var(--accent) 32%, var(--surface));
-  --heat-3: color-mix(in srgb, var(--accent) 48%, var(--surface));
-  --heat-4: var(--accent);
 }
 @media (pointer: coarse) {
   :root {
@@ -232,12 +226,6 @@ legend {
 .kn-header__inner {
   padding-block: 0.45rem;
 }
-.kn-card__title {
-  font-size: var(--type-card);
-}
-.kn-card__text {
-  font-size: 0.85rem;
-}
 .kn-section__title,
 .kn-dialog__title {
   font-size: var(--type-section);
@@ -317,17 +305,6 @@ legend {
 }
 .list > li:last-child {
   padding-bottom: 0;
-}
-@media (min-width: 701px) {
-  .bento {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .bento > * {
-    grid-column: span 6;
-  }
-  .bento > .span-3 {
-    grid-column: span 3;
-  }
 }
 @media (max-width: 900px) {
   .only-wide {
@@ -1099,17 +1076,6 @@ kbd {
   font: 750 1.2rem/1.2 var(--font-display);
   letter-spacing: -0.035em;
 }
-/* A page's figures on one side and its next step on the other. */
-.summary-strip {
-  flex-flow: row wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-}
-.summary-strip > :first-child {
-  flex: 1 1 18rem;
-  max-width: 60ch;
-}
 
 /* A finished quiz: how it went as the card's color, and only the percentage, the time and what to do next. */
 .score-card {
@@ -1733,7 +1699,7 @@ kbd {
   outline-offset: 2px;
 }
 
-/* ---------- Streak: the year as a grid of days, the month as a calendar ---------- */
+/* ---------- Streak ---------- */
 .streak-figure {
   display: flex;
   align-items: center;

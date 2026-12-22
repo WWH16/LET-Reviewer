@@ -5,7 +5,6 @@ import { parsePasted, previewImport, previewQuiz, validateItem } from './validat
 import { examLabel } from './ids';
 import { dayKey, streak, studyDays } from './dates';
 import { drawMock, quotas } from './examDraw';
-import { PARTS } from './let-config';
 import { examPace, lastResults, missCounts, pastTakes, recentByArea, recentPartScores, subjectScores, tallyBy, usualPace, weakestSubjects, weeklyScores } from './scoring';
 import type { Attempt, MockExam, Question } from './types';
 import sample from './sample-questions.json';
