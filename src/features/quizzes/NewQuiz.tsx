@@ -19,6 +19,7 @@ import type { Area } from '../../domain/types';
 import { count } from '../../domain/words';
 import { btn } from '../../ui/btn';
 import { IconTile } from '../../ui/IconTile';
+import { NumberField } from '../../ui/NumberField';
 import { Select } from '../../ui/Select';
 import { MajorHint } from '../settings/MajorHint';
 
@@ -339,27 +340,7 @@ export function NewQuiz() {
               </div>
               {otherSize && (
                 <label className="minutes">
-                  {/* Text, not type="number": a number field also takes "e", "-" and decimals. The arrow keys still step. */}
-                  <input
-                    className="kn-input"
-                    id="nq-n"
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    value={nText}
-                    onChange={(e) => {
-                      // Stripped here rather than with maxLength, so a stray letter never blocks the next digit.
-                      const digits = e.target.value.replace(/\D/g, '').slice(0, 3);
-                      setNText(digits && Number(digits) > MAX ? String(MAX) : digits);
-                    }}
-                    onKeyDown={(e) => {
-                      const by = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0;
-                      if (!by) return;
-                      e.preventDefault();
-                      setNText(String(Math.min(MAX, Math.max(MIN, n + by))));
-                    }}
-                    onBlur={() => setNText(String(n))}
-                  />
+                  <NumberField id="nq-n" min={MIN} max={MAX} value={nText} onChange={setNText} onBlur={() => setNText(String(n))} />
                   questions, from {MIN} to {MAX}
                 </label>
               )}
