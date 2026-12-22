@@ -10,7 +10,8 @@ const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator
 /**
  * One persistent status region for short confirmations ("Imported 48 items").
  * It stays in the DOM so screen readers always hear it (a11y R8).
- * Messages stay at least 6 seconds; one with Undo stays 10 seconds, and Ctrl+Z (Cmd+Z) runs it too.
+ * Messages stay at least 6 seconds; one with Undo stays 10 seconds, and Ctrl+Z (Cmd+Z) runs it too. Neither closes
+ * while the pointer or the focus is on it.
  * A mistake she can fix is never sent here: it is shown inline. A save that failed is, since almost every screen saves:
  * `failureText` gets each failure nothing else answered for, and returns what to say about it, if anything.
  */
@@ -18,6 +19,7 @@ export function StatusProvider({ failureText, children }: { failureText: (reason
   const [note, setNote] = useState<Note | null>(null);
   const writing = useRef<number | undefined>(undefined);
   const timer = useRef<number | undefined>(undefined);
+  const box = useRef<HTMLDivElement>(null);
 
   const clear = useCallback(() => {
     window.clearTimeout(writing.current);
@@ -30,7 +32,12 @@ export function StatusProvider({ failureText, children }: { failureText: (reason
     // A fresh write makes screen readers repeat an identical message. A short timeout, not
     // requestAnimationFrame, so a throttled or background tab still shows it at once.
     writing.current = window.setTimeout(() => setNote({ text, undo }), 50);
-    timer.current = window.setTimeout(clear, undo ? 10000 : 6000);
+    // Still in use when its time is up: it stays, and is looked at again every 2 seconds.
+    const close = () => {
+      if (box.current?.matches(':hover, :focus-within')) timer.current = window.setTimeout(close, 2000);
+      else clear();
+    };
+    timer.current = window.setTimeout(close, undo ? 10000 : 6000);
   }, [clear]);
 
   // It takes the place of what was just announced, since that did not happen, and stays until dismissed. An open dialog
@@ -69,7 +76,7 @@ export function StatusProvider({ failureText, children }: { failureText: (reason
     <Ctx.Provider value={announce}>
       {children}
       {/* Empty, it is only hidden from sight: screen readers must already know the region when a message lands. */}
-      <div className={note ? `kn-toast toast${note.failed ? ' is-failed' : ''}` : 'sr-only'}>
+      <div ref={box} className={note ? `kn-toast toast${note.failed ? ' is-failed' : ''}` : 'sr-only'}>
         {note && <Icon name={note.failed ? 'alert' : 'check'} />}
         <div className="kn-toast__body">
           <p className="kn-toast__title" role="status" aria-live="polite">
