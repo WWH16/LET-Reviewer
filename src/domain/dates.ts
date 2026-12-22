@@ -1,6 +1,8 @@
 // A study "day" is the local calendar date with a 3 a.m. rollover (DX N3),
 // so studying at 00:30 still counts as the same night.
 
+import { count } from './words';
+
 const ROLLOVER_H = 3;
 
 /** A Date as its local 'YYYY-MM-DD'. */
@@ -62,6 +64,14 @@ export function formatClock(ms: number): string {
   const m = Math.floor((s % 3600) / 60);
   const sec = s % 60;
   return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+}
+
+/** The minutes left at which a timed quiz or mock exam says so, for a screen reader. */
+export const TIME_MARKS = [30, 10, 5, 1];
+/** The last mark the time left went past, as in "5 minutes remaining". A mark as long as the whole time says nothing. */
+export function timeWarning(leftMs: number, limitMs: number): string {
+  const mark = TIME_MARKS.filter((m) => m * 60000 < limitMs && leftMs <= m * 60000).at(-1);
+  return mark ? `${count(mark, 'minute')} remaining` : '';
 }
 
 /** A date for reading, e.g. "27 Nov 2026". */

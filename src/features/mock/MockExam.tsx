@@ -9,7 +9,7 @@ import { Dialog } from '../../ui/Dialog';
 import { Icon } from '../../ui/Icon';
 import { useExam, useExamQuestions, useSettings } from '../../db/hooks';
 import { answerExam, gradeExam, saveSettings, toggleExamFlag, updateExam } from '../../db/repo';
-import { formatClock } from '../../domain/dates';
+import { formatClock, TIME_MARKS } from '../../domain/dates';
 import { PARTS } from '../../domain/let-config';
 import { KEYS, type Key, type MockExam as Exam, type Question } from '../../domain/types';
 import { btn } from '../../ui/btn';
@@ -17,8 +17,6 @@ import { focusHeading } from '../../ui/focus';
 import { FullScreenButton } from '../../ui/FullScreenButton';
 import { requestSync } from '../../sync/trigger';
 import { ExamNotFound } from './ExamNotFound';
-
-const MILESTONES = [30, 10, 5, 1];
 
 /**
  * The exam clock. It owns the per-second state so the 150-item booklet does not re-render
@@ -37,7 +35,7 @@ function Clock({
   const [ms, setMs] = useState(elapsed.current);
   const [milestone, setMilestone] = useState('');
   const limit = exam.timeLimitMin === null ? null : exam.timeLimitMin * 60000;
-  const spoken = useRef(new Set(MILESTONES.filter((m) => limit !== null && limit - elapsed.current <= m * 60000)));
+  const spoken = useRef(new Set(TIME_MARKS.filter((m) => limit !== null && limit - elapsed.current <= m * 60000)));
   const fired = useRef(false);
   // Kept in a ref: the callback changes on every save, and restarting the clock on each
   // change would save again on cleanup and loop.
@@ -53,7 +51,7 @@ function Clock({
       setMs(elapsed.current);
       if (limit === null) return;
       const left = limit - elapsed.current;
-      for (const m of MILESTONES) {
+      for (const m of TIME_MARKS) {
         if (left <= m * 60000 && !spoken.current.has(m)) {
           spoken.current.add(m);
           setMilestone(`${m} minute${m === 1 ? '' : 's'} remaining`);

@@ -14,7 +14,7 @@ import { counts } from '../../domain/quiz';
 import { choiceOrder, originalKey, shown } from '../../domain/choices';
 import { missCounts } from '../../domain/scoring';
 import { dueForReview, REVIEW_SIZE } from '../../domain/study';
-import { dayKey } from '../../domain/dates';
+import { dayKey, timeWarning } from '../../domain/dates';
 import { paceMs } from '../../domain/let-config';
 import { KEYS, type Key, type QuizTake, type TakeResult } from '../../domain/types';
 import { btn } from '../../ui/btn';
@@ -403,6 +403,11 @@ export function Session() {
               <span className={`quiz-timer ${lastMinute ? 'is-low' : ''}`} role="timer" aria-label={`Time left ${mmss(leftMs)}`}>
                 <Icon name={lastMinute ? 'alert' : 'timer'} /> {mmss(leftMs)}
                 {lastMinute && ' left'}
+              </span>
+            )}
+            {timed && (
+              <span className="sr-only" role="status">
+                {timeWarning(leftMs, limitMs)}
               </span>
             )}
             {!atEnd && <span>Score {results.filter((r) => r.correct).length}</span>}

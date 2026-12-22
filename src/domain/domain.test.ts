@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parsePasted, previewImport, previewQuiz, validateItem } from './validate';
 import { examLabel } from './ids';
-import { dayKey, streak, studyDays } from './dates';
+import { dayKey, streak, studyDays, timeWarning } from './dates';
 import { drawMock, quotas } from './examDraw';
 import { examPace, lastResults, missCounts, pastTakes, recentByArea, recentPartScores, subjectScores, tallyBy, usualPace, weakestSubjects, weeklyScores } from './scoring';
 import type { Attempt, MockExam, Question } from './types';
@@ -168,6 +168,21 @@ describe('days and streaks', () => {
     expect(streak(new Set(days), '2026-11-17')).toBe(0);
   });
 
+});
+
+describe('timeWarning', () => {
+  const min = (n: number) => n * 60000;
+  it('names the last mark the clock went past', () => {
+    expect(timeWarning(min(5) + 1, min(13))).toBe('10 minutes remaining');
+    expect(timeWarning(min(5), min(13))).toBe('5 minutes remaining');
+    expect(timeWarning(min(1), min(13))).toBe('1 minute remaining');
+    expect(timeWarning(0, min(13))).toBe('1 minute remaining');
+  });
+  it('says nothing before the first mark, nor for a mark as long as the whole time', () => {
+    expect(timeWarning(min(12), min(13))).toBe('');
+    expect(timeWarning(min(4), min(4))).toBe('');
+    expect(timeWarning(min(30), min(30))).toBe('');
+  });
 });
 
 describe('exam draw', () => {
