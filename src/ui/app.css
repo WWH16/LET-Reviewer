@@ -1699,18 +1699,36 @@ kbd {
 
 /* ---------- Taking a quiz: Kiln's game screen ---------- */
 .kn-game-status {
+  grid-template-columns: auto 1fr auto;
   align-items: center;
 }
-.quiz-where,
+.quiz-tools,
 .quiz-score,
 .quiz-timer {
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
 }
-.quiz-where,
+.quiz-tools,
 .quiz-score {
   gap: 0.9em;
+}
+.quiz-score {
+  grid-column: -2 / -1;
+  white-space: nowrap;
+}
+/* On a phone the count goes under the buttons, onto its bars, so the clock and the score keep their line. */
+@media (max-width: 700px) {
+  .kn-game-status {
+    grid-template-columns: 1fr auto;
+  }
+  .quiz-tools {
+    flex-wrap: wrap;
+  }
+  .quiz-count {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
 }
 .quiz-timer {
   color: var(--ink);

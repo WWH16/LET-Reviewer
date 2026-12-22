@@ -344,7 +344,7 @@ export function Session() {
       <div className="kn-game quiz">
         {/* Where she is: the way out, the count, the score or the clock, and one bar per question. */}
         <div className="kn-game-status">
-          <span className="quiz-where">
+          <span className="quiz-tools">
             <button type="button" className={`${btn.quiet} icon-btn`} aria-label={`End ${noun}`} data-tip={`End ${noun}`} onClick={() => (results.length ? setEnding(true) : setDone(true))}>
               <Icon name="cross" />
             </button>
@@ -360,9 +360,9 @@ export function Session() {
               <Icon name="flag" filled={q.flagged} />
             </button>
             <FullScreenButton />
-            <span>
-              Question {i + 1} of {items.length}
-            </span>
+          </span>
+          <span className="quiz-count">
+            Question {i + 1} of {items.length}
           </span>
           <strong className="quiz-score">
             {timed && (
