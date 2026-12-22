@@ -40,7 +40,9 @@ export function CommandMenu() {
     const onKey = (e: globalThis.KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        open();
+        // A quiz or exam with the screen to itself hides the header, and this dialog in it. Opened there, it would lock
+        // the page without showing, so the key does nothing until the header is back.
+        if (ref.current?.parentElement?.offsetParent) open();
       }
     };
     window.addEventListener('keydown', onKey);
