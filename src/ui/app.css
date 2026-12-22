@@ -695,7 +695,7 @@ td.num {
 .kn-btn--sm.icon-btn {
   width: var(--size-control-sm);
 }
-/* On touch, an icon is as wide as it is tall, and a name that opens a screen takes a tap above and below its line too. */
+/* On touch, an icon is as wide as it is tall, and a line that opens a screen takes a tap above and below it too. */
 @media (pointer: coarse) {
   .icon-btn,
   .kn-btn--sm.icon-btn {
@@ -939,7 +939,6 @@ dialog.command {
   color: var(--coral);
 }
 .kn-toast__close {
-  position: relative;
   font-size: 1rem;
 }
 /* Both of its buttons take a tap a little past their edge. */
@@ -1488,16 +1487,6 @@ kbd {
   align-content: start;
   min-width: 0;
 }
-/* On phones, work left midway or due today comes before the ways to study, so it is on the first screen. With none left,
-   the ways to study stay first. The Tab key follows the same order where the browser can. */
-@media (max-width: 620px) {
-  .home-body:has(.work-row) {
-    reading-flow: grid-order;
-  }
-  .home-body:has(.work-row) > [aria-labelledby='left-title'] {
-    order: -1;
-  }
-}
 @media (min-width: 375px) {
   .modes,
   .subject-cards {
@@ -1799,6 +1788,17 @@ kbd {
   flex: 1;
   min-height: var(--size-field);
 }
+.field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.field-head .kn-text-button {
+  min-height: 0;
+  padding: 0;
+  font-size: 0.82rem;
+}
 /* On touch it takes a tap up to the fields above and below, with a little more room for it. */
 @media (pointer: coarse) {
   .field-head:has(.kn-text-button) {
@@ -1812,17 +1812,6 @@ kbd {
     position: absolute;
     inset: -1.25rem 0 -0.25rem;
   }
-}
-.field-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.field-head .kn-text-button {
-  min-height: 0;
-  padding: 0;
-  font-size: 0.82rem;
 }
 .pw {
   position: relative;
@@ -2142,6 +2131,17 @@ kbd {
 .question-rows a {
   color: var(--ink);
   text-decoration: none;
+}
+.question-rows a:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+@media (max-width: 500px) {
+  .question-rows .kn-badge {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
 /* On touch, a tap anywhere on a row opens its question. */
 @media (pointer: coarse) {
   .question-rows > li {
@@ -2158,17 +2158,6 @@ kbd {
   }
   .question-rows > li:last-child a::after {
     bottom: -0.75rem;
-  }
-}
-}
-.question-rows a:hover {
-  color: var(--accent-text);
-  text-decoration: underline;
-}
-@media (max-width: 500px) {
-  .question-rows .kn-badge {
-    grid-column: 2;
-    justify-self: start;
   }
 }
 /* Editing a question: the question as a quiz shows it, its explanation beside it and as tall. */

@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { Page } from '../../ui/Page';
 import { useExams } from '../../db/hooks';
@@ -21,6 +22,13 @@ type Mode = { name: string; line: string; icon: IconName; to?: string };
 const SUBJECTS_SHOWN = 6;
 const LEFT_SHOWN = 3;
 
+/** As narrow as a phone: the width where app.css puts Home in one column with the countdown over the week. */
+const phone = window.matchMedia('(max-width: 620px)');
+const onPhone = (changed: () => void) => {
+  phone.addEventListener('change', changed);
+  return () => phone.removeEventListener('change', changed);
+};
+
 /**
  * Days to the LET and this week's streak, then every way to study, then the work left midway beside a card
  * per subject, weakest first. On a laptop it all fits one screen.
@@ -30,6 +38,7 @@ export function Home() {
   const exams = useExams();
   const pending = useUnfinished();
   const quizData = useQuizzes();
+  const narrow = useSyncExternalStore(onPhone, () => phone.matches);
 
   if (!stats || !exams || !pending || !quizData) return <Page title="Home" titleHidden>{null}</Page>;
   if (!stats.hasQuestions)
@@ -48,6 +57,12 @@ export function Home() {
   // Newest first, as useExams orders them.
   const latest = exams.find((e) => e.status === 'graded');
   const quizzes = quizData.quizzes.length;
+
+  // On a phone, work left midway or due today comes before the ways to study, so it is on the first screen. The page
+  // itself has that order, not only its picture, so the Tab key and a screen reader follow it in every browser.
+  const due = dueForReview(stats.attempts, qmap, today).length;
+  const leftFirst = narrow && (due > 0 || pending.length > 0);
+  const workLeft = <WorkLeft pending={pending} due={due} />;
 
   // A new quiz leads: it is how questions come in.
   const modes: Mode[] = [
@@ -71,6 +86,7 @@ export function Home() {
       </div>
 
       <div className="home-body">
+        {leftFirst && workLeft}
         <section className="stack" aria-labelledby="modes-title">
           <h2 id="modes-title" className="kn-section__title">
             Ways to study
@@ -103,7 +119,7 @@ export function Home() {
           </ul>
         </section>
 
-        <WorkLeft pending={pending} due={dueForReview(stats.attempts, qmap, today).length} />
+        {!leftFirst && workLeft}
         {subjects.length > 0 && (
           <section className="stack" aria-labelledby="subjects-title">
             <div className="spread">
