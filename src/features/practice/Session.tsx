@@ -7,7 +7,7 @@ import { ChoiceGroup } from '../../ui/ChoiceGroup';
 import { Stem } from '../../ui/Stem';
 import { useQuestionMap, useSettings } from '../../db/hooks';
 import { db } from '../../db/db';
-import { dropTake, flagQuestion, getTakes, nowIso, recordAttempt, saveTake, uuid } from '../../db/repo';
+import { dropTake, flagQuestion, getTakes, nowIso, recordAttempt, saveSettings, saveTake, uuid } from '../../db/repo';
 import { shuffle } from '../../domain/examDraw';
 import { counts } from '../../domain/quiz';
 import { choiceOrder, originalKey, shown } from '../../domain/choices';
@@ -34,7 +34,8 @@ const mmss = (ms: number) => {
 /**
  * One take of a quiz. The take is saved as she answers, so leaving midway keeps her place: Unfinished lists it
  * and Continue (`&take=`) picks up at the next unanswered question. Finishing or ending the take clears it.
- * With Check at the end on, a setting every quiz, review and practice shares, right and wrong wait for the results, as in the LET.
+ * With Check at the end on, right and wrong wait for the results, as in the LET. It is one setting for every quiz, review and
+ * practice, chosen on the first question, the quiz page or Settings, and changed any time with the closed eye at the top.
  *
  * `mode=review` asks the missed questions due again, and `mode=flagged` the flagged ones, from every subject. Neither
  * is saved as a take, and their answers belong to no take: what is due or flagged comes from the questions and
@@ -286,26 +287,31 @@ export function Session() {
   const correct = chosen === q.answer;
 
   const check = async () => {
-    if (checked) return;
+    // One answer a question: a second press before the next question shows saves nothing.
+    if (checked || results.some((r) => r.id === q.id)) return;
     if (!chosen) {
       setNeedChoice(true);
       document.querySelector<HTMLInputElement>(`input[name="q-${q.id}"]`)?.focus();
       return;
     }
-    setChecked(true);
+    // Checked at the end, nothing about this one shows: it is saved, then the next question opens.
+    if (!atEnd) setChecked(true);
     const saved = { ...take, results: [...results, { id: q.id, chosen, correct: chosen === q.answer }], spentMs: Date.now() - startedAt };
     setTake(saved);
-    // A review's or practice's answers belong to no take, so Past results lists quizzes only.
-    await recordAttempt({
-      questionId: q.id,
-      chosen: originalKey(orders.get(q.id), chosen),
-      ms: Date.now() - shownAt.current,
-      mode: mixed ? 'review' : 'quiz',
-      ...(!mixed && { takeId: take.id }),
-    });
-    if (!mixed) await saveTake(saved);
-    // Saved, so on at once, with nothing shown about this one.
-    if (atEnd) next();
+    try {
+      // A review's or practice's answers belong to no take, so Past results lists quizzes only.
+      await recordAttempt({
+        questionId: q.id,
+        chosen: originalKey(orders.get(q.id), chosen),
+        ms: Date.now() - shownAt.current,
+        mode: mixed ? 'review' : 'quiz',
+        ...(!mixed && { takeId: take.id }),
+      });
+      if (!mixed) await saveTake(saved);
+    } finally {
+      // Saved first, so the last answer is not written back after the take is cleared. Even if saving fails, she goes on.
+      if (atEnd) next();
+    }
   };
   const next = () => {
     if (isLast) return setDone(true);
@@ -334,8 +340,8 @@ export function Session() {
       setChosen(key);
     } else if (e.key === 'Enter' && t.tagName !== 'BUTTON' && t.tagName !== 'A') {
       e.preventDefault();
-      if (!checked) check();
-      else if (!atEnd) next();
+      if (checked) next();
+      else check();
     }
   };
   keyHandler.current = onKeyDown;
@@ -359,6 +365,17 @@ export function Session() {
               onClick={() => flagQuestion(q.id, !q.flagged)}
             >
               <Icon name="flag" filled={q.flagged} />
+            </button>
+            {/* Right and wrong wait for the results, as in the LET. One setting for every quiz, so it stays as she leaves it. */}
+            <button
+              type="button"
+              className={`${btn.quiet} icon-btn`}
+              aria-pressed={atEnd}
+              aria-label="Check at the end"
+              data-tip={atEnd ? 'Check each answer' : 'Check at the end'}
+              onClick={() => saveSettings({ answersAtEnd: !atEnd })}
+            >
+              <Icon name="eye-closed" />
             </button>
             <FullScreenButton />
           </span>
@@ -399,7 +416,7 @@ export function Session() {
             value={chosen}
             describedBy={needChoice && !chosen ? 'need-choice' : undefined}
             onChange={(k) => (setChosen(k as Key), setNeedChoice(false))}
-            locked={checked && !atEnd}
+            locked={checked}
             correct={q.answer}
             eliminated={eliminated}
             onToggleEliminate={(k) =>
@@ -416,7 +433,7 @@ export function Session() {
               check, since Take on a list, Home and Past results all start a quiz without its page. */}
           <div className="quiz-actions">
             {i === 0 && !checked && !(needChoice && !chosen) && <CheckChoice />}
-            {checked && !atEnd && (
+            {checked && (
               <div className="kn-game-feedback" data-outcome={correct ? 'correct' : undefined}>
                 <h3 ref={fbHeading} tabIndex={-1}>
                   <Icon name={correct ? 'check' : 'cross'} />
@@ -433,7 +450,7 @@ export function Session() {
               </p>
             )}
             <div className="kn-game-actions">
-              {checked && !atEnd ? (
+              {checked ? (
                 <button type="button" className={btn.primary} onClick={next} aria-keyshortcuts={settings.shortcuts ? 'Enter' : undefined}>
                   {isLast ? 'See results' : 'Next question'}
                   {settings.shortcuts && <kbd className="kbd-inline" aria-hidden="true">Enter</kbd>}
@@ -450,7 +467,10 @@ export function Session() {
 
         {i === 0 && !checked && (
           <div className="stack-sm caption quiz-tips">
-            {atEnd && <p>Right and wrong show on your results, after the last question.</p>}
+            <p>
+              The <Icon name="eye-closed" />
+              <span className="sr-only">Check at the end</span> button at the top switches between checking each answer and checking at the end, any time.
+            </p>
             <p>
               The <Icon name="strike" />
               <span className="sr-only">Eliminate</span> button on a choice crosses it out while you think.
