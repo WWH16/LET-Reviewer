@@ -191,9 +191,8 @@ export function NewQuiz() {
       clearDraft(DRAFT);
       guard.release();
       navigate(start ? `/session?mode=quiz&quiz=${encodeURIComponent(id)}` : `/quizzes/${area}/${subarea}`);
-    } catch {
+    } finally {
       setBusy(null);
-      announce('Could not save the quiz. Try again.');
     }
   };
 

@@ -22,7 +22,8 @@ export async function exportBackup(): Promise<{ filename: string; text: string }
     mockExams,
     settings: settings ?? null,
   };
-  await setMeta('lastBackup', { at: backup.exportedAt, attempts: attempts.length });
+  // Only a note for Settings. A device too full to keep it still gets its backup, which is when she needs one most.
+  await setMeta('lastBackup', { at: backup.exportedAt, attempts: attempts.length }).catch(() => {});
   const day = backup.exportedAt.slice(0, 10);
   return { filename: `let-prep-backup-${day}.json`, text: JSON.stringify(backup) };
 }
