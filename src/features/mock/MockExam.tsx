@@ -63,7 +63,8 @@ function Clock({
         timeUp.current();
       }
     };
-    const save = () => updateExam(exam.id, { elapsedMs: Math.round(elapsed.current) });
+    // The next save, 5 seconds on, makes up for one that fails, so that is not worth interrupting her for.
+    const save = () => updateExam(exam.id, { elapsedMs: Math.round(elapsed.current) }).catch(() => {});
     const onVis = () => {
       tick();
       if (document.visibilityState === 'hidden') save();
@@ -266,9 +267,15 @@ export function MockExam() {
     async (timeUp: boolean) => {
       if (!exam || submitting.current) return;
       submitting.current = true;
-      await updateExam(exam.id, { elapsedMs: Math.round(elapsed.current ?? 0) });
-      const fresh = { ...exam, elapsedMs: Math.round(elapsed.current ?? 0) };
-      await gradeExam(fresh);
+      try {
+        await updateExam(exam.id, { elapsedMs: Math.round(elapsed.current ?? 0) });
+        const fresh = { ...exam, elapsedMs: Math.round(elapsed.current ?? 0) };
+        await gradeExam(fresh);
+      } catch (e) {
+        // Not graded: the exam stays open as it is, so she can submit again.
+        submitting.current = false;
+        throw e;
+      }
       requestSync();
       navigate(`/mock/${exam.id}/results`, { state: { timeUp } });
     },

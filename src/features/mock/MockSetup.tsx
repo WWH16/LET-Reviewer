@@ -95,7 +95,11 @@ export function MockSetup() {
     const used = new Set(exams.flatMap((e) => e.itemIds));
     const itemIds = drawMock(pool, subjects, l.n, used);
     const exam = newExam({ part, form, itemIds, qmap, subjects, paper, settings, labels: exams.map((e) => e.label), timeLimitMin: l.limit });
-    await saveExam(exam);
+    try {
+      await saveExam(exam);
+    } finally {
+      setStarting(null);
+    }
     navigate(examLink(exam));
   };
 

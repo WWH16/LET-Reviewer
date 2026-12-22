@@ -45,9 +45,13 @@ export function MockEntry() {
   const unsure = scanned && exam ? scanned.unclear.filter((n) => !(String(n) in exam.answers)) : [];
   const set = (n: number, key: Key | null) => {
     if (!exam) return;
-    answerExam(exam.id, n, key);
-    // After a scan, on to the next unsure item; otherwise the next one on the sheet.
-    setCurrent(unsure.find((x) => x !== n) ?? Math.min(total, n + 1));
+    // Not waited for, so fast typing keeps its place; an answer that could not be saved brings her back to its item.
+    answerExam(exam.id, n, key).catch((e) => {
+      setCurrent((c) => Math.min(c ?? n, n));
+      throw e;
+    });
+    // After a scan, on to the next unsure item; otherwise the next one on the sheet. Not if she was just brought back.
+    setCurrent((c) => (c === picked ? (unsure.find((x) => x !== n) ?? Math.min(total, n + 1)) : c));
   };
 
   // An effect event reads the latest item and exam, so the listener is attached once, not on every render.
