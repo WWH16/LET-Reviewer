@@ -1,10 +1,10 @@
-// Accuracy and the projected LET rating (plan §3, §6.6, §8.4).
+// Scores, by quiz, part, subject and week, and pace (plan §3, §6.6, §8.4).
 
-import { LEVEL_WEIGHTS, PART_FLOOR, PASSING_AVERAGE, paceMs } from './let-config';
+import { paceMs } from './let-config';
 import { shown } from './choices';
 import { DEMO_PREFIX } from './demo';
 import { addDays, dayKey, parseDay } from './dates';
-import type { Area, Attempt, Level, MockExam, Question, QuizTake } from './types';
+import type { Area, Attempt, MockExam, Question, QuizTake } from './types';
 
 /** Item i of an exam as it was shown, with the exam's choice order. */
 export const examItem = (e: MockExam, i: number, qmap: ReadonlyMap<string, Question>) => {
@@ -111,7 +111,7 @@ export function tallyBy(
   return out;
 }
 
-// ponytail: the rating uses each part's most recent 150 scored answers (one exam's worth),
+// ponytail: a score uses each part's most recent 150 scored answers (one exam's worth),
 // so it tracks current ability. Weight mock answers more if practice scores run high.
 const RECENT = 150;
 
@@ -138,7 +138,7 @@ export function missCounts(attempts: readonly Attempt[], questions: ReadonlyMap<
   return out;
 }
 
-/** Each part's most recent 150 scored answers, newest first: the window the rating and Progress use. */
+/** Each part's most recent 150 scored answers, newest first: the window Stats uses. */
 export function recentByArea(attempts: readonly Attempt[], questions: ReadonlyMap<string, Question>) {
   const byArea = new Map<Area, Attempt[]>();
   const sorted = [...attempts].sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
@@ -170,42 +170,6 @@ export function subjectScores(attempts: readonly Attempt[], questions: ReadonlyM
   const subject = (q: Question) => `${q.area}/${q.subarea}`;
   const recent = [...recentByArea(attempts, questions).values()].flat();
   return new Map([...tallyBy(attempts, questions, subject), ...tallyBy(recent, questions, subject)]);
-}
-
-export interface Rating {
-  /** Weighted average, or null if a part has no data yet. */
-  rating: number | null;
-  missing: Area[];
-  belowFloor: Area[];
-  /** Within 5 points of the 50% floor. */
-  nearFloor: Area[];
-  passes: boolean | null;
-}
-
-export function projectedRating(level: Level, parts: Partial<Record<Area, number | null>>): Rating {
-  const weights = LEVEL_WEIGHTS[level];
-  const missing: Area[] = [];
-  const belowFloor: Area[] = [];
-  const nearFloor: Area[] = [];
-  let sum = 0;
-  for (const [area, w] of Object.entries(weights) as [Area, number][]) {
-    const p = parts[area];
-    if (p === null || p === undefined) {
-      missing.push(area);
-      continue;
-    }
-    sum += p * w;
-    if (p < PART_FLOOR) belowFloor.push(area);
-    else if (p < PART_FLOOR + 5) nearFloor.push(area);
-  }
-  const rating = missing.length ? null : sum;
-  return {
-    rating,
-    missing,
-    belowFloor,
-    nearFloor,
-    passes: rating === null ? null : rating >= PASSING_AVERAGE && belowFloor.length === 0,
-  };
 }
 
 /**

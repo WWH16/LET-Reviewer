@@ -59,7 +59,7 @@ export function Progress() {
       </Page>
     );
 
-  // The score: each part's last 150 answers together, the same window as the rating and the subjects below.
+  // The score: each part's last 150 answers together, the same window as the subjects below.
   const levelParts = partsFor(settings.level);
   const recent = levelParts.map((a) => parts[a]).filter((v) => v !== undefined);
   const answered = recent.reduce((s, v) => s + v.total, 0);

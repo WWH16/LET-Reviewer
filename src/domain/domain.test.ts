@@ -6,7 +6,7 @@ import { examLabel } from './ids';
 import { dayKey, streak, studyDays } from './dates';
 import { drawMock, quotas } from './examDraw';
 import { PARTS } from './let-config';
-import { examPace, lastResults, missCounts, paceByPart, projectedRating, recentByArea, recentPartScores, subjectScores, tallyBy, weakestSubjects, weeklyScores } from './scoring';
+import { examPace, lastResults, missCounts, paceByPart, recentByArea, recentPartScores, subjectScores, tallyBy, weakestSubjects, weeklyScores } from './scoring';
 import type { Attempt, MockExam, Question } from './types';
 import sample from './sample-questions.json';
 
@@ -195,14 +195,6 @@ describe('exam draw', () => {
     const group = pool.filter((x) => x.subarea === sub);
     const used = new Set(group.slice(0, 15).map((x) => x.id));
     expect(drawMock(pool, [sub], 5, used).every((id) => !used.has(id))).toBe(true);
-  });
-});
-
-describe('rating', () => {
-  it('weights parts and applies both passing rules', () => {
-    expect(projectedRating('elementary', { GenEd: 80, ProfEd: 70 }).rating).toBeCloseTo(74);
-    expect(projectedRating('elementary', { GenEd: 100, ProfEd: 49 })).toMatchObject({ passes: false, belowFloor: ['ProfEd'] });
-    expect(projectedRating('secondary', { GenEd: 80 }).missing).toEqual(['ProfEd', 'Major']);
   });
 });
 
