@@ -32,19 +32,17 @@ export function daysBetween(from: string, to: string): number {
 }
 
 /**
- * Answers per study day, and today's answers. Only answered items count: a graded mock saves its blank items
- * too (they score as wrong), but leaving a mock blank is not studying, so they neither start a day nor add to it.
+ * Answers per study day. Only answered items count: a graded mock saves its blank items too (they score as wrong),
+ * but leaving a mock blank is not studying, so they neither start a day nor add to it.
  */
-export function studyDays<T extends { at: string; chosen: unknown }>(attempts: readonly T[], today: string) {
+export function studyDays(attempts: readonly { at: string; chosen: unknown }[]) {
   const days = new Map<string, number>();
-  const todays: T[] = [];
   for (const a of attempts) {
     if (a.chosen === null) continue;
     const day = dayKey(a.at);
     days.set(day, (days.get(day) ?? 0) + 1);
-    if (day === today) todays.push(a);
   }
-  return { days, today: todays };
+  return days;
 }
 
 /** Consecutive study days ending today (or yesterday, so the streak survives until tonight). */

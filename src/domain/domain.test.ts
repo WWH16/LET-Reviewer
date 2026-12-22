@@ -150,21 +150,17 @@ describe('days and streaks', () => {
   });
   it('counts only answered items toward study days, not a graded mock left blank', () => {
     const at = (d: number) => new Date(2026, 10, d, 10).toISOString();
-    const { days, today } = studyDays(
-      [
-        { at: at(14), chosen: 'A' },
-        { at: at(15), chosen: null },
-        { at: at(15), chosen: null },
-        { at: at(16), chosen: 'B' },
-        { at: at(16), chosen: null },
-      ],
-      '2026-11-16',
-    );
+    const days = studyDays([
+      { at: at(14), chosen: 'A' },
+      { at: at(15), chosen: null },
+      { at: at(15), chosen: null },
+      { at: at(16), chosen: 'B' },
+      { at: at(16), chosen: null },
+    ]);
     expect([...days]).toEqual([
       ['2026-11-14', 1],
       ['2026-11-16', 1],
     ]);
-    expect(today).toHaveLength(1);
     expect(streak(days, '2026-11-16')).toBe(1);
   });
   it('keeps a streak alive until tonight, across a month end', () => {
