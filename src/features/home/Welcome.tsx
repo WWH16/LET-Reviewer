@@ -39,6 +39,11 @@ export function Welcome({ settings }: { settings: Settings }) {
         document.getElementById('w-major')?.focus();
         return;
       }
+      const date = document.getElementById('w-date') as HTMLInputElement;
+      if (!date.checkValidity()) {
+        date.focus();
+        return;
+      }
       saveSettings({ level, major: level === 'secondary' ? major.trim() : settings.major });
     }
     if (step === STEPS.length - 1) saveSettings({ onboarded: true });
