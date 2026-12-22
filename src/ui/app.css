@@ -998,7 +998,6 @@ kbd {
 /* A key named inside a button, shown only where there is a keyboard to press it. */
 .kbd-inline {
   border-color: currentColor;
-  opacity: 0.8;
 }
 @media (hover: none) {
   .kbd-inline,
