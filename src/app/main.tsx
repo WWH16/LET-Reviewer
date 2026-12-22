@@ -13,23 +13,22 @@ import { failureText } from '../db/saveError';
 import { UpdateNotice } from './UpdateNotice';
 import { TooltipLayer } from '../ui/Tooltip';
 import { Empty } from '../ui/Empty';
+import { Page } from '../ui/Page';
 import { btn } from '../ui/btn';
 
 /** A screen that throws lands here, with a way out, instead of on the router's raw error. */
 function Crashed() {
   return (
-    <main id="main">
-      <div className="kn-frame screen screen--narrow">
-        <Empty icon="study" title="Something went wrong" text="This screen could not open. Reload the app, or go back to Home.">
-          <button type="button" className={btn.primary} onClick={() => location.reload()}>
-            Reload
-          </button>
-          <a className={btn.secondary} href="#/">
-            Back to Home
-          </a>
-        </Empty>
-      </div>
-    </main>
+    <Page title="Something went wrong">
+      <Empty icon="alert" title="This screen could not open" text="Reload the app, or go back to Home.">
+        <button type="button" className={btn.primary} onClick={() => location.reload()}>
+          Reload
+        </button>
+        <a className={btn.secondary} href="#/">
+          Back to Home
+        </a>
+      </Empty>
+    </Page>
   );
 }
 
