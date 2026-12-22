@@ -176,14 +176,17 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
           <div className="stack-sm">
             <h2 id="acc-title">Signed in</h2>
             <p className="auth-email">{signedInAs ?? 'Your account'}</p>
+            {/* Syncing… comes first on each press, so the same result twice in a row is still seen and heard again. */}
             <p className="caption" role="status">
-              {sync.lastError === ACCOUNT_FULL
-                ? 'Your account is full, so this device has stopped syncing. What is on it is safe here.'
-                : sync.lastError
-                  ? 'Could not sync. It will try again later.'
-                  : sync.lastSyncAt
-                    ? `Last synced ${when(sync.lastSyncAt)}.`
-                    : 'Syncing for the first time.'}
+              {busy === 'sync'
+                ? 'Syncing…'
+                : sync.lastError === ACCOUNT_FULL
+                  ? 'Your account is full, so this device has stopped syncing. What is on it is safe here.'
+                  : sync.lastError
+                    ? 'Could not sync. It will try again later.'
+                    : sync.lastSyncAt
+                      ? `Last synced ${when(sync.lastSyncAt)}.`
+                      : 'Syncing for the first time.'}
             </p>
           </div>
           <div className="row">
@@ -194,9 +197,11 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
               disabled={!!busy}
               onClick={async () => {
                 setBusy('sync');
-                await (await auth()).syncNow();
+                const synced = await auth()
+                  .then((a) => a.syncNow())
+                  .catch(() => false);
                 setBusy(null);
-                announce('Synced');
+                if (synced) announce('Synced');
               }}
             >
               Sync now

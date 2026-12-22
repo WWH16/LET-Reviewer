@@ -142,29 +142,29 @@ export async function currentEmail(): Promise<string | null> {
   return data.session?.user.email ?? null;
 }
 
-let running: Promise<void> | null = null;
+let running: Promise<boolean> | null = null;
 
 /**
- * One sync, if signed in. Calls made while one runs share it. Never throws.
+ * One sync, if signed in. Calls made while one runs share it. Never throws: true only when everything went through.
  * `full` starts both cursors over, for after a backup restore.
  */
-export function syncNow(opts: { full?: boolean } = {}): Promise<void> {
+export function syncNow(opts: { full?: boolean } = {}): Promise<boolean> {
   // A restore must not be swallowed by a run already under way: wait for it, then start over.
   if (opts.full && running) return running.then(() => syncNow(opts));
   running ??= (async () => {
     try {
       const state = await store.getState();
-      if (!state.signedIn) return;
+      if (!state.signedIn) return false;
       const { data, error } = await supabase.auth.getSession();
       const userId = data.session?.user.id;
       if (!userId) {
         // Offline after the access token expired (about an hour): Supabase could not renew it, but the session is
         // still stored. Stay signed in so studying goes on; a sync once the network is back renews it.
-        if (error && isOffline(error)) return;
-        return void (await store.setState({ signedIn: false }));
+        await store.setState(error && isOffline(error) ? { lastError: error.message } : { signedIn: false });
+        return false;
       }
       if (opts.full) await store.setState({ pulledAt: EPOCH, pulledId: '', pushedAt: EPOCH });
-      if (await runSync(remote, store, userId)) return;
+      if (await runSync(remote, store, userId)) return true;
       // A failed run is either no network (try again later) or a session the server no longer accepts.
       const check = await supabase.auth.getUser();
       if (check.error && !isOffline(check.error)) {
@@ -176,6 +176,7 @@ export function syncNow(opts: { full?: boolean } = {}): Promise<void> {
     } finally {
       running = null;
     }
+    return false;
   })();
   return running;
 }

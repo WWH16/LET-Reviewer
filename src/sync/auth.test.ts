@@ -185,14 +185,14 @@ describe('signIn', () => {
 
 describe('syncNow', () => {
   it('does nothing signed out', async () => {
-    await syncNow();
+    expect(await syncNow()).toBe(false);
     expect(h.pull).not.toHaveBeenCalled();
   });
 
   it('runs one sync at a time', async () => {
     h.session = { user: { id: 'A', email: 'a@example.test' } };
     h.state = { ...EMPTY_STATE, userId: 'A', signedIn: true };
-    await Promise.all([syncNow(), syncNow(), syncNow()]);
+    expect(await Promise.all([syncNow(), syncNow(), syncNow()])).toEqual([true, true, true]);
     expect(h.pull).toHaveBeenCalledTimes(1);
   });
 
@@ -201,7 +201,7 @@ describe('syncNow', () => {
     h.state = { ...EMPTY_STATE, userId: 'A', signedIn: true };
     h.pull.mockRejectedValue(new Error('JWT expired'));
     h.getUser.mockResolvedValue({ data: { user: null }, error: { status: 401, code: 'session_not_found' } });
-    await syncNow();
+    expect(await syncNow()).toBe(false);
     expect(h.state.signedIn).toBe(false);
     expect(h.state.lastError).toBeTruthy();
   });
@@ -211,7 +211,7 @@ describe('syncNow', () => {
     h.state = { ...EMPTY_STATE, userId: 'A', signedIn: true };
     h.pull.mockRejectedValue(new TypeError('Failed to fetch'));
     h.getUser.mockResolvedValue({ data: { user: null }, error: { name: 'AuthRetryableFetchError', message: 'Failed to fetch' } });
-    await syncNow();
+    expect(await syncNow()).toBe(false);
     expect(h.state.signedIn).toBe(true);
     expect(h.state.lastError).toMatch(/Failed to fetch/);
   });
@@ -221,9 +221,11 @@ describe('syncNow', () => {
   it('stays signed in when the session cannot be renewed offline', async () => {
     h.state = { ...EMPTY_STATE, userId: 'A', signedIn: true };
     h.sessionError = { name: 'AuthRetryableFetchError', message: 'Failed to fetch' };
-    await syncNow();
+    expect(await syncNow()).toBe(false);
     expect(h.state.signedIn).toBe(true);
     expect(h.pull).not.toHaveBeenCalled();
+    // It is a sync that failed all the same, so the header and Account say so.
+    expect(h.state.lastError).toMatch(/Failed to fetch/);
   });
 
   it('turns signed out when the session is gone', async () => {
