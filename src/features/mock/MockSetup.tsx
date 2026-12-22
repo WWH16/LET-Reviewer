@@ -58,7 +58,7 @@ export function MockSetup() {
   if (![...qmap.values()].some(counts))
     return (
       <Page title="Mock exams">
-        <Empty icon="mock" title="Mock exams come from your quizzes" text="Make a quiz first. A mock exam draws its items from your quiz questions, as the LET mixes its subjects.">
+        <Empty icon="mock" title="Mock exams come from your quizzes" text="Make a quiz first. A mock exam draws its items from your quiz questions.">
           <Link className={btn.primary} to="/quizzes/new">
             Make a quiz
           </Link>
