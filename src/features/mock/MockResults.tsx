@@ -151,7 +151,7 @@ export function MockResults() {
           <div className="row">
             {someMissed && (
               <button type="button" className={btn.primary} onClick={() => retake(missedIds)}>
-                Only the {missedIds.length} missed
+                Practice the {missedIds.length} missed
               </button>
             )}
             {allIds.length > 0 && (

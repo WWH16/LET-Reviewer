@@ -123,7 +123,7 @@ export function QuizPage() {
             </button>
             {missed.length > 0 && missed.length < z.questions.length && (
               <button type="button" className={btn.secondary} onClick={() => start('missed')}>
-                Only the {missed.length} missed
+                Practice the {missed.length} missed
               </button>
             )}
           </div>

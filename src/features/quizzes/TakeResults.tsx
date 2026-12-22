@@ -71,18 +71,18 @@ export function TakeResults({
   );
 }
 
-/** The buttons on the card: the whole quiz again, only the questions missed, or a new quiz on the same subject. */
+/** The buttons on the card: the questions missed first, as on a mock's results, then the whole quiz again, or a new quiz on the same subject. */
 export function NextSteps({ retake, practice, missed, area, subarea }: { retake: () => void; practice: () => void; missed: number; area: Area; subarea: string }) {
   return (
     <>
-      <button type="button" className={btn.primary} onClick={retake}>
-        Retake, shuffled
-      </button>
       {missed > 0 && (
-        <button type="button" className={btn.secondary} onClick={practice}>
+        <button type="button" className={btn.primary} onClick={practice}>
           Practice the {missed} missed
         </button>
       )}
+      <button type="button" className={missed > 0 ? btn.secondary : btn.primary} onClick={retake}>
+        Retake, shuffled
+      </button>
       <Link className={btn.quiet} to={`/quizzes/new?area=${area}&sub=${encodeURIComponent(subarea)}`}>
         New quiz
       </Link>
