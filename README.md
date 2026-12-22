@@ -88,7 +88,7 @@ With Supabase configured, you sign in with an email and password (a 6-digit emai
 <td valign="top">
 
 **Accessible**<br>
-It has keyboard shortcuts, real form controls, screen-reader announcements and large tap targets. Tests check every colour pair for contrast.
+It has keyboard shortcuts you can turn off, real form controls, screen-reader announcements, large tap targets and support for Windows high contrast. Tests check every colour pair for contrast.
 
 </td>
 </tr>
