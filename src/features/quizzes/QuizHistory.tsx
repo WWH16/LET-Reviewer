@@ -8,7 +8,7 @@ import { subareaName } from '../../domain/subjects';
 import { PARTS, PASSING_AVERAGE } from '../../domain/let-config';
 import type { Area } from '../../domain/types';
 import type { PastTake } from '../../domain/scoring';
-import type { Quiz } from '../../domain/quiz';
+import { counts, type Quiz } from '../../domain/quiz';
 import { NextSteps, TakeResults } from './TakeResults';
 import { ScoreChart } from './ScoreChart';
 import { ScoreChips, takePct } from './ScoreChips';
@@ -143,7 +143,7 @@ export function PastTakeResults() {
             <NextSteps
               retake={() => navigate(take)}
               practice={() => navigate(`${take}&only=${encodeURIComponent(t.id)}`)}
-              missed={t.total - t.correct}
+              missed={items.filter((x) => counts(x.q) && x.chosen !== x.q.answer).length}
               area={quiz.area}
               subarea={quiz.subarea}
             />

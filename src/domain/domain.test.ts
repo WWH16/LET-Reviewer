@@ -6,7 +6,7 @@ import { examLabel } from './ids';
 import { dayKey, streak, studyDays } from './dates';
 import { drawMock, quotas } from './examDraw';
 import { PARTS } from './let-config';
-import { examPace, lastResults, missCounts, paceByPart, recentByArea, recentPartScores, subjectScores, tallyBy, weakestSubjects, weeklyScores } from './scoring';
+import { examPace, lastResults, missCounts, paceByPart, pastTakes, recentByArea, recentPartScores, subjectScores, tallyBy, weakestSubjects, weeklyScores } from './scoring';
 import type { Attempt, MockExam, Question } from './types';
 import sample from './sample-questions.json';
 
@@ -253,6 +253,17 @@ describe('subjectScores', () => {
     expect(scores.get(`ProfEd/${old.subarea}`)).toEqual({ correct: 1, total: 2 });
     // The ranking uses the same scores.
     expect(weakestSubjects(attempts, qs, 1).map((w) => w.tally)).toEqual([{ correct: 1, total: 2 }, { correct: 150, total: 150 }]);
+  });
+});
+
+describe('a removed question', () => {
+  it('keeps its past answers in the scores and in the results of its quiz', () => {
+    const gone = { ...q(), deleted: true };
+    const qs = new Map([[gone.id, gone]]);
+    const att = (id: string, chosen: 'A' | 'B'): Attempt => ({ id, questionId: gone.id, chosen, ms: 1000, mode: 'quiz', at: `2026-11-15T12:0${id}:00.000Z`, takeId: 'take' });
+    const attempts = [att('1', 'A'), att('2', 'B')];
+    expect(subjectScores(attempts, qs).get(`${gone.area}/${gone.subarea}`)).toEqual({ correct: 1, total: 2 });
+    expect(pastTakes(attempts, qs)[0]).toMatchObject({ correct: 1, total: 2 });
   });
 });
 

@@ -21,9 +21,12 @@ export function examScore(e: MockExam, qmap: ReadonlyMap<string, Question>) {
   return { correct, total: e.itemIds.length, pct: e.itemIds.length ? (correct / e.itemIds.length) * 100 : 0 };
 }
 
-/** `null` when the question has no key or is gone, so the attempt cannot be scored. */
+/**
+ * `null` when the question has no key or is not on this device, so the attempt cannot be scored. A removed question
+ * still counts: its past answers stay in the scores.
+ */
 export function isCorrect(a: Attempt, q: Question | undefined): boolean | null {
-  if (!q || q.deleted || q.answer === null) return null;
+  if (!q || q.answer === null) return null;
   return a.chosen === q.answer;
 }
 
