@@ -1323,6 +1323,13 @@ kbd {
   .kn-nav a[aria-current] .kn-icon {
     background: var(--accent-soft);
   }
+  /* High contrast picks the icon's colour itself, so the pill is an outline there. */
+  @media (forced-colors: active) {
+    .kn-nav a[aria-current] .kn-icon {
+      outline: 1px solid;
+      background: none;
+    }
+  }
 }
 /* Offline is calm, since nothing is lost; a failed sync is the one state in danger red. */
 .kn-btn.sync-status {
