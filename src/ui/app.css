@@ -332,6 +332,12 @@ legend {
     display: none !important;
   }
 }
+/* Go to waits for more room than the links do, or the header would take a second row. Ctrl K still opens it. */
+@media (max-width: 1023px) {
+  .kn-header__actions .only-wide {
+    display: none;
+  }
+}
 @media (min-width: 901px) {
   .only-narrow {
     display: none !important;
