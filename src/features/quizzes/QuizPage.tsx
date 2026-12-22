@@ -4,8 +4,7 @@ import { Page } from '../../ui/Page';
 import { Dialog } from '../../ui/Dialog';
 import { Empty } from '../../ui/Empty';
 import { useAnnounce } from '../../ui/Status';
-import { removeQuiz, restoreQuestions, saveSettings } from '../../db/repo';
-import { useSettings } from '../../db/hooks';
+import { removeQuiz, restoreQuestions } from '../../db/repo';
 import { paceMs } from '../../domain/let-config';
 import type { Question } from '../../domain/types';
 import { btn } from '../../ui/btn';
@@ -15,6 +14,7 @@ import { count, useQuizzes } from './useQuizzes';
 import { AsyncButton } from '../../ui/AsyncButton';
 import { subareaName } from '../../domain/subjects';
 import { ScoreChips } from './ScoreChips';
+import { CheckChoice } from './CheckChoice';
 
 type Timer = 'none' | 'pace' | 'other';
 
@@ -25,8 +25,6 @@ export function QuizPage() {
   const [confirm, setConfirm] = useState(false);
   const [timer, setTimer] = useState<Timer>('none');
   const [minutes, setMinutes] = useState('');
-  /** Right and wrong only on the results, as in the LET: a setting, so every way into a quiz keeps it. */
-  const atEnd = !!useSettings()?.answersAtEnd;
   const navigate = useNavigate();
   const announce = useAnnounce();
   if (!data) return <Page title="Quiz">{null}</Page>;
@@ -117,18 +115,7 @@ export function QuizPage() {
             )}
           </div>
           <div className="row">
-            <div className="kn-segmented" role="group" aria-label="When to check answers">
-              {(
-                [
-                  [false, 'Check each answer'],
-                  [true, 'Check at the end'],
-                ] as const
-              ).map(([end, text]) => (
-                <button key={text} type="button" aria-pressed={atEnd === end} onClick={() => saveSettings({ answersAtEnd: end })}>
-                  {text}
-                </button>
-              ))}
-            </div>
+            <CheckChoice />
           </div>
           <div className="row">
             <button type="submit" className={btn.primary}>

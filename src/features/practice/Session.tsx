@@ -22,6 +22,7 @@ import { Dialog } from '../../ui/Dialog';
 import { FullScreenButton } from '../../ui/FullScreenButton';
 import { requestSync } from '../../sync/trigger';
 import { subareaName } from '../../domain/subjects';
+import { CheckChoice } from '../quizzes/CheckChoice';
 import { NextSteps, TakeResults } from '../quizzes/TakeResults';
 
 /** mm:ss for the timed quiz's clock. */
@@ -411,8 +412,10 @@ export function Session() {
             }
           />
 
-          {/* The foot of the question, always in sight: what the check says, then the button. */}
+          {/* The foot of the question, always in sight: what the check says, then the button. The first question asks when to
+              check, since Take on a list, Home and Past results all start a quiz without its page. */}
           <div className="quiz-actions">
+            {i === 0 && !checked && !(needChoice && !chosen) && <CheckChoice />}
             {checked && !atEnd && (
               <div className="kn-game-feedback" data-outcome={correct ? 'correct' : undefined}>
                 <h3 ref={fbHeading} tabIndex={-1}>

@@ -1841,6 +1841,13 @@ kbd {
   .kn-game-actions > .kn-btn--primary {
     flex: 1 1 100%;
   }
+  /* As wide as the button under it, its two halves even, so neither is cut off on the narrowest phone. */
+  .quiz-actions > .kn-segmented {
+    width: auto;
+  }
+  .quiz-actions > .kn-segmented button {
+    flex: 1;
+  }
 }
 
 /* ---------- Unfinished quizzes and exams ---------- */
