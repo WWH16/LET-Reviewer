@@ -1,4 +1,4 @@
-/** The LET's two lines: 75% average passes, and no part may fall under 50%. */
+/** A score's colour: from 75%, from 50%, or under it. */
 export const scoreTone = (pct: number) => (pct >= 75 ? 'is-pass' : pct >= 50 ? 'is-mid' : 'is-low');
 
 const R = 52;

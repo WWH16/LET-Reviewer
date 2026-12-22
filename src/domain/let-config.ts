@@ -1,4 +1,5 @@
-// LET facts the app encodes (plan §3).
+// LET facts the app encodes (plan §3): they set the parts, sizes, timers and the 75% mark. No screen states them as
+// the LET's rules, since those can change and the app is only a tool to review with.
 //
 // The subjects inside each part are hers to name (Settings, Subjects; `subjects.ts`).
 
@@ -17,17 +18,10 @@ export const PARTS: Record<Area, PartConfig> = {
   Major: { area: 'Major', name: 'Specialization', items: 150, minutes: 210 }, // 120 items for Math, 100 for TVTEd (plan §3)
 };
 
-/** Part weights for the rating (plan §3). */
-export const LEVEL_WEIGHTS: Record<Level, Partial<Record<Area, number>>> = {
-  elementary: { GenEd: 0.4, ProfEd: 0.6 },
-  secondary: { GenEd: 0.2, ProfEd: 0.4, Major: 0.4 },
-};
-
 export const PASSING_AVERAGE = 75;
-export const PART_FLOOR = 50;
 
-export const partsFor = (level: Level): Area[] => Object.keys(LEVEL_WEIGHTS[level]) as Area[];
-
+/** The parts of each level. */
+export const partsFor = (level: Level): Area[] => (level === 'secondary' ? ['GenEd', 'ProfEd', 'Major'] : ['GenEd', 'ProfEd']);
 
 /** Real LET time per item, in ms (2 h / 150 items = 48 s for GenEd). */
 export const paceMs = (area: Area) => (PARTS[area].minutes * 60000) / PARTS[area].items;
