@@ -132,16 +132,18 @@ export function AttemptHistory({
           </div>
         )}
       </div>
-      {found.length ? (
-        <AttemptTable rows={found.slice(at * PAGE, at * PAGE + PAGE)} nameHead={nameHead} />
-      ) : (
-        <p className="muted">
-          {query.trim() ? `Nothing matches “${query.trim()}”${group ? ' in this part' : ''}.` : 'Nothing in this part.'}{' '}
-          <button type="button" className="kn-text-button" onClick={() => (setQuery(''), setGroup(''), field.current?.focus())}>
-            Clear search and filter
-          </button>
-        </p>
-      )}
+      {found.length > 0 && <AttemptTable rows={found.slice(at * PAGE, at * PAGE + PAGE)} nameHead={nameHead} />}
+      {/* Empty, it is only hidden from sight: a screen reader must already know the region when the line lands in it. */}
+      <div role="status" className={found.length ? 'sr-only' : undefined}>
+        {!found.length && (
+          <p className="muted">
+            {query.trim() ? `Nothing matches “${query.trim()}”${group ? ' in this part' : ''}.` : 'Nothing in this part.'}{' '}
+            <button type="button" className="kn-text-button" onClick={() => (setQuery(''), setGroup(''), field.current?.focus())}>
+              Clear search and filter
+            </button>
+          </p>
+        )}
+      </div>
       <nav className="spread" aria-label="Pages">
         <button type="button" className={btn.quiet} disabled={at === 0} onClick={() => setPage(at - 1)}>
           Previous
