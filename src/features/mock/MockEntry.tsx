@@ -9,8 +9,10 @@ import { paperClockKey } from './newExam';
 import { answerExam, gradeExam, updateExam } from '../../db/repo';
 import { MAX_SCAN_ITEMS, readSheet, withScan } from '../../domain/sheet';
 import { KEYS, type Key, type MockExam } from '../../domain/types';
+import { count } from '../../domain/words';
 import { btn } from '../../ui/btn';
 import { Icon } from '../../ui/Icon';
+import { useAnnounce } from '../../ui/Status';
 import { requestSync } from '../../sync/trigger';
 import { ExamNotFound } from './ExamNotFound';
 
@@ -24,6 +26,7 @@ export function MockEntry() {
   const exam = useExam(id);
   const settings = useSettings();
   const navigate = useNavigate();
+  const announce = useAnnounce();
   const [picked, setCurrent] = useState<number | null>(null);
   const [typedMinutes, setMinutes] = useState<string | null>(null);
   // Coming here with the paper clock still running counts as stopping it now.
@@ -110,10 +113,17 @@ export function MockEntry() {
     }
     setScanError(!read.ok);
     if (!read.ok) return;
-    const answers = withScan(exam.answers, read.answers, scanned?.answers);
+    const before = exam.answers;
+    const answers = withScan(before, read.answers, scanned?.answers);
     await updateExam(exam.id, { answers });
     setCurrent(read.unclear.find((n) => !(String(n) in answers)) ?? 1);
     setScanned({ url: URL.createObjectURL(photo), answers: read.answers, unclear: read.unclear });
+    const changed = Object.keys(before).filter((n) => answers[n] !== before[n]).length;
+    if (!changed) return;
+    announce(`The scan changed ${count(changed, 'answer')}`, () => {
+      updateExam(exam.id, { answers: before });
+      setScanned(null);
+    });
   };
 
   const items = (ns: number[]) => `${ns.length === 1 ? 'Item' : 'Items'} ${new Intl.ListFormat('en').format(ns.map(String))} ${ns.length === 1 ? 'was' : 'were'} not clear.`;
