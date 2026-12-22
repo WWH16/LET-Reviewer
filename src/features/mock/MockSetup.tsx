@@ -11,6 +11,7 @@ import { count } from '../../domain/words';
 import type { Area, MockExam, PaperSize } from '../../domain/types';
 import { FORMS, examLink, newExam } from './newExam';
 import { btn } from '../../ui/btn';
+import { NumberField, wholeNumber } from '../../ui/NumberField';
 import { Select } from '../../ui/Select';
 import { AttemptTable } from '../../ui/AttemptTable';
 import { PaperExams, ResumeCards, useUnfinished } from '../practice/resume';
@@ -31,6 +32,7 @@ const SHORT_NAME: Record<Area, string> = { GenEd: 'General', ProfEd: 'Profession
 /** The last setup, kept on this device, so the next exam starts from it. Minutes are as typed; blank is the LET's own time. */
 type Setup = { form: 'digital' | 'printed'; part: Area | null; subjects: string[] | null; minutes: Partial<Record<Length, string>>; paper: NonNullable<MockExam['paper']> };
 const DRAFT = 'mock-setup';
+const MAX_MINUTES = 999;
 
 /**
  * Mock exams: three ready-made lengths, each with its own time and its own Start. Subjects and paper stay folded
@@ -83,10 +85,10 @@ export function MockSetup() {
     const need = quotas(subjects.length, n);
     const short = subjects.map((id, i) => ({ id, missing: need[i] - (have.get(id) ?? 0) })).filter((x) => x.missing > 0);
     const usual = timeLimit(part, 'real', n);
-    const typed = minutes[l.id]?.trim() ?? '';
+    const typed = wholeNumber(minutes[l.id] ?? '', MAX_MINUTES);
     // 0 turns the timer off; a blank field takes the usual time.
-    const limit = typed === '' ? usual : Math.max(0, Math.round(Number(typed)) || 0) || null;
-    return { ...l, n, short, missing: short.reduce((s, x) => s + x.missing, 0), usual, limit, ready: subjects.length > 0 && short.length === 0 };
+    const limit = typed === '' ? usual : Number(typed) || null;
+    return { ...l, n, typed, short, missing: short.reduce((s, x) => s + x.missing, 0), usual, limit, ready: subjects.length > 0 && short.length === 0 };
   });
   const firstReady = lengths.find((l) => l.ready)?.id;
 
@@ -131,17 +133,15 @@ export function MockSetup() {
               <span className="figure">{l.n}</span> <span className="figure-unit">items</span>
             </p>
             <label className="minutes">
-              <input
-                className="kn-input"
-                type="number"
-                inputMode="numeric"
+              <NumberField
                 min={0}
+                max={MAX_MINUTES}
                 aria-label={`Minutes for the ${l.name.toLowerCase()} exam`}
                 aria-describedby="mk-min-help"
-                value={minutes[l.id] ?? String(l.usual ?? '')}
-                onChange={(e) => setMinutes({ ...minutes, [l.id]: e.target.value })}
+                value={minutes[l.id] === undefined ? String(l.usual ?? '') : l.typed}
+                onChange={(v) => setMinutes({ ...minutes, [l.id]: v })}
                 // Left blank, the field shows the usual time again, since that is what the exam will use.
-                onBlur={(e) => !e.target.value.trim() && setMinutes({ ...minutes, [l.id]: undefined })}
+                onBlur={(e) => !e.target.value && setMinutes({ ...minutes, [l.id]: undefined })}
               />
               minutes
             </label>
