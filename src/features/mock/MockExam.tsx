@@ -115,7 +115,8 @@ const Item = memo(function Item({
   onFlag: (n: number) => void;
 }) {
   return (
-    <section className={`kn-game-round item${current ? ' is-current' : ''}`} id={`item-${n}`} aria-labelledby={`item-h-${n}`} aria-current={current || undefined}>
+    // A group, not a section: a screen reader lists each named section as a landmark, and an exam has up to 150 items.
+    <div role="group" className={`kn-game-round item${current ? ' is-current' : ''}`} id={`item-${n}`} aria-labelledby={`item-h-${n}`} aria-current={current || undefined}>
       <div className="spread">
         <h2 id={`item-h-${n}`} tabIndex={-1}>
           <span className="sr-only">Item </span>
@@ -152,7 +153,7 @@ const Item = memo(function Item({
           onChange={(k) => onAnswer(n, k as Key)}
         />
       )}
-    </section>
+    </div>
   );
 });
 
