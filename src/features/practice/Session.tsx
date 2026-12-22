@@ -358,6 +358,9 @@ export function Session() {
       setChosen(key);
       // Off the button last clicked, such as Full screen, so Enter checks the answer instead of pressing it again.
       if (t.closest('button, a')) qHeading.current?.focus({ preventScroll: true });
+    } else if (k === 'F') {
+      e.preventDefault();
+      flagQuestion(q.id, !q.flagged);
     } else if (e.key === 'Enter' && t.tagName !== 'BUTTON' && t.tagName !== 'A') {
       e.preventDefault();
       if (checked) next();
@@ -381,6 +384,7 @@ export function Session() {
               className={`${btn.quiet} icon-btn`}
               aria-pressed={!!q.flagged}
               aria-label="Flag this question"
+              aria-keyshortcuts={settings.shortcuts ? 'F' : undefined}
               data-tip={q.flagged ? 'Flagged' : 'Flag this question'}
               onClick={() => flagQuestion(q.id, !q.flagged)}
             >
@@ -512,7 +516,7 @@ export function Session() {
             </p>
             {settings.shortcuts && (
               <p className="kbd-hint">
-                <kbd>A</kbd> to <kbd>D</kbd> or <kbd>1</kbd> to <kbd>4</kbd> choose. <kbd>Enter</kbd> {atEnd ? 'goes to the next question' : 'checks, then goes next'}.
+                <kbd>A</kbd> to <kbd>D</kbd> or <kbd>1</kbd> to <kbd>4</kbd> choose. <kbd>Enter</kbd> {atEnd ? 'goes to the next question' : 'checks, then goes next'}. <kbd>F</kbd> flags.
               </p>
             )}
           </div>
