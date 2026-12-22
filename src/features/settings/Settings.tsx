@@ -13,6 +13,8 @@ import type { Backup, Settings as S } from '../../domain/types';
 import { btn } from '../../ui/btn';
 import { Select } from '../../ui/Select';
 import { DateField } from '../../ui/DateField';
+import { FieldError, describedBy } from '../../ui/FieldError';
+import { focusHeading } from '../../ui/focus';
 import { SavedTextField } from '../../ui/SavedTextField';
 import { fmtDate, isoDay } from '../../domain/dates';
 import { count } from '../../domain/words';
@@ -39,6 +41,8 @@ export function Settings() {
   const s = useSettings();
   const lastBackup = useMeta<{ at: string; attempts: number } | null>('lastBackup', null);
   const [protectedStore, setProtected] = useState<boolean | null>(null);
+  /** Protect storage was pressed and the browser said no. */
+  const [refused, setRefused] = useState('');
   const [restore, setRestore] = useState<{ backup: Backup; incoming: Counts; device: Counts } | null>(null);
   const [restoreMsg, setRestoreMsg] = useState<{ text: string; questions?: boolean } | null>(null);
   // What erasing would remove, shown in the confirmation. Null while it is closed.
@@ -234,12 +238,23 @@ export function Settings() {
               >
                 {protectedStore === false && (
                   <div className="row">
-                    <AsyncButton className={btn.secondary} onClick={async () => setProtected(await protectStorage())}>
+                    <AsyncButton
+                      className={btn.secondary}
+                      aria-describedby={describedBy('s-protect', refused)}
+                      onClick={async () => {
+                        setRefused('');
+                        const ok = await protectStorage();
+                        if (ok) focusHeading(); // the button goes away
+                        else setRefused('The browser did not allow it. Export a backup to be safe.');
+                        setProtected(ok);
+                      }}
+                    >
                       Protect storage
                     </AsyncButton>
                   </div>
                 )}
               </SettingRow>
+              <FieldError input="s-protect" text={refused} alert />
             </div>
           </section>
 
