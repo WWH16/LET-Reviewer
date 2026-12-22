@@ -459,7 +459,7 @@ export function NewQuiz() {
             <p>No question list found. In the chat, press Copy at the top of the code block, then paste here again.</p>
           )}
           {(parsed.kind === 'unknown' || parsed.kind === 'backup') && (
-            <p>This is not a question list. Send the prompt above in a new chat and paste that reply.</p>
+            <p>This is not a question list. Send the prompt from step 1 in a new chat, then paste that reply here.</p>
           )}
           {preview && (
             <p>
