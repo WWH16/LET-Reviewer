@@ -24,8 +24,12 @@ export const useExamQuestions = (exam: MockExam | null | undefined) =>
     return new Map(qs.flatMap((q, i): [string, Question][] => (q ? [[q.id, shown(q, exam.orders?.[i])]] : [])));
   }, [exam?.id]);
 
-/** Oldest first, straight off the `at` index, so nothing downstream has to sort. */
-export const useAttempts = () => useLiveQuery(() => db.attempts.orderBy('at').toArray());
+/**
+ * Oldest first, so nothing downstream has to sort. Sorted here and not read off the `at` index: for an index, Dexie
+ * notes the key of every row it read, which took longer than the sort does.
+ */
+export const useAttempts = () =>
+  useLiveQuery(async () => [...(await db.attempts.toArray())].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)));
 
 export const useSettings = () => useLiveQuery(getSettings);
 

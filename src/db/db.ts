@@ -12,7 +12,9 @@ export interface MetaRow {
   value: unknown;
 }
 
-export const db = new Dexie('let-reviewer') as Dexie & {
+// Screens that read the same rows share them, frozen, in place of a copy each: with thousands of answers, the copies made
+// every screen slow to open. So never change a row a live query gave you.
+export const db = new Dexie('let-reviewer', { cache: 'immutable' }) as Dexie & {
   questions: EntityTable<Question, 'id'>;
   attempts: EntityTable<Attempt, 'id'>;
   mockExams: EntityTable<MockExam, 'id'>;
