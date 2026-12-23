@@ -998,6 +998,12 @@ dialog.command {
   min-height: 2rem;
   margin-top: 0;
 }
+/* Sign-in and Welcome have no header, and their buttons come last: a message there sits near the top, off the buttons
+   and under the first line, where the title or the theme button is. */
+:root:not(:has(.kn-nav)) .toast {
+  top: calc(4.2rem + var(--safe-top));
+  bottom: auto;
+}
 @media (max-width: 500px) {
   .toast,
   .update-notice {
