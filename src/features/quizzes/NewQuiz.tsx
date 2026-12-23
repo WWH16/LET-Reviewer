@@ -61,6 +61,8 @@ export function NewQuiz() {
   const [topic, setTopic] = useState(last?.topic ?? '');
   const [fromFile, setFromFile] = useState(last?.fromFile ?? false);
   const [text, setText] = useState(last?.text ?? '');
+  /** The reply that Paste from clipboard put another in place of, until she edits the box: Undo paste brings it back. */
+  const [replaced, setReplaced] = useState('');
   /** The right card's step: the prompt to copy, or the reply to paste. A saved reply comes back on its own step. */
   const [step, setStep] = useState<'ask' | 'paste'>(last?.text ? 'paste' : 'ask');
   const [copyError, setCopyError] = useState('');
@@ -182,6 +184,7 @@ export function NewQuiz() {
     }
     setTopic('');
     setText('');
+    setReplaced('');
     setFromFile(false);
     setNText(String(MIN));
     setOtherSize(false);
@@ -200,10 +203,17 @@ export function NewQuiz() {
       setText(pasted);
       setPasteError('');
       // She may have corrected what was there by hand, and Ctrl+Z in the box does not bring that back.
-      if (text.trim() && text !== pasted) announce('The reply in the box was replaced', () => setText(text));
+      if (text.trim() && text !== pasted) setReplaced(text);
     } catch {
       setClipError('The browser blocked clipboard access. Long-press the box below and choose Paste.');
     }
+  };
+
+  const undoPaste = () => {
+    document.getElementById('nq-clip')?.focus(); // Undo paste goes away
+    setText(replaced);
+    setReplaced('');
+    setPasteError('');
   };
 
   const save = async (start: boolean) => {
@@ -448,13 +458,20 @@ export function NewQuiz() {
           <a className={btn.secondary} href="https://claude.ai/new" target="_blank" rel="noreferrer">
             Open Claude
           </a>
-          <button type="button" className={btn.secondary} onClick={pasteClipboard}>
+          <button type="button" id="nq-clip" className={btn.secondary} onClick={pasteClipboard}>
             Paste from clipboard
           </button>
         </div>
         {clipError && <p role="alert">{clipError}</p>}
         <div className="kn-field">
-          <label htmlFor="nq-paste">Claude&rsquo;s reply</label>
+          <div className="field-head">
+            <label htmlFor="nq-paste">Claude&rsquo;s reply</label>
+            {replaced && (
+              <button type="button" className="kn-text-button" onClick={undoPaste}>
+                Undo paste
+              </button>
+            )}
+          </div>
           <textarea
             className="kn-input mono"
             id="nq-paste"
@@ -463,7 +480,7 @@ export function NewQuiz() {
             spellCheck={false}
             aria-invalid={!!pasteError}
             aria-describedby={describedBy('nq-paste', pasteError)}
-            onChange={(e) => (setText(e.target.value), setPasteError(''))}
+            onChange={(e) => (setText(e.target.value), setPasteError(''), setReplaced(''))}
           />
           <FieldError input="nq-paste" text={pasteError} />
         </div>
@@ -500,6 +517,7 @@ export function NewQuiz() {
               question, with answerText copied from its choice.&rdquo;
             </p>
           )}
+          {replaced && <span className="sr-only">The reply in the box was replaced. Undo paste brings it back.</span>}
         </div>
         {parsed.kind === 'questions' && parsed.truncatedAfter !== null && (
           <p className="kn-notice">
