@@ -26,36 +26,38 @@ export interface AttemptRow {
  */
 export function AttemptTable({ rows, nameHead }: { rows: AttemptRow[]; nameHead: string }) {
   return (
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">{nameHead}</th>
-          <th scope="col" className="num">
-            Right
-          </th>
-          <th scope="col" className="num">
-            Score
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r) => (
-          <tr key={r.key}>
-            <th scope="row">
-              <Link to={r.to}>{r.name}</Link>
-              <span className="caption">
-                {fmtDateTime(r.at)}
-                {r.note ? ` · ${r.note}` : ''}
-              </span>
+    <div className="attempts">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{nameHead}</th>
+            <th scope="col" className="num">
+              Right
             </th>
-            <td className="num">
-              {r.correct} / {r.total}
-            </td>
-            <td className={`num attempts-pct ${scoreTone(r.pct)}`}>{Math.round(r.pct)}%</td>
+            <th scope="col" className="num">
+              Score
+            </th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.key}>
+              <th scope="row">
+                <Link to={r.to}>{r.name}</Link>
+                <span className="caption">
+                  {fmtDateTime(r.at)}
+                  {r.note ? ` · ${r.note}` : ''}
+                </span>
+              </th>
+              <td className="num">
+                {r.correct} / {r.total}
+              </td>
+              <td className={`num attempts-pct ${scoreTone(r.pct)}`}>{Math.round(r.pct)}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

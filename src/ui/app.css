@@ -35,7 +35,8 @@
   --size-segment: 2rem;
   --size-icon-tile: 1.85rem;
   --size-card-min: 8.4rem;
-  --pad-card: 1rem;
+  /* Large text needs the width of a phone more than the room around it does, so there this stops growing. */
+  --pad-card: min(1rem, 5vw);
   --pad-dialog: 1.2rem;
   --pad-section-end: 2.5rem;
   --gap-card: 0.75rem;
@@ -45,6 +46,7 @@
   :root {
     --tap: 44px;
     --size-field: var(--tap);
+    --size-segment: var(--tap);
   }
 }
 [data-theme='dark'] {
@@ -245,7 +247,7 @@ label > input.sr-only,
   font-size: 0.95rem;
 }
 .kn-game-round {
-  --round-pad: clamp(1rem, 2.4vw, 1.3rem);
+  --round-pad: min(5vw, clamp(1rem, 2.4vw, 1.3rem));
   padding: var(--round-pad);
 }
 
@@ -361,9 +363,9 @@ label > input.sr-only,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: min(0.5rem, 2.5vw);
   min-height: var(--tap);
-  padding: 0.35rem 0.7rem;
+  padding: 0.35rem min(0.7rem, 3.5vw);
   overflow-wrap: anywhere;
   border-radius: var(--radius-md);
   color: var(--ink);
@@ -529,8 +531,8 @@ label > input.sr-only,
     display: none;
   }
   .subject-scores tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.4rem 1rem;
     padding-block: 0.65rem;
@@ -543,9 +545,12 @@ label > input.sr-only,
     padding: 0;
     border: 0;
   }
+  .subject-scores tr > th {
+    flex: 1 1 8rem;
+  }
   .subject-scores td:nth-child(2) {
-    grid-row: 2;
-    grid-column: 1 / -1;
+    order: 1;
+    flex: 1 0 100%;
   }
 }
 .row-name {
@@ -562,23 +567,28 @@ label > input.sr-only,
   padding-top: 0.75rem;
   border-top: 1px solid var(--border);
 }
-/* A quiz: its name, its scores and Take on one line; on a phone the scores go under both. */
+/* A quiz: its name, its scores and Take on one line; on a phone the scores go under both, and with large text Take goes
+   under the name too. */
 .quiz-rows > li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem 1rem;
 }
+.quiz-rows > li > .tiled {
+  flex: 1 1 10rem;
+}
 .quiz-rows > li > :nth-child(2) {
-  grid-row: 2;
-  grid-column: 1 / -1;
+  order: 1;
+  flex: 1 0 100%;
 }
 @media (min-width: 621px) {
   .quiz-rows > li {
+    display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) auto;
   }
   .quiz-rows > li > :nth-child(2) {
-    grid-area: auto;
+    order: 0;
   }
 }
 
@@ -634,6 +644,34 @@ td.num {
 .attempts-pct {
   font-weight: 700;
 }
+/* Past attempts. With large text on a phone, a row's numbers go under its name, which then has the whole line. */
+.attempts {
+  container-type: inline-size;
+}
+@container (max-width: 14rem) {
+  .attempts thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .attempts tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1rem;
+    padding-block: 0.65rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .attempts tbody tr:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .attempts tbody tr > * {
+    padding: 0;
+    border: 0;
+  }
+  .attempts tbody th {
+    flex: 1 0 100%;
+  }
+}
 /* A change in points: its arrow before the number, on the same line. */
 .change .kn-icon {
   display: inline-block;
@@ -648,7 +686,6 @@ td.num {
   .kn-brand,
   .kn-text-button,
   .kn-check,
-  .kn-segmented button,
   .kn-tab,
   .kn-nav a,
   tbody th a {
@@ -733,14 +770,18 @@ td.num {
     rotate: 1turn;
   }
 }
-/* Filters are words, not Kiln's two-letter codes, so they get room, and a narrow screen scrolls them. */
+/* Filters are words, not Kiln's two-letter codes, so they get room. Those that do not fit go to a second line: a choice
+   scrolled out of sight is one nobody sees. Each button draws the lines above and before it, and the outer ones are cut off. */
 .kn-segmented {
-  max-width: 100%;
-  overflow: auto hidden;
-  scrollbar-width: none;
+  flex-wrap: wrap;
+  width: fit-content;
 }
 .kn-segmented button {
-  flex: none;
+  flex: 1 1 auto;
+  min-height: calc(var(--size-segment) + 1px);
+  margin: -1px 0 0 -1px;
+  border: solid var(--border);
+  border-width: 1px 0 0 1px;
   padding-inline: 0.75em;
 }
 /* On the narrowest phones the three parts of the LET still fit beside each other. */
@@ -764,7 +805,10 @@ td.num {
     center / contain no-repeat;
   vertical-align: -0.15em;
 }
-/* On the narrowest phone the words wrap, since a second half scrolled out of sight is a choice nobody sees. */
+/* These two stay side by side, and on the narrowest phone their words wrap. */
+.check-choice {
+  flex-wrap: nowrap;
+}
 .check-choice button {
   display: inline-flex;
   flex: initial;
@@ -1222,26 +1266,8 @@ kbd {
 /* Up to four filters, sometimes in a narrow column: they wrap, so none is cut off. The gap draws the lines, between
    rows too, so Kiln's own line between two of them goes. */
 .review-filters {
-  flex-wrap: wrap;
-  gap: 1px;
   width: 100%;
-  background: var(--border);
-}
-.review-filters button {
-  flex: 1 1 auto;
   background: var(--surface);
-}
-.review-filters button + button {
-  border-left: 0;
-}
-@media (forced-colors: active) {
-  .review-filters {
-    background: ButtonBorder;
-  }
-}
-.review-filters button:hover,
-.review-filters button[aria-pressed='true'] {
-  background: var(--hover-fill-strong);
 }
 .review-nav h2 {
   font-size: var(--type-section);
@@ -1416,7 +1442,6 @@ kbd {
     padding: 0;
     font-size: 0.75rem;
     text-align: center;
-    overflow-wrap: anywhere;
   }
   .kn-nav .kn-icon {
     display: block;
@@ -1565,15 +1590,18 @@ kbd {
     align-items: flex-start;
   }
 }
-/* Work left: what it is and its button, and how far along under both. */
+/* Work left: what it is and its button, and how far along under both. With large text the button goes under the name. */
 .work-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem 0.8rem;
 }
+.work-row > :first-child {
+  flex: 1 1 7rem;
+}
 .work-row > .kn-progress {
-  grid-column: 1 / -1;
+  flex: 1 0 100%;
 }
 /* A subject: its name, then the quiz with the ring beside it. The name takes the whole line, so a long word stays in one
    piece. The card's own width sets the layout, not the window's: a card is as narrow beside Work left as on a phone. */
@@ -1940,17 +1968,20 @@ kbd {
   grid-column: -2 / -1;
   white-space: nowrap;
 }
-/* On a phone the count goes under the buttons, onto its bars, so the clock and the score keep their line. */
+/* On a phone the count goes under the buttons, onto its bars, so the clock and the score keep their line. With large text
+   those two get a line of their own. */
 @media (max-width: 700px) {
   .kn-game-status {
-    grid-template-columns: 1fr auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
   }
   .quiz-tools {
     flex-wrap: wrap;
   }
-  .quiz-count {
-    grid-row: 2;
-    grid-column: 1 / -1;
+  :is(.quiz-count, .kn-game-progress) {
+    order: 1;
+    flex: 1 0 100%;
   }
   /* The buttons are wider on touch, so closer together. */
   @media (pointer: coarse) {
@@ -1962,13 +1993,11 @@ kbd {
 /* On narrow phones the clock and the score join the count, so the buttons keep one row. */
 @media (max-width: 374px) {
   .quiz-tools {
-    grid-column: 1 / -1;
+    flex: 1 0 100%;
   }
   .quiz-count {
-    grid-column: 1;
-  }
-  .quiz-score {
-    grid-row: 2;
+    order: 0;
+    flex: 1;
   }
 }
 /* Answered, in ink as on the mock exam's bubble sheet: green is only for a right answer, and this bar does not say which were right. */
@@ -2140,6 +2169,22 @@ kbd {
 .resume-cards :is(.caption, .row) {
   grid-column: 1 / -1;
 }
+/* With large text on a phone the name has a line of its own, under its icon and ring. */
+.resume-cards {
+  container-type: inline-size;
+}
+@container (max-width: 17rem) {
+  .resume-cards > .tile {
+    grid-template-rows: auto auto 1fr;
+  }
+  .resume-cards .tiled {
+    display: contents;
+  }
+  .resume-cards h3 {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
 
 /* ---------- Quiz pages ---------- */
 /* The card that starts a quiz: what it is on the left, the timer and Take quiz on the right. */
@@ -2202,6 +2247,7 @@ kbd {
   .question-rows .kn-badge {
     grid-column: 2;
     justify-self: start;
+    white-space: normal;
   }
 }
 /* On touch, a tap anywhere on a row opens its question. */
@@ -2337,11 +2383,15 @@ textarea.edit-stem {
 }
 .fold > summary {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.4rem 1rem;
   color: var(--ink);
   list-style: none;
+}
+.fold > summary > .tiled {
+  flex: 1 1 10rem;
 }
 .fold > summary::-webkit-details-marker {
   display: none;
@@ -2522,22 +2572,48 @@ textarea.edit-stem {
 
 /* The bubble sheet. A chosen bubble is filled in ink, as a pencil shades the paper one. */
 .bubbles {
+  --num: 2.4rem;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
   column-gap: 1.5rem;
 }
 .bubble-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.15rem 0.3rem;
+  /* The number hangs in the padding, so Blank lands under A where it needs a second line. */
+  padding: 0.15rem 0.3rem 0.15rem calc(var(--num) + 0.6rem);
   border-radius: var(--radius-sm);
+}
+/* On a phone the number takes no more than its three digits. */
+@media (max-width: 700px) {
+  .bubbles {
+    --num: 1.6rem;
+  }
+}
+/* On the narrowest ones the circles stand closer too, so Blank keeps its place beside them. */
+@media (max-width: 343px) {
+  .bubbles {
+    --num: 1.45rem;
+  }
+  .bubble-row {
+    gap: 0.15rem;
+    padding-inline: calc(var(--num) + 0.2rem) 0;
+  }
+  .bubble-row > .num {
+    margin-left: calc(-0.2rem - var(--num));
+  }
+  .bubble-row > .bubble-blank {
+    font-size: 0.75rem;
+  }
 }
 .bubble-row.is-current {
   background: var(--surface-sunken);
 }
 .bubble-row > .num {
-  width: 2.4rem;
+  width: var(--num);
+  margin-left: calc(-0.3rem - var(--num));
   color: var(--ink-muted);
   font: 500 0.8rem var(--font-mono);
 }
@@ -2598,24 +2674,26 @@ textarea.edit-stem {
   background: var(--ink);
   color: var(--surface);
 }
+/* From just its word to a little room beside it, as the row allows. */
 .bubble-blank {
-  width: auto;
-  padding-inline: 0.7rem;
+  flex: 1 0 max(var(--tap), 5.5ch);
+  max-width: calc(5ch + 1.4rem + 2px);
   border-radius: var(--radius-choice);
 }
 .entry-pad {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.48rem;
 }
 .entry-pad .bubble {
-  width: 100%;
+  flex: 1 0 2.7rem;
+  width: auto;
   height: 2.75rem;
   border-radius: var(--radius-choice);
   font-size: 1rem;
 }
 .entry-pad .bubble-blank {
-  padding: 0;
+  max-width: none;
   font-size: 0.85rem;
 }
 summary {
@@ -2634,8 +2712,9 @@ summary {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--gap-card);
 }
+/* Two by two, and one under the other where large text would split a number. */
 .stats-kpis {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, (100% - var(--gap-card)) / 2)), 1fr));
 }
 @media (min-width: 900px) {
   .stats-top {
@@ -2758,16 +2837,26 @@ summary {
     gap: 0.6rem;
   }
 }
-/* A phone puts the name beside the score and the scale under them; a wider screen puts all three on one line. */
-.gap-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'name value' 'track track';
+/* A phone puts the name beside the score and the scale under them; a wider screen puts all three on one line. With large
+   text the score goes under the name. */
+.gap-parts .gap-row {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.3rem 1rem;
 }
+.gap-name {
+  flex: 1 1 7rem;
+}
+.gap-value {
+  margin-left: auto;
+}
+.gap-row > :is(.gap-axis, .gap-track) {
+  flex: 1 0 100%;
+}
 @media (min-width: 900px) {
-  .gap-row {
+  .gap-parts .gap-row {
+    display: grid;
     grid-template-columns: 8rem minmax(0, 1fr) 6.5rem;
     grid-template-areas: 'name track value';
   }
