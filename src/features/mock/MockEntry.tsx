@@ -209,10 +209,11 @@ export function MockEntry() {
               ))}
             </div>
             <div className="row">
-              <button type="button" className={btn.secondary} disabled={current <= 1} onClick={() => setCurrent(current - 1)}>
+              {/* Not `disabled` on the first and last item, which would drop the focus as she gets there. */}
+              <button type="button" className={btn.secondary} aria-disabled={current <= 1} onClick={() => setCurrent(Math.max(1, current - 1))}>
                 Back
               </button>
-              <button type="button" className={btn.secondary} disabled={current >= total} onClick={() => setCurrent(current + 1)}>
+              <button type="button" className={btn.secondary} aria-disabled={current >= total} onClick={() => setCurrent(Math.min(total, current + 1))}>
                 Skip
               </button>
               {settings.shortcuts && <span className="caption kbd-hint">

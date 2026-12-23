@@ -117,8 +117,12 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
     if (found[field]) setErrors((all) => ({ ...all, [field]: found[field] }));
   };
 
-  /** Runs one account call: one at a time, with its error shown on its field, or for the whole form. */
+  /**
+   * Runs one account call: one at a time, with its error shown on its field, or for the whole form. Its button is
+   * `aria-disabled` meanwhile, not `disabled`, which would drop the focus.
+   */
   const run = async (kind: Busy, call: (a: Awaited<ReturnType<typeof auth>>) => Promise<Outcome>, done: (r: Outcome) => void) => {
+    if (busy) return;
     setBusy(kind);
     setErrors({});
     try {
@@ -195,7 +199,6 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
               type="button"
               className={btn.primary}
               aria-busy={busy === 'sync'}
-              // Not `disabled`, which would drop the focus.
               aria-disabled={!!busy}
               onClick={async () => {
                 if (busy) return;
@@ -313,10 +316,10 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
                   <button
                     type="button"
                     className="kn-text-button"
-                    disabled={!!busy}
+                    aria-disabled={!!busy}
                     aria-busy={busy === 'reset'}
                     onClick={() => {
-                      if (show(checkAccountFields({ email }))) return;
+                      if (busy || show(checkAccountFields({ email }))) return;
                       run('reset', (a) => a.requestReset(email), () => (setCode(''), setPassword(''), setStep('reset')));
                     }}
                   >
@@ -365,7 +368,7 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
             </p>
           )}
 
-          <button type="submit" className={btn.primary} disabled={!!busy} aria-busy={busy === 'submit'}>
+          <button type="submit" className={btn.primary} aria-disabled={!!busy} aria-busy={busy === 'submit'}>
             {step === 'form' ? (mode === 'up' ? 'Create account' : 'Sign in') : step === 'confirm' ? 'Confirm' : 'Save password'}
           </button>
           {step !== 'form' && (
@@ -374,7 +377,7 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
               <button
                 type="button"
                 className={btn.quiet}
-                disabled={!!busy}
+                aria-disabled={!!busy}
                 aria-busy={busy === 'resend'}
                 onClick={() => run('resend', (a) => a.resendCode(email), () => announce('New code sent'))}
               >

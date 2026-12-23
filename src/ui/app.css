@@ -715,6 +715,10 @@ td.num {
   background: var(--accent-soft);
   color: var(--accent-soft-ink);
 }
+/* A button that is off for a moment but keeps the focus: like a disabled one, it does not light up under the mouse. */
+.kn-btn[aria-disabled='true'] {
+  pointer-events: none;
+}
 .kn-btn[aria-busy='true']::before {
   content: '';
   width: 1em;

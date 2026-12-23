@@ -6,6 +6,7 @@ import { PARTS, PASSING_AVERAGE, partsFor } from '../../domain/let-config';
 import { pct, usualPace, weakestSubjects, weekOf, weeklyScores } from '../../domain/scoring';
 import { useStats } from './useStats';
 import { btn } from '../../ui/btn';
+import { focusHeading } from '../../ui/focus';
 import { scoreTone } from '../../ui/Gauge';
 import { IconTile } from '../../ui/IconTile';
 import { Empty } from '../../ui/Empty';
@@ -52,7 +53,13 @@ export function Progress() {
           <Link className={btn.primary} to="/quizzes">
             Take a quiz
           </Link>
-          <AsyncButton className={btn.secondary} onClick={async () => announce(`Added ${await loadDemoData()} sample answers`)}>
+          <AsyncButton
+            className={btn.secondary}
+            onClick={async () => {
+              announce(`Added ${await loadDemoData()} sample answers`);
+              focusHeading(); // the button goes away
+            }}
+          >
             Add sample answers
           </AsyncButton>
         </Empty>

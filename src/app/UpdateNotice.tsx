@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { btn } from '../ui/btn';
+import { focusHeading } from '../ui/focus';
 import { answering } from './nav';
 
 /** How often an app left open (a phone keeps it in the background for days) asks whether a new version is out. */
@@ -60,6 +61,7 @@ export function UpdateNotice() {
   }, [now, snoozedUntil]);
 
   const later = () => {
+    focusHeading(); // the button goes away with the notice
     const until = Date.now() + SNOOZE_MS;
     try {
       localStorage.setItem(SNOOZE_KEY, String(until));

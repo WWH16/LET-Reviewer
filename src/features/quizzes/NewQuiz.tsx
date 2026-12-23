@@ -518,10 +518,10 @@ export function NewQuiz() {
         )}
 
         <div className="row">
-          <button type="button" className={btn.primary} disabled={!!busy} aria-busy={busy === 'take'} onClick={() => save(true)}>
+          <button type="button" className={btn.primary} aria-disabled={!!busy} aria-busy={busy === 'take'} onClick={() => save(true)}>
             Save and take it
           </button>
-          <button type="button" className={btn.secondary} disabled={!!busy} aria-busy={busy === 'only'} onClick={() => save(false)}>
+          <button type="button" className={btn.secondary} aria-disabled={!!busy} aria-busy={busy === 'only'} onClick={() => save(false)}>
             Save only
           </button>
           {cancel}

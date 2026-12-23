@@ -145,13 +145,14 @@ export function AttemptHistory({
         )}
       </div>
       <nav className="spread" aria-label="Pages">
-        <button type="button" className={btn.quiet} disabled={at === 0} onClick={() => setPage(at - 1)}>
+        {/* Not `disabled` on the first and last page, which would drop the focus as she gets there. */}
+        <button type="button" className={btn.quiet} aria-disabled={at === 0} onClick={() => setPage(Math.max(0, at - 1))}>
           Previous
         </button>
         <span className="caption" aria-live="polite">
           Page {at + 1} of {pages}
         </span>
-        <button type="button" className={btn.quiet} disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>
+        <button type="button" className={btn.quiet} aria-disabled={at >= pages - 1} onClick={() => setPage(Math.min(pages - 1, at + 1))}>
           Next
         </button>
       </nav>

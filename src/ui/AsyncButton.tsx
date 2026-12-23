@@ -28,10 +28,11 @@ export function dropWhileRunning<A extends unknown[]>(work: (...args: A) => unkn
 
 /**
  * A button whose press starts work that takes a moment: saving, loading, removing, erasing. A second press
- * while the work runs does nothing, so nothing is added or removed twice. Work slower than a blink also disables
- * the button and shows the spinner (`aria-busy`); quick work is done before either shows.
+ * while the work runs does nothing, so nothing is added or removed twice. Work slower than a blink also shows the
+ * button as off, with the spinner (`aria-busy`); quick work is done before either shows. Off is `aria-disabled` here,
+ * never `disabled`, which would drop a keyboard's place on the page.
  */
-export function AsyncButton({ onClick, disabled, ...rest }: Props) {
+export function AsyncButton({ onClick, ...rest }: Props) {
   const [running, setRunning] = useState(false);
   const [slow, setSlow] = useState(false);
   const latest = useRef(onClick);
@@ -47,5 +48,5 @@ export function AsyncButton({ onClick, disabled, ...rest }: Props) {
     return () => clearTimeout(timer);
   }, [running]);
 
-  return <button type="button" {...rest} disabled={disabled || slow} aria-busy={slow || undefined} onClick={press} />;
+  return <button type="button" {...rest} aria-disabled={slow || undefined} aria-busy={slow || undefined} onClick={press} />;
 }

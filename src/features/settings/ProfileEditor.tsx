@@ -135,7 +135,14 @@ export function ProfileEditor({ s, avatarOnly }: { s: Settings; avatarOnly?: boo
             Shuffle
           </button>
           {Object.keys(s.avatarParts).length > 0 && (
-            <button type="button" className={btn.quiet} onClick={() => replaceFace({}, 'Avatar reset to the starting face')}>
+            <button
+              type="button"
+              className={btn.quiet}
+              onClick={(e) => {
+                (e.currentTarget.previousElementSibling as HTMLElement).focus(); // to Shuffle: this button goes away
+                replaceFace({}, 'Avatar reset to the starting face');
+              }}
+            >
               Back to default
             </button>
           )}
