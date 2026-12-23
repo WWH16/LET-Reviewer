@@ -34,12 +34,13 @@ export function AnswerReview({ items, idPrefix, blankLabel, beside }: { items: R
   const label = (x: ReviewItem) =>
     `Item ${x.n}, ${status(x) === 'blank' ? blankLabel.toLowerCase() : status(x) === 'right' ? 'correct' : 'wrong'}${x.flagged ? ', flagged' : ''}`;
 
-  // A square for an item the filter hides shows every item first, then moves to it.
+  // A square for an item the filter hides shows every item first, then moves to it. At once, not smoothly: an item far
+  // off has a guessed height until it comes near, so a smooth scroll stops at the wrong one.
   const jump = (x: ReviewItem) => {
     if (!shows(x)) setFilter('all');
     requestAnimationFrame(() => {
       const h = document.getElementById(`${idPrefix}-h-${x.n}`);
-      h?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      h?.scrollIntoView({ block: 'start' });
       h?.focus({ preventScroll: true });
     });
   };
