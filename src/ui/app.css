@@ -1247,6 +1247,11 @@ kbd {
   content-visibility: auto;
   contain-intrinsic-size: auto 20rem;
 }
+/* The last ones are laid out from the start. The Tab key scrolls to the button after the list at once, so if they grew
+   only then, they would push it below the screen. Twelve fill the tallest screen. */
+.result-item:nth-last-child(-n + 12) {
+  content-visibility: visible;
+}
 .result-item > h3 {
   scroll-margin-top: 1rem;
   color: var(--ink-muted);
