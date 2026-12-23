@@ -75,6 +75,7 @@ describe('checkBackup', () => {
         paper: form === 'printed' ? { size: 'a4', columns: 2, large: false, answerKey: true } : null,
         settings: DEFAULT_SETTINGS,
         labels: [],
+        timeLimitMin: 20,
       });
     const taken = { ...make('digital'), answers: { '1': 'B' as const }, answeredAt: { '1': 4000 }, flags: [1] };
     expect(checkBackup({ ...ok, mockExams: [taken, make('printed')], settings: DEFAULT_SETTINGS }).ok).toBe(true);

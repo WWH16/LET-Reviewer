@@ -4,7 +4,7 @@ import { Page } from '../../ui/Page';
 import { AnswerReview } from '../../ui/AnswerReview';
 import { useExam, useExams, useQuestionMap, useSettings } from '../../db/hooks';
 import { formatClock } from '../../domain/dates';
-import { PARTS, PASSING_AVERAGE } from '../../domain/let-config';
+import { PARTS, PASSING_AVERAGE, retakeLimit } from '../../domain/let-config';
 import { examItem, examPace, examScore } from '../../domain/scoring';
 import { counts } from '../../domain/quiz';
 import { subjectsOf } from '../../domain/subjects';
@@ -118,6 +118,7 @@ export function MockResults() {
       paper: exam.paper,
       settings,
       labels: exams.map((e) => e.label),
+      timeLimitMin: retakeLimit(exam.timeLimitMin, ids.length, exam.itemIds.length),
     });
     await saveExam(next);
     navigate(examLink(next));

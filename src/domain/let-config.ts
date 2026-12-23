@@ -32,3 +32,7 @@ export function timeLimit(area: Area, timer: TimerSetting, n: number): number | 
   const base = (PARTS[area].minutes * n) / PARTS[area].items;
   return Math.round(base * (timer === 'real' ? 1 : Number(timer)));
 }
+
+/** Minutes to take n items of an exam again that had `of`: the same time per item, and no timer where it had none. */
+export const retakeLimit = (limitMin: number | null, n: number, of: number): number | null =>
+  limitMin === null ? null : Math.max(1, Math.round((limitMin * n) / of));

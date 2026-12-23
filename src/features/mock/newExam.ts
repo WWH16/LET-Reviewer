@@ -1,7 +1,6 @@
 import { nowIso, uuid } from '../../db/repo';
 import { choiceOrder } from '../../domain/choices';
 import { examLabel } from '../../domain/ids';
-import { timeLimit } from '../../domain/let-config';
 import type { Area, MockExam, Question, Settings } from '../../domain/types';
 
 /** How an exam is taken, in words. */
@@ -17,10 +16,9 @@ export function newExam(o: {
   paper: MockExam['paper'];
   settings: Settings;
   labels: readonly string[];
-  /** Minutes set for this mock (null: no timer). Absent: the LET's own time for its length. */
-  timeLimitMin?: number | null;
+  /** Minutes set for this mock. Null: no timer. */
+  timeLimitMin: number | null;
 }): MockExam {
-  const n = o.itemIds.length;
   const now = nowIso();
   return {
     id: uuid(),
@@ -30,7 +28,7 @@ export function newExam(o: {
     itemIds: o.itemIds,
     orders: o.itemIds.map((id) => choiceOrder(o.qmap.get(id)!)),
     subjects: o.subjects,
-    timeLimitMin: o.timeLimitMin !== undefined ? o.timeLimitMin : timeLimit(o.part, 'real', n),
+    timeLimitMin: o.timeLimitMin,
     paper: o.form === 'printed' ? o.paper : null,
     answers: {},
     answeredAt: {},

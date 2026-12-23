@@ -5,6 +5,7 @@ import { parsePasted, previewImport, previewQuiz, validateItem } from './validat
 import { examLabel } from './ids';
 import { dayKey, streak, studyDays, timeWarning } from './dates';
 import { drawMock, quotas } from './examDraw';
+import { retakeLimit } from './let-config';
 import { examPace, lastResults, missCounts, pastTakes, recentByArea, recentPartScores, subjectScores, tallyBy, usualPace, weakestSubjects, weeklyScores } from './scoring';
 import type { Attempt, MockExam, Question } from './types';
 import sample from './sample-questions.json';
@@ -205,6 +206,20 @@ describe('exam draw', () => {
     const group = pool.filter((x) => x.subarea === sub);
     const used = new Set(group.slice(0, 15).map((x) => x.id));
     expect(drawMock(pool, [sub], 5, used).every((id) => !used.has(id))).toBe(true);
+  });
+});
+
+describe('retakeLimit', () => {
+  it('keeps an exam without a timer free of one', () => {
+    expect(retakeLimit(null, 28, 50)).toBeNull();
+  });
+  it('gives the same time per item as the exam had', () => {
+    expect(retakeLimit(90, 50, 50)).toBe(90);
+    expect(retakeLimit(90, 28, 50)).toBe(50);
+    expect(retakeLimit(40, 28, 50)).toBe(22);
+  });
+  it('is never under a minute, which would be over as it starts', () => {
+    expect(retakeLimit(5, 1, 150)).toBe(1);
   });
 });
 
