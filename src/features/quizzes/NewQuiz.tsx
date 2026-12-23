@@ -41,13 +41,14 @@ export function NewQuiz() {
   const settings = useSettings();
   const qmap = useQuestionMap();
   const [params] = useSearchParams();
-  // A link to a subject's new quiz (from Mock setup or a subject) starts there; otherwise her draft comes back.
-  const [last] = useState(() => (params.get('sub') ? null : readDraft<QuizDraft>(DRAFT)));
+  /** The subject of the link she came by, from a subject, a past quiz or Mock exams. A draft comes back first; Start over goes there. */
+  const linked = params.get('sub');
+  const [last] = useState(() => readDraft<QuizDraft>(DRAFT));
   const [restored, setRestored] = useState(!!last && !!(last.topic || last.text));
   // Linked picks: the part, then a subject in it.
   // Her lists start empty, so each pick can also name a new one here.
   const [pickedArea, setArea] = useState<Area | null>(last?.area ?? null);
-  const [subPick, setSubPick] = useState(() => params.get('sub') ?? last?.sub ?? '');
+  const [subPick, setSubPick] = useState(last?.sub ?? linked ?? '');
   // Adding a subject happens in place of the Subject list: its name, then Add. Cancel keeps the subject she had.
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState('');
@@ -74,16 +75,19 @@ export function NewQuiz() {
   // Typed work is what a refresh or a wrong tap could lose: a topic or a pasted reply.
   const dirty = !!topic.trim() || !!text.trim();
   const guard = useLeaveGuard(dirty, 'New quiz');
-  useEffect(() => {
-    if (dirty) writeDraft(DRAFT, { area: pickedArea, sub: subPick, n: nText, topic, fromFile, text } satisfies QuizDraft);
-    else clearDraft(DRAFT);
-  }, [dirty, pickedArea, subPick, nText, topic, fromFile, text]);
 
   const parts = settings ? partsFor(settings.level) : [];
-  const area = pickedArea ?? (parts.find((a) => a === params.get('area')) || parts[0]);
+  const area = parts.find((a) => a === pickedArea) ?? parts.find((a) => a === params.get('area')) ?? parts[0];
   const subs = area && settings && qmap ? subjectsOf(area, settings.subjects, qmap.values()) : [];
   const sub = subs.find((s) => s.id === subPick) ?? subs[0] ?? null;
   const subjectName = sub?.name ?? '';
+  const subId = sub?.id ?? '';
+  const loaded = !!qmap;
+  // With the part and subject as the screen shows them, picked or not: the draft can come back by another link.
+  useEffect(() => {
+    if (!dirty) clearDraft(DRAFT);
+    else if (area && loaded) writeDraft(DRAFT, { area, sub: subId, n: nText, topic, fromFile, text } satisfies QuizDraft);
+  }, [dirty, loaded, area, subId, nText, topic, fromFile, text]);
   /** A subject was just added: the list has it a moment later, and takes the focus then. */
   const added = useRef(false);
   useEffect(() => {
@@ -161,6 +165,10 @@ export function NewQuiz() {
   };
   const startOver = () => {
     clearDraft(DRAFT);
+    if (linked) {
+      setArea(null);
+      setSubPick(linked);
+    }
     setTopic('');
     setText('');
     setFromFile(false);
