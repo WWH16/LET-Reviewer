@@ -705,6 +705,10 @@ td.num {
   .subject-cards h3 a::after {
     inset: -1.2rem 0 -0.45rem;
   }
+  /* That room can reach the link over the cards, which keeps its own. */
+  .home-body .spread > a {
+    z-index: 1;
+  }
 }
 .kn-btn[aria-pressed='true'] {
   border-color: var(--accent);
@@ -1492,18 +1496,18 @@ kbd {
   align-content: start;
   min-width: 0;
 }
+/* As many subjects on a line as fit, three at most. None is narrower than its button beside its ring. */
+.subject-cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(10.4rem, (100% - 2 * var(--gap-card)) / 3)), 1fr));
+}
 @media (min-width: 375px) {
-  .modes,
-  .subject-cards {
+  .modes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (min-width: 621px) {
   .home-top {
     grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
-  }
-  .subject-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (min-width: 901px) {
@@ -1562,17 +1566,22 @@ kbd {
 .work-row > .kn-progress {
   grid-column: 1 / -1;
 }
-/* A subject: its name and ring on one line, the quiz under them. */
+/* A subject: its name, then the quiz with the ring beside it. The name takes the whole line, so a long word stays in one
+   piece. The card's own width sets the layout, not the window's: a card is as narrow beside Work left as on a phone. */
+.subject-cards > li {
+  container-type: inline-size;
+}
 .subject-cards .tile {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: 1fr auto;
   align-items: start;
   justify-items: start;
-  gap: 0.5rem;
+  gap: 0.5rem 0.25rem;
   padding: 0.8rem;
 }
 .subject-cards h3 {
+  grid-column: 1 / -1;
   font-size: 0.98rem;
   line-height: 1.15;
   overflow-wrap: anywhere;
@@ -1585,33 +1594,48 @@ kbd {
   color: var(--accent-text);
   text-decoration: underline;
 }
+.subject-cards .tile > .gauge {
+  grid-area: 2 / 2;
+  width: 2.4rem;
+}
 .subject-cards .kn-btn {
-  grid-column: 1 / -1;
+  grid-area: 2 / 1;
+  align-self: center;
+  white-space: nowrap;
 }
-/* On a phone the name takes the whole line, so a long word stays in one piece, and the ring joins the button. */
-@media (max-width: 620px) {
-  .subject-cards h3 {
-    grid-column: 1 / -1;
-  }
-  .subject-cards .tile > .gauge {
-    grid-area: 2 / 2;
-    width: 2.4rem;
-  }
-  .subject-cards .kn-btn {
-    grid-area: 2 / 1;
-    align-self: center;
-    white-space: nowrap;
+/* On a wider screen, a card with room for it has the ring beside the name. */
+@media (min-width: 621px) {
+  @container (min-width: 12.9rem) {
+    .subject-cards h3 {
+      grid-column: 1;
+    }
+    .subject-cards .tile > .gauge {
+      grid-area: 1 / 2;
+      width: 2.9rem;
+    }
   }
 }
-/* The smallest phones: one subject a line. */
-@media (max-width: 374px) {
+@container (min-width: 13.2rem) {
+  .subject-cards .tile {
+    column-gap: 0.5rem;
+  }
+}
+/* One subject a line, as on a small phone: all of it side by side. */
+@container (min-width: 19.25rem) {
   .subject-cards .tile {
     grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-rows: auto;
     align-items: center;
   }
-  .subject-cards :is(h3, .tile > .gauge, .kn-btn) {
-    grid-area: auto;
+  .subject-cards h3 {
+    grid-column: 1;
+  }
+  .subject-cards .tile > .gauge {
+    grid-area: 1 / 2;
+    width: 2.4rem;
+  }
+  .subject-cards .kn-btn {
+    grid-area: 1 / 3;
   }
 }
 .list-plain {
