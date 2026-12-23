@@ -8,6 +8,7 @@ import { PARTS, partsFor } from '../../domain/let-config';
 import { searchQuestions } from '../../domain/quiz';
 import { subareaName } from '../../domain/subjects';
 import { btn } from '../../ui/btn';
+import { SavedTextField } from '../../ui/SavedTextField';
 import { count } from '../../domain/words';
 import { subjectStats, useQuizzes } from './useQuizzes';
 import { SubjectPanel } from './SubjectPanel';
@@ -82,16 +83,15 @@ export function Quizzes() {
       }
     >
       <div role="search" className="quiz-search">
-        <input
-          className="kn-input"
+        <SavedTextField
           type="search"
           placeholder="Search all questions"
           aria-label="Search all questions"
           value={query}
-          onChange={(e) =>
+          onSave={(q) =>
             setParams(
               (p) => {
-                if (e.target.value) p.set('q', e.target.value);
+                if (q) p.set('q', q);
                 else p.delete('q');
                 return p;
               },
