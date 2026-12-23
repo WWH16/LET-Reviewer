@@ -195,8 +195,12 @@ export function NewQuiz() {
   const pasteClipboard = async () => {
     setClipError('');
     try {
-      setText(await navigator.clipboard.readText());
+      const pasted = await navigator.clipboard.readText();
+      if (!pasted.trim()) return setClipError('There is no text to paste. In the chat, press Copy first.');
+      setText(pasted);
       setPasteError('');
+      // She may have corrected what was there by hand, and Ctrl+Z in the box does not bring that back.
+      if (text.trim() && text !== pasted) announce('The reply in the box was replaced', () => setText(text));
     } catch {
       setClipError('The browser blocked clipboard access. Long-press the box below and choose Paste.');
     }
