@@ -2367,6 +2367,16 @@ textarea.edit-stem {
 .pass-track i.is-low {
   background: var(--danger);
 }
+/* A progress bar that shows a score, in that score's colour. */
+.kn-progress.is-pass {
+  --accent: var(--success);
+}
+.kn-progress.is-mid {
+  --accent: var(--game-hint-bar);
+}
+.kn-progress.is-low {
+  --accent: var(--danger);
+}
 .pass-line > span {
   position: absolute;
   top: 1.5rem;

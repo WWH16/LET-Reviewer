@@ -199,7 +199,7 @@ export function MockResults() {
                         <strong className={`num ${scoreTone(x.pct)}`}>{Math.round(x.pct)}%</strong>
                       </span>
                     </div>
-                    <div className="kn-progress kn-progress--block">
+                    <div className={`kn-progress kn-progress--block ${scoreTone(x.pct)}`}>
                       <progress value={x.right} max={x.total} aria-hidden="true" />
                     </div>
                   </li>
