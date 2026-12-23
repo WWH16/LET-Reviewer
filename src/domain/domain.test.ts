@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parsePasted, previewImport, previewQuiz, validateItem } from './validate';
 import { examLabel } from './ids';
-import { dayKey, streak, studyDays, timeWarning } from './dates';
+import { dayKey, streak, studyDays, tickMs, timeWarning } from './dates';
 import { drawMock, quotas } from './examDraw';
 import { retakeLimit } from './let-config';
 import { examPace, lastResults, missCounts, pastTakes, recentByArea, recentPartScores, subjectScores, tallyBy, usualPace, weakestSubjects, weeklyScores } from './scoring';
@@ -169,6 +169,18 @@ describe('days and streaks', () => {
     expect(streak(new Set(days), '2026-11-17')).toBe(0);
   });
 
+});
+
+describe('tickMs', () => {
+  it('counts the time since the last tick while the app is on screen', () => {
+    expect(tickMs(1000, true)).toBe(1000);
+  });
+  it('counts nothing while another app is open or the phone is locked', () => {
+    expect(tickMs(1000, false)).toBe(0);
+  });
+  it('does not count the hours in between when the phone wakes and says the app is on screen before the clock ticks', () => {
+    expect(tickMs(3 * 3600_000, true)).toBe(2000);
+  });
 });
 
 describe('timeWarning', () => {

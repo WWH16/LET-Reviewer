@@ -14,7 +14,7 @@ import { counts } from '../../domain/quiz';
 import { choiceOrder, originalKey, shown } from '../../domain/choices';
 import { missCounts } from '../../domain/scoring';
 import { dueForReview, REVIEW_SIZE } from '../../domain/study';
-import { dayKey, timeWarning } from '../../domain/dates';
+import { dayKey, tickMs, timeWarning } from '../../domain/dates';
 import { paceMs } from '../../domain/let-config';
 import { KEYS, type Key, type QuizTake, type TakeResult } from '../../domain/types';
 import { btn } from '../../ui/btn';
@@ -70,11 +70,20 @@ export function Session() {
   // The X asks first once she has answered something, as Duolingo and Pocket Prep do; a stray tap ended it before.
   const [ending, setEnding] = useState(false);
   const [run, setRun] = useState(0);
-  // Timed quiz: the clock runs at the LET's own pace per item, and only while the take is open.
-  const [startedAt, setStartedAt] = useState(0);
-  const [now, setNow] = useState(() => Date.now());
+  // The clock counts only time with the quiz on screen, as a mock exam's does: none while the phone is locked or another
+  // app is open. `spent` is the time so far in ms, and `clock` what the screen shows of it in a timed quiz.
+  const spent = useRef(0);
+  const lastTick = useRef(performance.now());
+  const [clock, setClock] = useState(0);
+  const tick = () => {
+    const now = performance.now();
+    spent.current += tickMs(now - lastTick.current, document.visibilityState === 'visible');
+    lastTick.current = now;
+    return spent.current;
+  };
   const [timeUp, setTimeUp] = useState(false);
-  const shownAt = useRef(Date.now());
+  /** The clock when this question came up. */
+  const shownAt = useRef(0);
   const qHeading = useRef<HTMLHeadingElement>(null);
   const fbHeading = useRef<HTMLHeadingElement>(null);
   const resHeading = useRef<HTMLHeadingElement>(null);
@@ -119,8 +128,10 @@ export function Session() {
       setTake(next);
       setI(Math.min(next.results.length, next.items.length - 1));
       setDone(next.items.length > 0 && next.results.length >= next.items.length);
-      setStartedAt(Date.now() - next.spentMs);
-      setNow(Date.now());
+      spent.current = next.spentMs;
+      lastTick.current = performance.now();
+      shownAt.current = next.spentMs;
+      setClock(next.spentMs);
       // The URL names the take, so a reload continues it instead of starting over.
       if (params.get('take') !== next.id)
         setParams(
@@ -139,11 +150,19 @@ export function Session() {
   /** Right and wrong wait for the results: no verdict and no running score on the way. */
   const atEnd = !!settings?.answersAtEnd;
   const limitMs = !timed || !items || !qmap ? 0 : (take?.limitMs ?? items.reduce((s, id) => s + paceMs(qmap.get(id)!.area), 0));
-  const leftMs = limitMs - (now - startedAt);
+  const leftMs = limitMs - clock;
   useEffect(() => {
-    if (!timed || !items?.length || done) return;
-    const t = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(t);
+    if (!items?.length || done) return;
+    const onTick = () => {
+      const ms = tick();
+      if (timed) setClock(ms);
+    };
+    const t = window.setInterval(onTick, 1000);
+    document.addEventListener('visibilitychange', onTick);
+    return () => {
+      window.clearInterval(t);
+      document.removeEventListener('visibilitychange', onTick);
+    };
   }, [timed, items, done]);
   useEffect(() => {
     if (timed && items?.length && !done && leftMs <= 0) {
@@ -153,7 +172,7 @@ export function Session() {
   }, [timed, items, done, leftMs]);
 
   useEffect(() => {
-    shownAt.current = Date.now();
+    shownAt.current = tick();
     if (i > 0) qHeading.current?.focus();
   }, [i]);
 
@@ -301,7 +320,7 @@ export function Session() {
       document.querySelector<HTMLInputElement>(`input[name="q-${q.id}"]`)?.focus();
       return;
     }
-    const saved = { ...take, results: [...results, { id: q.id, chosen, correct: chosen === q.answer }], spentMs: Date.now() - startedAt };
+    const saved = { ...take, results: [...results, { id: q.id, chosen, correct: chosen === q.answer }], spentMs: Math.round(tick()) };
     saving.current = true;
     setNotSaved('');
     try {
@@ -310,7 +329,7 @@ export function Session() {
         {
           questionId: q.id,
           chosen: originalKey(orders.get(q.id), chosen),
-          ms: Date.now() - shownAt.current,
+          ms: Math.round(spent.current - shownAt.current),
           mode: mixed ? 'review' : 'quiz',
           ...(!mixed && { takeId: take.id }),
         },

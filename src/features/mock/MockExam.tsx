@@ -9,7 +9,7 @@ import { Dialog } from '../../ui/Dialog';
 import { Icon } from '../../ui/Icon';
 import { useExam, useExamQuestions, useSettings } from '../../db/hooks';
 import { answerExam, gradeExam, saveSettings, toggleExamFlag, updateExam } from '../../db/repo';
-import { formatClock, TIME_MARKS } from '../../domain/dates';
+import { formatClock, tickMs, TIME_MARKS } from '../../domain/dates';
 import { PARTS } from '../../domain/let-config';
 import { KEYS, type Key, type MockExam as Exam, type Question } from '../../domain/types';
 import { btn } from '../../ui/btn';
@@ -46,7 +46,7 @@ function Clock({
     let last = performance.now();
     const tick = () => {
       const now = performance.now();
-      if (document.visibilityState === 'visible') elapsed.current += now - last;
+      elapsed.current += tickMs(now - last, document.visibilityState === 'visible');
       last = now;
       setMs(elapsed.current);
       if (limit === null) return;

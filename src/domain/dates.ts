@@ -66,6 +66,11 @@ export function formatClock(ms: number): string {
   return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
 }
 
+/** The quiz and exam clocks tick every second, so a longer step was not time at work: the phone slept, or the browser stopped the page. */
+const LONGEST_TICK = 2000;
+/** How much of the time since a clock's last tick counts: only time with the app on screen. */
+export const tickMs = (ms: number, onScreen: boolean) => (onScreen ? Math.min(ms, LONGEST_TICK) : 0);
+
 /** The minutes left at which a timed quiz or mock exam says so, for a screen reader. */
 export const TIME_MARKS = [30, 10, 5, 1];
 /** The last mark the time left went past, as in "5 minutes remaining". A mark as long as the whole time says nothing. */
