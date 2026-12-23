@@ -34,8 +34,8 @@ const mmss = (ms: number) => {
 
 /**
  * One take of a quiz. The take is saved with each answer, so leaving midway keeps her place: Unfinished lists it
- * and Continue (`&take=`) picks up at the next unanswered question. Finishing or ending the take clears it. A look
- * that answers nothing leaves nothing behind.
+ * and Continue (`&take=`) picks up at the next unanswered question. Finishing or ending the take clears it, and its
+ * address then leads to its results. A look that answers nothing leaves nothing behind.
  * With Check at the end on, right and wrong wait for the results, as in the LET. It is one setting for every quiz, review and
  * practice, chosen on the first question, the quiz page or Settings, and changed any time with the closed eye at the top.
  *
@@ -92,7 +92,11 @@ export function Session() {
   useEffect(() => {
     if (!qmap || take) return;
     (async () => {
-      const saved = mixed ? undefined : (await getTakes()).find((t) => t.id === params.get('take') && t.quizId === quizId);
+      const takeId = params.get('take');
+      const saved = mixed ? undefined : (await getTakes()).find((t) => t.id === takeId && t.quizId === quizId);
+      // Back, or a reload, after the take has ended: its results, not the quiz again. Retake (`run`) goes on with a new one.
+      if (takeId && !saved && !mixed && !run && (await db.attempts.filter((a) => a.takeId === takeId).first()))
+        return navigate(`/quizzes/results/${encodeURIComponent(takeId)}`, { replace: true });
       const live = saved?.items.filter((id) => qmap.get(id) && counts(qmap.get(id)!));
       let next: QuizTake;
       if (saved && live?.length) next = { ...saved, items: live, results: saved.results.filter((r) => live.includes(r.id)) };
@@ -133,7 +137,7 @@ export function Session() {
       shownAt.current = next.spentMs;
       setClock(next.spentMs);
       // The URL names the take, so a reload continues it instead of starting over.
-      if (params.get('take') !== next.id)
+      if (takeId !== next.id)
         setParams(
           (p) => {
             p.set('take', next.id);
@@ -142,7 +146,7 @@ export function Session() {
           { replace: true },
         );
     })();
-  }, [qmap, take, quizId, review, mixed, params, setParams, run]);
+  }, [qmap, take, quizId, review, mixed, params, setParams, run, navigate]);
 
   const items = take?.items ?? null;
   const results: TakeResult[] = take?.results ?? [];
