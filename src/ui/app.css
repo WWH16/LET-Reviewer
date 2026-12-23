@@ -2050,12 +2050,14 @@ kbd {
 }
 /* Check answer and Next question keep one place, as in Duolingo, Khan Academy and Pocket Prep: the foot of the
    question, on the right, pinned to the bottom of the screen when the question is longer than it. The verdict opens
-   beside the button, so the button stays where it was; on phones it opens above a full-width button, by the thumb. */
+   beside the button, so the button stays where it was; on phones it opens above a full-width button, by the thumb.
+   A long explanation scrolls in its own box, so it never pushes the button out of sight. */
 .quiz-actions {
   position: sticky;
   bottom: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
   align-items: start;
   gap: 0.8em 1.2em;
   max-height: 60dvh;
@@ -2073,6 +2075,20 @@ kbd {
 .quiz-actions > * {
   grid-row: 1;
 }
+.quiz-actions > .kn-game-feedback {
+  --fill: var(--game-retry);
+  align-self: stretch;
+  overflow-y: auto;
+  /* A shadow at its lower edge while there is more to read. The first layer moves with the text and covers it at the end. */
+  background-image: linear-gradient(var(--fill), var(--fill)), linear-gradient(transparent, color-mix(in srgb, var(--fill), #000 30%));
+  background-position: bottom;
+  background-repeat: no-repeat;
+  background-size: 100% 1.5rem, 100% 0.9rem;
+  background-attachment: local, scroll;
+}
+.quiz-actions > .kn-game-feedback[data-outcome='correct'] {
+  --fill: var(--game-correct);
+}
 .quiz-actions > .kn-game-actions {
   grid-column: 2;
 }
@@ -2084,12 +2100,12 @@ kbd {
     scroll-padding-bottom: calc(7.5rem + var(--safe-bottom));
   }
   .quiz-actions {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
   }
-  .quiz-actions > *,
-  .quiz-actions > .kn-game-actions {
-    grid-row: auto;
-    grid-column: auto;
+  .quiz-actions > .kn-error {
+    align-self: auto;
   }
   .kn-game-actions > .kn-btn--primary {
     flex: 1 1 100%;
