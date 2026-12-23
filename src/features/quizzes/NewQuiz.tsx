@@ -15,7 +15,7 @@ import { PARTS, partsFor } from '../../domain/let-config';
 import { quizPrompt } from '../../domain/prompts';
 import { newQuizId, topicTag } from '../../domain/quiz';
 import { parsePasted, previewQuiz } from '../../domain/validate';
-import type { Area } from '../../domain/types';
+import type { Area, Subject } from '../../domain/types';
 import { count } from '../../domain/words';
 import { btn } from '../../ui/btn';
 import { IconTile } from '../../ui/IconTile';
@@ -80,7 +80,8 @@ export function NewQuiz() {
   const area = parts.find((a) => a === pickedArea) ?? parts.find((a) => a === params.get('area')) ?? parts[0];
   const subs = area && settings && qmap ? subjectsOf(area, settings.subjects, qmap.values()) : [];
   const sub = subs.find((s) => s.id === subPick) ?? subs[0] ?? null;
-  const subjectName = sub?.name ?? '';
+  /** A name being typed counts at once: Copy prompt and Save add it. */
+  const subjectName = adding ? draft.trim() : (sub?.name ?? '');
   const subId = sub?.id ?? '';
   const loaded = !!qmap;
   // With the part and subject as the screen shows them, picked or not: the draft can come back by another link.
@@ -113,25 +114,30 @@ export function NewQuiz() {
     document.getElementById(subs.length ? 'nq-sub' : 'nq-add')?.focus();
   };
   const NEED_NAME = 'Type the subject’s name, or press Cancel.';
-  /** Adds the subject named in the field to this part and picks it. A name she already has picks that one. */
-  const addSubject = async (e: FormEvent) => {
-    e.preventDefault();
+  /** The subject named in the field: a new one, or the one she already has by that name. Null while it has no name, which it says. */
+  const namedSubject = (): Subject | null => {
     const name = draft.trim();
     if (!name) {
       setDraftError(NEED_NAME);
       document.getElementById('nq-new')?.focus();
-      return;
+      return null;
     }
-    const same = subs.find((x) => x.name.toLowerCase() === name.toLowerCase());
-    if (same) setSubPick(same.id);
-    else {
-      const subject = { id: subjectId(name, new Set(subs.map((x) => x.id))), name };
+    return subs.find((x) => x.name.toLowerCase() === name.toLowerCase()) ?? { id: subjectId(name, new Set(subs.map((x) => x.id))), name };
+  };
+  /** Picks that subject in place of the field, and adds it to this part first if it is new. */
+  const pickNamed = async (subject: Subject, focusList: boolean) => {
+    if (!subs.includes(subject)) {
       await saveSettings({ subjects: { ...settings.subjects, [area]: [...settings.subjects[area], subject] } });
-      setSubPick(subject.id);
-      announce(`${name} added to ${PARTS[area].name}`);
+      if (focusList) announce(`${subject.name} added to ${PARTS[area].name}`);
     }
-    added.current = true;
+    added.current = focusList;
+    setSubPick(subject.id);
     setAdding(false);
+  };
+  const addSubject = async (e: FormEvent) => {
+    e.preventDefault();
+    const subject = namedSubject();
+    if (subject) await pickNamed(subject, true);
   };
   /** Leaving the name empty says so, unless she is leaving for Add or Cancel beside it. */
   const leftName = (e: FocusEvent<HTMLInputElement>) => {
@@ -140,20 +146,25 @@ export function NewQuiz() {
 
   /**
    * Step 1 must name a subject and, for a topic quiz, its topic. Shows what is missing under its field and moves
-   * there; returns whether all is in.
+   * there; returns the subject once all is in. One typed but not added yet is added here.
    */
-  const stepOneReady = () => {
-    if (!sub) {
-      setSubError(`Add a subject to ${PARTS[area].name} first.`);
-      document.getElementById('nq-add')?.focus();
-      return false;
+  const stepOneReady = (): Subject | null => {
+    const subject = adding ? namedSubject() : sub;
+    if (!subject) {
+      if (!adding) {
+        setSubError(`Add a subject to ${PARTS[area].name} first.`);
+        document.getElementById('nq-add')?.focus();
+      }
+      return null;
     }
+    // Not waited for: the browser lets a press copy only right away.
+    if (adding) pickNamed(subject, false);
     if (!fromFile && !topic.trim()) {
       setTopicError(NEED_TOPIC);
       document.getElementById('nq-topic')?.focus();
-      return false;
+      return null;
     }
-    return true;
+    return subject;
   };
   const STEPS = [
     { id: 'ask', label: '1. Copy the prompt' },
@@ -192,22 +203,23 @@ export function NewQuiz() {
   };
 
   const save = async (start: boolean) => {
-    if (busy || !stepOneReady()) return;
-    if (parsed.kind !== 'questions' || !preview?.ready.length || !sub) {
+    const subject = busy ? null : stepOneReady();
+    if (!subject) return;
+    if (parsed.kind !== 'questions' || !preview?.ready.length) {
       setPasteError(text.trim() ? 'No questions are ready to save. Paste the whole reply from the code block.' : 'Paste Claude’s reply first.');
       document.getElementById('nq-paste')?.focus();
       return;
     }
     setBusy(start ? 'take' : 'only');
     try {
-      const subarea = sub.id;
+      const subarea = subject.id;
       const now = nowIso();
       const id = newQuizId(now);
       const { ready: qs } = previewQuiz(parsed.items, { id, area, subarea }, now);
       const t = topic.trim() || (fromFile ? 'From a file' : '');
       await importQuestions(t ? qs.map((q) => ({ ...q, tags: [topicTag(t)] })) : qs);
       protectStorage(); // first real data: ask the browser not to evict it
-      announce(`${subjectName} quiz saved with ${count(qs.length, 'question')}`);
+      announce(`${subject.name} quiz saved with ${count(qs.length, 'question')}`);
       clearDraft(DRAFT);
       guard.release();
       navigate(start ? `/session?mode=quiz&quiz=${encodeURIComponent(id)}` : `/quizzes/${area}/${subarea}`);
