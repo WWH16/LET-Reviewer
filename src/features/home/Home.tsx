@@ -204,7 +204,7 @@ function WorkLeft({ pending, due }: { pending: UnfinishedItem[]; due: number }) 
                     {due} due for review today{due > REVIEW_SIZE ? `, ${REVIEW_SIZE} at a time` : ''}
                   </p>
                 </div>
-                <Link className={btn.primary} to="/session?mode=review" aria-label={`Review ${Math.min(due, REVIEW_SIZE)} missed questions`}>
+                <Link className={btn.primary} to="/session?mode=review" aria-label={`Review ${count(Math.min(due, REVIEW_SIZE), 'missed question')}`}>
                   Review
                 </Link>
               </li>
