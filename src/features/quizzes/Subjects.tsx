@@ -103,6 +103,7 @@ function NameList({
     setAddError('');
     setDraft('');
     onChange([...items, { id: subjectId(name, new Set(items.map((x) => x.id))), name }]);
+    announce(`${name} added`);
   };
   const remove = (x: Subject, n: number, button: HTMLElement) => {
     if (n > 0) return setError({ row: x.id, text: `${x.name} still has ${n} question${n === 1 ? '' : 's'}. Remove its quizzes first.` });
