@@ -3304,9 +3304,9 @@ form.name-row > .row {
     padding: 2rem;
     border-radius: 0;
     box-shadow: none;
-    break-after: page;
   }
-  .paper .page:last-child {
-    break-after: auto;
+  /* Before each page but the first, not after each: after the last one, it printed a blank sheet. */
+  .paper .page + .page {
+    break-before: page;
   }
 }
