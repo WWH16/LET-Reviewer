@@ -2033,6 +2033,7 @@ kbd {
    centred paragraphs are hard to read. */
 .quiz .kn-game-round > .kn-eyebrow {
   justify-content: center;
+  text-align: center;
   overflow-wrap: anywhere;
 }
 .quiz .stem {
