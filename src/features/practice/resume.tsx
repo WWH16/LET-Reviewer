@@ -46,7 +46,8 @@ export function useUnfinished(): UnfinishedItem[] | undefined {
       {
         key: t.id,
         kind: 'Quiz',
-        name: `${subareaName(z.subarea)}, ${z.name}`,
+        // "Quiz 2: Verb tenses" keeps its number beside it where the name wraps.
+        name: `${subareaName(z.subarea)}, ${z.name.replace(' ', '\u00a0')}`,
         to: `/session?mode=quiz&quiz=${encodeURIComponent(t.quizId)}&take=${t.id}`,
         answered: t.results.length,
         total: t.items.length,
