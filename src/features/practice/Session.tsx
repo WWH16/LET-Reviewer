@@ -164,12 +164,13 @@ export function Session() {
       document.removeEventListener('visibilitychange', onTick);
     };
   }, [timed, items, done]);
+  /** Ends the take when the time runs out. Set by the question on screen. */
+  const outOfTime = useRef(() => {});
   useEffect(() => {
-    if (timed && items?.length && !done && leftMs <= 0) {
-      setTimeUp(true);
-      setDone(true);
-    }
-  }, [timed, items, done, leftMs]);
+    if (!timed || !items?.length || done || timeUp || leftMs > 0) return;
+    setTimeUp(true);
+    outOfTime.current();
+  }, [timed, items, done, timeUp, leftMs]);
 
   useEffect(() => {
     shownAt.current = tick();
@@ -312,36 +313,52 @@ export function Session() {
   const correct = chosen === q.answer;
   const lastMinute = leftMs < 60000;
 
-  const check = async () => {
-    // One answer a question: a second press while it saves, or before the next question shows, saves nothing.
-    if (saving.current || checked || results.some((r) => r.id === q.id)) return;
-    if (!chosen) {
-      setNeedChoice(true);
-      document.querySelector<HTMLInputElement>(`input[name="q-${q.id}"]`)?.focus();
-      return;
-    }
-    const saved = { ...take, results: [...results, { id: q.id, chosen, correct: chosen === q.answer }], spentMs: Math.round(tick()) };
+  /** One answer a question: none while one saves, or before the next question shows. */
+  const answered = () => saving.current || results.some((r) => r.id === q.id);
+  /** Saves the choice as the answer to this question. Only one that is kept counts. */
+  const keep = async (choice: Key) => {
+    const saved = { ...take, results: [...results, { id: q.id, chosen: choice, correct: choice === q.answer }], spentMs: Math.round(tick()) };
     saving.current = true;
-    setNotSaved('');
     try {
       // A review's or practice's answers belong to no take, so Past results lists quizzes only.
       await recordAttempt(
         {
           questionId: q.id,
-          chosen: originalKey(orders.get(q.id), chosen),
+          chosen: originalKey(orders.get(q.id), choice),
           ms: Math.round(spent.current - shownAt.current),
           mode: mixed ? 'review' : 'quiz',
           ...(!mixed && { takeId: take.id }),
         },
         mixed ? undefined : saved,
       );
-    } catch (e) {
-      return setNotSaved(saveError(e, 'this answer'));
     } finally {
       saving.current = false;
     }
-    // Only an answer that is kept counts. The verdict is on the choice that was saved, whatever she pressed meanwhile.
     setTake(saved);
+  };
+  // A choice she has picked counts, though there was no time left to press Check.
+  outOfTime.current = async () => {
+    try {
+      if (chosen && !answered()) await keep(chosen);
+    } finally {
+      setDone(true);
+    }
+  };
+
+  const check = async () => {
+    if (checked || answered()) return;
+    if (!chosen) {
+      setNeedChoice(true);
+      document.querySelector<HTMLInputElement>(`input[name="q-${q.id}"]`)?.focus();
+      return;
+    }
+    setNotSaved('');
+    try {
+      await keep(chosen);
+    } catch (e) {
+      return setNotSaved(saveError(e, 'this answer'));
+    }
+    // The verdict is on the choice that was saved, whatever she pressed meanwhile.
     setChosen(chosen);
     // Checked at the end, nothing about this one shows: the next question opens.
     if (atEnd) next();
