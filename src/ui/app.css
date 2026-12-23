@@ -1599,9 +1599,10 @@ kbd {
   color: var(--accent-text);
   text-decoration: underline;
 }
+/* The ring is as large as the card has room for: "100%" touches a small one. */
 .subject-cards .tile > .gauge {
   grid-area: 2 / 2;
-  width: 2.4rem;
+  width: clamp(2.4rem, 100cqi - 8.1rem, 2.9rem);
 }
 .subject-cards .kn-btn {
   grid-area: 2 / 1;
@@ -1616,7 +1617,6 @@ kbd {
     }
     .subject-cards .tile > .gauge {
       grid-area: 1 / 2;
-      width: 2.9rem;
     }
   }
 }
@@ -1637,7 +1637,7 @@ kbd {
   }
   .subject-cards .tile > .gauge {
     grid-area: 1 / 2;
-    width: 2.4rem;
+    width: clamp(2.4rem, 100cqi - 16.85rem, 2.9rem);
   }
   .subject-cards .kn-btn {
     grid-area: 1 / 3;
