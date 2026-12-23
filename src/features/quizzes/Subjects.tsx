@@ -88,6 +88,8 @@ function NameList({
   /** What is wrong with one row, shown under it: a rename that clashes, or a name that cannot go yet. */
   const [error, setError] = useState<{ row: string; text: string } | null>(null);
   const [addError, setAddError] = useState('');
+  /** Spoken, not shown: the new row is in sight, and a message would cover the box she types the next one in. */
+  const [added, setAdded] = useState('');
   const taken = (name: string, except?: string) => items.some((x) => x.id !== except && x.name.toLowerCase() === name.toLowerCase());
   const newId = `${id}-new`;
 
@@ -103,11 +105,12 @@ function NameList({
     setAddError('');
     setDraft('');
     onChange([...items, { id: subjectId(name, new Set(items.map((x) => x.id))), name }]);
-    announce(`${name} added`);
+    setAdded(`${name} added`);
   };
   const remove = (x: Subject, n: number, button: HTMLElement) => {
     if (n > 0) return setError({ row: x.id, text: `${x.name} still has ${n} question${n === 1 ? '' : 's'}. Remove its quizzes first.` });
     setError(null);
+    setAdded('');
     leaveRow(button);
     const at = items.findIndex((y) => y.id === x.id);
     onChange(items.filter((y) => y.id !== x.id));
@@ -193,7 +196,7 @@ function NameList({
             aria-invalid={!!addError}
             aria-describedby={describedBy(newId, addError)}
             value={draft}
-            onChange={(e) => (setDraft(e.target.value), setAddError(''))}
+            onChange={(e) => (setDraft(e.target.value), setAddError(''), setAdded(''))}
             onBlur={() => {
               const name = draft.trim();
               if (name && taken(name)) setAddError(`${name} is already here.`);
@@ -204,6 +207,9 @@ function NameList({
           </button>
         </div>
         <FieldError input={newId} text={addError} />
+        <span className="sr-only" role="status">
+          {added}
+        </span>
       </form>
     </div>
   );
