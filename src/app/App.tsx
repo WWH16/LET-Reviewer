@@ -92,6 +92,9 @@ export function App() {
   if (syncAvailable && sync === undefined) return null;
   if (syncAvailable && !sync?.signedIn) return <SignInScreen />;
 
+  // A first visit, with no service worker yet, waits to know that Welcome comes first: Home would only flash before it.
+  if (!settings && !navigator.serviceWorker?.controller) return null;
+
   // Then, once: name, avatar, level and major, before the app itself. The shell stays out of the way until she is done.
   if (settings && !settings.onboarded) return <Welcome settings={settings} />;
 
