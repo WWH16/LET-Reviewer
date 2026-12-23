@@ -2066,6 +2066,10 @@ kbd {
   border-radius: 0 0 1.1rem 1.1rem;
   background: var(--game-paper);
 }
+/* What takes focus stops above it, focus ring included. */
+:root:has(.quiz-actions) {
+  scroll-padding-bottom: calc(5rem + var(--safe-bottom));
+}
 .quiz-actions > * {
   grid-row: 1;
 }
@@ -2076,6 +2080,9 @@ kbd {
   align-self: center;
 }
 @media (max-width: 700px) {
+  :root:has(.quiz-actions) {
+    scroll-padding-bottom: calc(7.5rem + var(--safe-bottom));
+  }
   .quiz-actions {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2356,6 +2363,10 @@ textarea.edit-stem {
   border-bottom: 1px solid var(--border);
   background: var(--surface-alt);
 }
+/* What takes focus, and an item she jumps to, stops below it. */
+:root:has(.exam-bar) {
+  scroll-padding-top: 5.5rem;
+}
 .exam-bar .kn-btn {
   font-size: 0.85rem;
 }
@@ -2395,7 +2406,6 @@ textarea.edit-stem {
   gap: var(--gap-card);
 }
 .item h2 {
-  scroll-margin-top: 5.5rem;
   color: var(--ink-muted);
   font: 600 0.86rem/1.35 var(--font-mono);
 }
