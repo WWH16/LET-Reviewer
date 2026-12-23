@@ -970,10 +970,13 @@ dialog.command {
   right: max(1rem, env(safe-area-inset-right, 0px));
   bottom: calc(1rem + var(--bar) + var(--safe-bottom));
   z-index: var(--z-toast);
-  width: min(100vw - 2rem, 24rem);
+  /* Its margins and paddings stop at a share of the screen, so large text keeps its words whole. */
+  width: min(100vw - min(2rem, 10vw), 24rem);
 }
 .toast {
   align-items: center;
+  gap: min(0.65rem, 3.25vw);
+  padding-inline: min(1rem, 5vw) min(0.85rem, 4.25vw);
 }
 .toast > .kn-icon {
   margin-top: 0;
