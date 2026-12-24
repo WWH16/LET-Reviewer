@@ -53,11 +53,15 @@ it('lies the same way each time', () => {
   expect(outline(272, 13, 4, 12)).not.toEqual(outline(272, 13, 1, 12));
 });
 
-it('grows frost out of the top right corner, the same way each time', () => {
+it('grows frost in from both edges of the top right corner, the same way each time', () => {
   const { stems, needles } = fern(120, 11);
-  expect(stems.startsWith('M120.0 0.0L')).toBe(true);
   expect(stems + needles).not.toMatch(/NaN|Infinity/);
   expect(fern(120, 11)).toEqual({ stems, needles });
+  // No two stems start in the same place, or they would make a knot there.
+  const starts = [...stems.matchAll(/M(\S+) ([^L]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+  expect(starts.length).toBeGreaterThan(4);
+  expect(starts.every(([x, y]) => x === 120 || y === 0)).toBe(true);
+  expect(starts.every(([x, y], i) => starts.every(([x2, y2], j) => i === j || Math.hypot(x - x2, y - y2) > 6))).toBe(true);
   // Every stem stays inside the square: none reaches back over the edges it grows from.
   const xs = [...stems.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
   expect(xs.every(([x, y]) => x <= 120 && x >= 0 && y >= 0 && y <= 120)).toBe(true);

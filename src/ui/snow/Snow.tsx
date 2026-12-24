@@ -81,9 +81,9 @@ function Drift({ deep, seed, frost }: { deep: number; seed: number; frost: Retur
           <stop offset="0.3" stopColor="var(--frost)" className="frost-far" />
           <stop offset="1" stopColor="var(--frost)" stopOpacity="0" />
         </radialGradient>
-        <path d={`M0 0H${FROST}V${FROST}H0Z`} fill={`url(#frost-${seed})`} fillOpacity="0.2" stroke="none" />
+        <path d={`M0 0H${FROST}V${FROST}H0Z`} fill={`url(#frost-${seed})`} fillOpacity="0.25" stroke="none" />
         <path d={frost.stems} />
-        <path d={frost.needles} strokeWidth="0.55" />
+        <path d={frost.needles} strokeWidth="0.65" />
       </svg>
       <svg ref={ref} className="drift" aria-hidden="true">
         <linearGradient id={`snow-${seed}`} gradientUnits="userSpaceOnUse" x2="0" y1={-deep} y2="5">
@@ -124,7 +124,7 @@ export function Snow({ flakes = 30 }: { flakes?: number }) {
 
 function Snowing({ flakes }: { flakes: number }) {
   const [cards, setCards] = useState<Snowed[]>([]);
-  const [frost] = useState(() => fern(FROST, 11));
+  const [frost] = useState(() => fern(FROST, 5));
   useLayoutEffect(() => {
     const look = () => {
       const next = snowed();

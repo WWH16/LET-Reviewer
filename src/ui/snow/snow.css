@@ -7,8 +7,8 @@
   --snow-shade: #c9d6e5;
   --snow-edge: rgb(98 124 160 / 0.5);
   --snow-cast: rgb(66 92 128 / 0.13);
-  --frost: #a3c0de;
-  --frost-far: 0.35;
+  --frost: #9abbdd;
+  --frost-far: 0.42;
 }
 [data-theme='dark'] {
   --flake: #f3f7fc;

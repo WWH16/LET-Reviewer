@@ -34,7 +34,7 @@ export function outline(w: number, deep: number, seed: number, r: number): strin
   for (let x = start + 12, i = 0; x < end - 12; x += 8 + rand() * 11, i++) {
     // Now and then a mound, and after it a hollow. Under them a drip, then back to the edge.
     if (x - top[top.length - 1][0] > 22 && rand() < 0.5) top.push([x, -deep * ((top.length % 2 ? 0.95 : 0.45) + rand() * 0.15)]);
-    low.push([x, i % 2 ? deep * (0.25 + rand() * 0.5) : 0.5]);
+    low.push([x, i % 2 ? deep * (0.2 + rand() * 0.4) : 0.5]);
   }
   top.push([end, -deep * 0.65]);
   low.push([end, corner + 2]);
@@ -52,39 +52,50 @@ export function seeded(seed: number) {
   };
 }
 
-/** Stems of the frost, and pixels from one pair of needles to the next. */
-const STEMS = 8;
-const GROWTH = 3.4;
+/** Stems of the frost, pixels from one pair of branches on them to the next, and from one pair of needles on those. */
+const STEMS = 5;
+const BRANCH = 7;
+const NEEDLE = 3.5;
+/** Ice crystals branch at 60 degrees. */
+const FORK = Math.PI / 3;
 
 /**
- * Frost, as SVG paths in a square `span` wide, out of its top right corner. Stems fan out over the quarter turn, and
- * needles stand on them at 60 degrees, as ice crystals branch, with shorter ones on those. All get smaller on the way out.
+ * Frost, as SVG paths in a square `span` wide, in its top right corner. As on a window it comes in from both edges: one
+ * stem out of the corner, and others from along each edge, that lean away from it. Each is like an arm of a snowflake:
+ * branches with needles on them, short at both of its ends.
  */
 export function fern(span: number, seed: number): { stems: string; needles: string } {
   const rand = seeded(seed);
-  const p = (x: number, y: number) => at([span - x, y]);
   let stems = '';
   let needles = '';
+  /** A branch, or a needle on one. */
+  const line = ([x, y]: Point, a: number, length: number) => {
+    needles += `M${at([x, y])}L${at([x - Math.cos(a) * length, y + Math.sin(a) * length])}`;
+  };
   for (let s = 0; s < STEMS; s++) {
-    let a = ((s + 0.5) / STEMS) * (Math.PI / 2) + (rand() - 0.5) * 0.12;
-    const bend = (rand() - 0.5) * 0.02;
-    const length = span * (0.55 + rand() * 0.4);
-    let x = 0;
-    let y = 0;
-    stems += `M${p(0, 0)}`;
-    for (let d = GROWTH; d < length; d += GROWTH) {
+    /** -1 for the last one along the top, 0 in the corner, 1 for the last one down the side. */
+    const along = (s / (STEMS - 1)) * 2 - 1;
+    let x = span - Math.max(0, -along) * span * 0.3;
+    let y = Math.max(0, along) * span * 0.3;
+    /** Its direction: 0 is along the top, a quarter turn is down the side. */
+    let a = (Math.PI / 4) * (1 + along * 0.72) + (rand() - 0.5) * 0.1;
+    // Long ones between short ones.
+    const length = span * (s % 2 ? 0.95 : 0.66) * (0.85 + rand() * 0.15) * (1 - Math.abs(along) * 0.3);
+    stems += `M${at([x, y])}`;
+    for (let d = BRANCH; d < length; d += BRANCH) {
       // It bends a little on its way, but never back over an edge.
-      a = Math.min(Math.PI / 2, Math.max(0, a + bend + (rand() - 0.5) * 0.05));
-      x += Math.cos(a) * GROWTH;
-      y += Math.sin(a) * GROWTH;
-      stems += `L${p(x, y)}`;
-      const needle = (1 - d / length) * span * 0.17 * (0.5 + rand() * 0.7);
-      for (const side of [-1, 1]) {
-        const b = a + side * (Math.PI / 3 + (rand() - 0.5) * 0.14);
-        needles += `M${p(x, y)}L${p(x + Math.cos(b) * needle, y + Math.sin(b) * needle)}`;
-        for (let k = 0.3; needle > 7 && k < 0.9; k += 0.22) {
-          const [nx, ny, short] = [x + Math.cos(b) * needle * k, y + Math.sin(b) * needle * k, needle * 0.32 * (1.1 - k)];
-          needles += `M${p(nx, ny)}L${p(nx + Math.cos(a) * short, ny + Math.sin(a) * short)}`;
+      a = Math.min(Math.PI / 2, Math.max(0, a + along * 0.02 + (rand() - 0.5) * 0.05));
+      x -= Math.cos(a) * BRANCH;
+      y += Math.sin(a) * BRANCH;
+      stems += `L${at([x, y])}`;
+      const branch = Math.min(d * 0.55, (length - d) * 0.42) * (0.75 + rand() * 0.35);
+      for (const b of [a - FORK, a + FORK]) {
+        line([x, y], b, branch);
+        for (let k = NEEDLE; k < branch; k += NEEDLE) {
+          const from: Point = [x - Math.cos(b) * k, y + Math.sin(b) * k];
+          const needle = Math.min(k, branch - k) * 0.5 + 0.6;
+          line(from, b - FORK, needle);
+          line(from, b + FORK, needle);
         }
       }
     }
