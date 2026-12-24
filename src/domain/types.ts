@@ -161,12 +161,12 @@ export const DEFAULT_SETTINGS: Settings = {
 
 /**
  * Her settings after Erase this device: who she is (name, avatar, level and major, all set on the welcome) stays,
- * so she does not go through the welcome again; everything else is back to the defaults. The date of her last
- * change stays too, so the erase is not sent to her account and her other devices keep their settings.
+ * so she does not go through the welcome again; everything else is back to the defaults, and so is the date: the
+ * erase is not sent to her account, and the settings kept there win when she signs in again.
  */
 export function settingsAfterErase(s: Settings): Settings {
-  const { name, avatarBase, avatarParts, level, major, updatedAt } = s;
-  return { ...DEFAULT_SETTINGS, name, avatarBase, avatarParts, level, major, onboarded: true, updatedAt };
+  const { name, avatarBase, avatarParts, level, major } = s;
+  return { ...DEFAULT_SETTINGS, name, avatarBase, avatarParts, level, major, onboarded: true };
 }
 
 /** 2: questions carry `quizId`. Older backups are upgraded on restore. */

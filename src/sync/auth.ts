@@ -8,7 +8,7 @@ import { remote, supabase } from './client';
 import { sessionOver } from './fetch';
 import { runSync } from './run';
 import { dexieStore as store } from './store';
-import { EMPTY_STATE, reasonOf, SIGN_IN_AGAIN } from './trigger';
+import { EMPTY_STATE, PULL_ALL, reasonOf, SIGN_IN_AGAIN } from './trigger';
 
 export type AuthResult = { ok: true } | { ok: false; error: string; field?: Field };
 export type SignInResult = AuthResult | { ok: false; needsCode: true } | { ok: false; otherAccount: true };
@@ -60,7 +60,8 @@ async function finishSignIn(userId: string | undefined, { fresh = false } = {}):
   // An existing account on a device that never synced: pull its settings first, or the welcome flashes until they
   // arrive. A failed pull (offline) goes ahead anyway; the welcome then shows, as it would with no account data.
   else if (!state.lastSyncAt) await runSync(remote, store, userId);
-  await store.setState({ signedIn: true, lastError: null });
+  // A device that synced before gets everything once more, so signing in again after Erase this device brings it all back.
+  await store.setState({ signedIn: true, lastError: null, ...(state.lastSyncAt && PULL_ALL) });
   void syncNow();
   return { ok: true };
 }

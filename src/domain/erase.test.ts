@@ -37,7 +37,7 @@ describe('settingsAfterErase', () => {
     });
   });
 
-  it('keeps the date of her last change, so the erase stays on this device and is not sent to her account', () => {
-    expect(settingsAfterErase(hers).updatedAt).toBe('2026-11-20T00:00:00.000Z');
+  it('is dated as never changed, so it is not sent to her account, and the settings kept there win when she signs in again', () => {
+    expect(settingsAfterErase(hers).updatedAt).toBe(DEFAULT_SETTINGS.updatedAt);
   });
 });

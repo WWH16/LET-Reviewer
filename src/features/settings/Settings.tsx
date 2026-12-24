@@ -321,7 +321,10 @@ export function Settings() {
               <span className="num">{erase.attempts}</span> answer{erase.attempts === 1 ? '' : 's'},
               your mock exams, subjects and settings from this device. It cannot be undone.
             </p>
-            <p>Your name, avatar, level and major stay{sync?.signedIn ? ', and you stay signed in. The copy in your account is not touched' : ''}.</p>
+            <p>
+              Your name, avatar, level and major stay
+              {sync?.signedIn ? ', and you stay signed in. The copy in your account is not touched. To bring it back here, sign out, then sign in again' : ''}.
+            </p>
             <div className="row">
               <button type="button" className={btn.secondary} data-autofocus onClick={() => setErase(null)}>
                 Keep my data

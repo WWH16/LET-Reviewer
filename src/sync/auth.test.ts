@@ -169,6 +169,16 @@ describe('signIn', () => {
     expect(h.pull).toHaveBeenCalled();
   });
 
+  // After Erase this device, signing in again is how she gets her account's copy back.
+  it('brings the whole account to a device that synced before', async () => {
+    h.state = { ...EMPTY_STATE, userId: 'B', lastSyncAt: '2026-11-01T00:00:00.000Z', pulledAt: '2026-11-01T00:00:00.000Z', pulledId: 'x', pushedAt: '2026-11-01T00:00:00.000Z' };
+    asUser('B');
+    await signIn('b@example.test', 'password1');
+    await syncNow();
+    expect(h.pull).toHaveBeenCalledWith({ at: EMPTY_STATE.pulledAt, id: '' }, 1000);
+    expect(h.state.pushedAt > '2026-11-01').toBe(true);
+  });
+
   it('asks before mixing two accounts', async () => {
     h.state = { ...EMPTY_STATE, userId: 'A' };
     asUser('B');

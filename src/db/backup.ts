@@ -189,13 +189,13 @@ export async function restoreBackup(b: Backup) {
  * Erase this device: every quiz and question, answer, mock exam and subject, the settings, and the device-only
  * notes (unfinished quizzes, last backup). Kept: who she is (name, avatar, level and major, see settingsAfterErase)
  * and her sign-in with its sync place, so she lands on an empty Study, signed in, with no welcome and nothing
- * pulled back from her account.
+ * pulled back from her account. Signing in again brings the account's copy back.
  */
 export async function eraseDevice() {
   const before = await getSettings();
   clearAllDrafts();
   await db.transaction('rw', [db.questions, db.attempts, db.mockExams, db.settings, db.meta], async () => {
-    await Promise.all([db.questions.clear(), db.attempts.clear(), db.mockExams.clear(), db.meta.where('key').notEqual('sync').delete()]);
+    await Promise.all([db.questions.clear(), db.attempts.clear(), db.mockExams.clear(), db.settings.clear(), db.meta.where('key').notEqual('sync').delete()]);
     await db.settings.put(settingsAfterErase(before));
   });
 }
