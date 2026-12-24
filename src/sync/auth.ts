@@ -169,6 +169,12 @@ export function syncNow(): Promise<boolean> {
   return (running = sync().finally(() => void (running = null)));
 }
 
+// supabase-js hands out a failed renewal of the session for a minute, so a sync in that minute fails as well, back online or
+// not. It tries again by itself each half minute: once that works, so does a sync.
+supabase.auth.onAuthStateChange((event) => {
+  if (event === 'TOKEN_REFRESHED') store.getState().then((state) => (state.lastError ? syncNow() : false)).catch(() => {});
+});
+
 async function sync(): Promise<boolean> {
   try {
     const state = await store.getState();

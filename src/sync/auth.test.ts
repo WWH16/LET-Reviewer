@@ -19,6 +19,8 @@ const h = vi.hoisted(() => ({
   saveSettings: vi.fn(async (_patch: unknown) => {}),
   changed: vi.fn(async (_since: string) => ({ questions: [], mockExams: [], settings: null, attempts: [] })),
   cleared: 0,
+  /** What supabase-js tells the app about the session. */
+  tell: (_event: string) => {},
 }));
 
 vi.mock('./client', () => ({
@@ -36,6 +38,7 @@ vi.mock('./client', () => ({
       updateUser: h.updateUser,
       resetPasswordForEmail: async () => ({ error: null }),
       signOut: h.signOut,
+      onAuthStateChange: (heard: (event: string) => void) => void (h.tell = heard),
     },
     rpc: h.rpc,
   },
@@ -301,6 +304,22 @@ describe('syncNow', () => {
     expect(await syncNow()).toBe(false);
     expect(h.state.signedIn).toBe(true);
     expect(h.state.lastError).toMatch(/Failed to fetch/);
+  });
+
+  // supabase-js hands out a failed renewal for a minute, also to Sync now. Its own try after that succeeds, and nothing would sync then.
+  it('syncs when the session is renewed after a sync that failed', async () => {
+    h.session = { user: { id: 'A', email: 'a@example.test' } };
+    h.state = { ...EMPTY_STATE, userId: 'A', signedIn: true, lastError: 'Failed to fetch' };
+    h.tell('TOKEN_REFRESHED');
+    await vi.waitFor(() => expect(h.state).toMatchObject({ lastError: null, lastSyncAt: expect.any(String) }));
+  });
+
+  it('does not sync at every renewal, about once an hour', async () => {
+    h.session = { user: { id: 'A', email: 'a@example.test' } };
+    h.state = { ...EMPTY_STATE, userId: 'A', signedIn: true };
+    h.tell('TOKEN_REFRESHED');
+    await new Promise((done) => setTimeout(done, 20));
+    expect(h.pull).not.toHaveBeenCalled();
   });
 
   // Offline with an expired access token, Supabase cannot renew it and returns no session, with a

@@ -91,7 +91,8 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
 
   useEffect(() => {
     if (signedIn) auth().then((a) => a.currentEmail()).then(setSignedInAs);
-  }, [signedIn]);
+    // Read once more after a sync: the session has no email to show while it cannot be renewed.
+  }, [signedIn, sync?.lastSyncAt]);
 
   if (!sync) return null;
 
