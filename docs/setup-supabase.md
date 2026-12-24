@@ -17,7 +17,13 @@ Menu names below are the Supabase dashboard's at the time of writing; if one has
 4. Do the same with `supabase/migrations/20261224000000_guards.sql`. It keeps an older version of a record from replacing a newer one, keeps a device from missing changes when two others send theirs at the same moment, counts a row's real size, and says outright who may read and write the table, which a new Supabase project no longer does by itself. The app works without it, only less safely, and running it again does no harm.
 5. Open **Advisors → Security**. There should be no warning about `public.docs` or `delete_my_account`. An info note that `public.doc_usage` has row-level security on and no policies is expected: only the database itself reads that table.
 
-A project that is running already needs only the files it has not had yet, in the order of their names. Nobody has to stop using the app meanwhile.
+A project that is running already needs only the files it has not had yet, in the order of their names. Nobody has to stop using the app meanwhile. This query says which of the three it has had (`true`):
+
+```sql
+select to_regclass('public.docs') is not null as docs,
+       to_regclass('public.doc_usage') is not null as limits,
+       coalesce(pg_get_functiondef(to_regproc('public.docs_touch')) like '%clock_timestamp%', false) as guards;
+```
 
 ## 3. Sign-in settings
 
@@ -84,7 +90,51 @@ Use two browsers (or one normal window and one private window) so each has its o
 - **Email sender.** Supabase's built-in sender allows only a few emails an hour and is meant for testing. Under **Authentication → Emails → SMTP Settings**, connect your own sender (Resend, Brevo, or any SMTP service).
 - **Host keys.** Add the same two variables to your host's environment settings (on Vercel: Project → Settings → Environment Variables), then redeploy.
 - **Site URL.** Under **Authentication → URL Configuration**, set it to the production address.
-- **Free plan pause.** A free project pauses after about a week with no activity. Data is kept, but sync fails until it is resumed from the dashboard. The app keeps working on each device meanwhile.
+- **Free plan pause.** Supabase pauses a free project after a week of little use, and emails you about a week before it does. The data is kept, and for up to a year you can bring it back with **Resume project** in the dashboard. Until then nobody can sign in or sync. The app stays open and works on every device that is signed in, and syncs by itself once the project is back.
+
+## 7. Keep an eye on it
+
+Nobody writes to you when a device stops syncing, so look now and then.
+
+**Each account:** when it last signed in, when it last stored something, and how much it holds of its 100 MB. Run this in **SQL Editor**:
+
+```sql
+select u.email,
+       u.last_sign_in_at,
+       max(d.updated_at) as last_change,
+       count(d.id) as records,
+       round(coalesce(s.bytes, 0) / 1048576.0, 1) as mb
+from auth.users u
+left join public.docs d on d.user_id = u.id
+left join public.doc_usage s on s.user_id = u.id
+group by u.id, u.email, u.last_sign_in_at, s.bytes
+order by last_change desc nulls last;
+```
+
+**The whole project:** **Reports** charts the size of the database and the traffic. The free plan holds 500 MB and sends 5 GB a month.
+
+**Requests that were refused:** **Logs**, log type **API Gateway**, filter **Status**. That filter takes one status at a time. For all of them at once, open **Explorer**, choose **Run SQL** with **Logs** as the source, and run this. The free plan keeps logs for one day.
+
+```sql
+select timestamp,
+  toInt32OrZero(log_attributes['response.status_code']) as status,
+  log_attributes['request.path'] as path
+from logs
+where source = 'edge_logs'
+  and toInt32OrZero(log_attributes['response.status_code']) >= 400
+order by timestamp desc
+limit 100;
+```
+
+| Status | What it means | What to do |
+|---|---|---|
+| 400 to 403, path `/auth/` | A wrong password or code, or a session that is over | Nothing. The app says so, or asks that person to sign in again |
+| 400, path `/rest/` | A record the database does not take, or an account that is full | Look at that account's MB. What is refused stays on the device, and Account says so |
+| 402, any path | The project is over a limit of its plan | Look at Reports |
+| 429 | Too many requests at once | Nothing, unless it goes on |
+| 540 | The project is paused | Resume it |
+
+**One person says it does not sync:** ask what **Settings → Account** says after "Reason". It is the service's own answer, often with the status in it.
 
 ## What is stored
 

@@ -150,7 +150,7 @@ Open http://localhost:5173. With no further setup, the app runs fully on the dev
 
 Without Supabase keys, the app has no sign-in and keeps everything on the device. When the keys are set, it asks users to sign in first.
 
-1. Create a Supabase project, then run [`supabase/migrations/20261117000000_docs.sql`](supabase/migrations/20261117000000_docs.sql) in its SQL editor.
+1. Create a Supabase project, then run the three files in [`supabase/migrations/`](supabase/migrations/) in its SQL editor, in the order of their names.
 2. Copy `.env.example` to `.env.local` and fill in both values:
 
    | Variable | Where to find it |
