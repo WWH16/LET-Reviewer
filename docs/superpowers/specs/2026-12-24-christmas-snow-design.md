@@ -31,10 +31,11 @@
 - **Frost:** on each card with snow, behind its words: fine needles of ice with twigs, in from both edges of the top right corner and closest together there, with grains, a little haze, and a line of ice on the edge itself. The same, smaller, in the bottom left corner. The needles stop 12px in, inside the card's padding, and the grains are faint, because words lie over them. Blue on cream; white on the dark countdown card and in dark mode.
 - **Snowman:** a ball, a head, a face, a carrot nose, arms, a scarf, and on the seventh day a graduation cap. He stands on the Week streak card, and inside it on a phone. The card says what tomorrow adds.
 - **Greeting:** Home says "Merry Christmas, Ana, LPT" through December, then "Welcome" again.
+- **The mouse:** the owner asked to "make the snow interactive with the mouse slightly". Flakes within 200px of a moving mouse drift out of its way, 44px at most, and float back once it rests. Ten times a second at most, a script reads where the flakes are and gives the near ones a `transform`. A CSS transition makes the way smooth, so nothing runs while the mouse is still. A finger does nothing, because it scrolls. The snow and the frost on the cards do not react.
 - **Hide snow:** an icon button on every screen with snow: in the header and on the sign-in screen beside the theme, and on Welcome at the end of the title's line. It takes away flakes, snow, frost and snowman, and the choice is kept on the device, like the theme.
 - **Reduced motion:** no flakes fall; the snow still lies there. **High contrast:** none of it shows.
 - It is all decoration: hidden from screen readers, and nothing in it takes a click.
 
-**My calls, not the owner's:** the dates, the pages without snow, the button in the header in place of the mockup's place on Home, frost on the snowed cards only, the 90 flakes, and the crystals among the flakes. All were named to the owner or are one line to change.
+**My calls, not the owner's:** the dates, the pages without snow, the button in the header in place of the mockup's place on Home, frost on the snowed cards only, the 90 flakes, the crystals among the flakes, and how far they go for the mouse. All were named to the owner or are one line to change.
 
 **Left to the builder:** the size and strength of the frost on each surface, and how the header keeps one row at 320px with one more button.
