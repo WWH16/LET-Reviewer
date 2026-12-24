@@ -41,8 +41,8 @@ export const getState = () => getMeta<SyncState>('sync', EMPTY_STATE);
 export const setState = (patch: Partial<SyncState>) =>
   db.transaction('rw', db.meta, async () => void (await setMeta('sync', { ...(await getState()), ...patch })));
 
-/** What a failed sync keeps in `lastError`, for Account to show: nobody sees the console of her phone. */
-export const reasonOf = (e: unknown) => (e instanceof Error ? e.message : String(e));
+/** What a failed sync keeps in `lastError`, for Account to show: nobody sees the console of her phone. supabase-js puts the error's name in front. */
+export const reasonOf = (e: unknown) => (e instanceof Error ? e.message : String(e)).replace(/^\w*Error: /, '');
 
 /** Starts a background sync and returns at once. Does nothing signed out or with no project set. Never throws. */
 export function requestSync(): void {

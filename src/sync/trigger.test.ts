@@ -1,5 +1,11 @@
 import { expect, it, vi } from 'vitest';
-import type { SyncState } from './trigger';
+import { reasonOf, type SyncState } from './trigger';
+
+// supabase-js puts the kind of error in front of its message.
+it('gives the reason without the name of the error', () => {
+  expect(reasonOf(new Error('TypeError: Failed to fetch'))).toBe('Failed to fetch');
+  expect(reasonOf(new Error('Service for this project is restricted'))).toBe('Service for this project is restricted');
+});
 
 // A failed sync must leave its reason, or nobody can find out why a device stopped syncing.
 it('keeps the reason when the account code does not load', async () => {

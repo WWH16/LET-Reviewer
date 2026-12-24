@@ -14,7 +14,8 @@ const GIVE_UP_MS = 60_000;
  */
 export const serviceFetch: typeof fetch = async (input, init) => {
   const giveUp = new AbortController();
-  setTimeout(() => giveUp.abort(), GIVE_UP_MS);
+  // The name keeps supabase-js from sending a download again, which it does after any other failure.
+  setTimeout(() => giveUp.abort(new DOMException('The account service did not answer within a minute.', 'AbortError')), GIVE_UP_MS);
   const answer = await fetch(input, { ...init, signal: giveUp.signal });
   if (!answer.ok && !sessionOver(answer.status) && String(input).includes('grant_type=refresh_token')) throw new Error(`The account service answered ${answer.status}.`);
   return answer;

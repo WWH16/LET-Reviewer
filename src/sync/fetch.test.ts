@@ -28,7 +28,7 @@ it('leaves every other answer as it is, so a form can say what is wrong', async 
 it('gives up after a minute without an answer', async () => {
   vi.useFakeTimers();
   vi.stubGlobal('fetch', (_: unknown, init?: RequestInit) => new Promise((_ok, no) => init?.signal?.addEventListener('abort', () => no(init.signal!.reason))));
-  const gaveUp = expect(serviceFetch(`${URL_}/rest/v1/docs`)).rejects.toMatchObject({ name: 'AbortError' });
+  const gaveUp = expect(serviceFetch(`${URL_}/rest/v1/docs`)).rejects.toMatchObject({ name: 'AbortError', message: 'The account service did not answer within a minute.' });
   await vi.advanceTimersByTimeAsync(60_000);
   await gaveUp;
   vi.useRealTimers();
