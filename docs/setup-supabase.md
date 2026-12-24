@@ -13,8 +13,11 @@ Menu names below are the Supabase dashboard's at the time of writing; if one has
 
 1. Open **SQL Editor**, choose **New query**.
 2. Paste the whole of `supabase/migrations/20261117000000_docs.sql` and press **Run**. It should finish with "Success. No rows returned".
-3. Do the same with `supabase/migrations/20261210000000_limits.sql`: it caps a row at 64 KB and an account at 100 MB, so no one account can fill the project. A project set up before December 2026 needs only this step.
-4. Open **Advisors → Security**. There should be no warning about `public.docs` or `delete_my_account`. An info note that `public.doc_usage` has row-level security on and no policies is expected: only the database itself reads that table.
+3. Do the same with `supabase/migrations/20261210000000_limits.sql`: it caps a row at 64 KB and an account at 100 MB, so no one account can fill the project.
+4. Do the same with `supabase/migrations/20261224000000_guards.sql`. It keeps an older version of a record from replacing a newer one, keeps a device from missing changes when two others send theirs at the same moment, counts a row's real size, and says outright who may read and write the table, which a new Supabase project no longer does by itself. The app works without it, only less safely, and running it again does no harm.
+5. Open **Advisors → Security**. There should be no warning about `public.docs` or `delete_my_account`. An info note that `public.doc_usage` has row-level security on and no policies is expected: only the database itself reads that table.
+
+A project that is running already needs only the files it has not had yet, in the order of their names. Nobody has to stop using the app meanwhile.
 
 ## 3. Sign-in settings
 

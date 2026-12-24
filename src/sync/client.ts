@@ -14,7 +14,7 @@ const quoted = (v: string) => `"${v.replace(/[\\"]/g, '\\$&')}"`;
 const COLUMNS = 'collection,id,data,deleted,updated_at';
 export const remote: Remote = {
   async pull(after, limit) {
-    // Rows from one push share an `updated_at` (the transaction's time), so the id breaks the tie.
+    // Rows from one push share an `updated_at` until 20261224000000_guards.sql is run on the project, so the id breaks the tie.
     const { data, error } = await supabase
       .from('docs')
       .select(COLUMNS)
