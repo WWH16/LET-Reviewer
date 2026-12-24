@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { EMPTY_STATE, type SyncState } from './trigger';
+import { EMPTY_STATE, SIGN_IN_AGAIN, type SyncState } from './trigger';
 
 // The Supabase client and the local store are replaced, so these run with no network and no IndexedDB.
 const h = vi.hoisted(() => ({
@@ -198,14 +198,15 @@ describe('syncNow', () => {
     expect(h.pull).toHaveBeenCalledTimes(1);
   });
 
-  it('turns signed out when the server rejects the session', async () => {
+  // Her questions and answers are on this device, so only Sign out closes the app.
+  it('stays open and asks to sign in again when the server ends the session', async () => {
     h.session = { user: { id: 'A', email: 'a@example.test' } };
     h.state = { ...EMPTY_STATE, userId: 'A', signedIn: true };
     h.pull.mockRejectedValue(new Error('JWT expired'));
-    h.getUser.mockResolvedValue({ data: { user: null }, error: { status: 401, code: 'session_not_found' } });
+    h.getUser.mockResolvedValue({ data: { user: null }, error: { status: 403, code: 'session_not_found' } });
     expect(await syncNow()).toBe(false);
-    expect(h.state.signedIn).toBe(false);
-    expect(h.state.lastError).toBeTruthy();
+    expect(h.state).toMatchObject({ signedIn: true, lastError: SIGN_IN_AGAIN });
+    expect(h.signOut).toHaveBeenCalled();
   });
 
   // 402: over quota. 429: too many requests. 540: the project is paused.
@@ -241,10 +242,19 @@ describe('syncNow', () => {
     expect(h.state.lastError).toMatch(/Failed to fetch/);
   });
 
-  it('turns signed out when the session is gone', async () => {
+  it('stays open and asks to sign in again when the session is gone', async () => {
     h.state = { ...EMPTY_STATE, userId: 'A', signedIn: true };
     await syncNow();
-    expect(h.state.signedIn).toBe(false);
+    expect(h.state).toMatchObject({ signedIn: true, lastError: SIGN_IN_AGAIN });
+  });
+
+  // Signing in to the wrong account and closing the app at "This device has another account's data" leaves its session here.
+  it('never syncs with the session of another account', async () => {
+    h.session = { user: { id: 'B', email: 'b@example.test' } };
+    h.state = { ...EMPTY_STATE, userId: 'A', signedIn: true };
+    expect(await syncNow()).toBe(false);
+    expect(h.state).toMatchObject({ userId: 'A', signedIn: true, lastError: SIGN_IN_AGAIN });
+    expect(h.pull).not.toHaveBeenCalled();
   });
 
   it('starts over from the beginning after a restore', async () => {

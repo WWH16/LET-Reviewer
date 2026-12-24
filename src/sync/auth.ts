@@ -8,7 +8,7 @@ import { remote, supabase } from './client';
 import { sessionOver } from './fetch';
 import { runSync } from './run';
 import { dexieStore as store } from './store';
-import { EMPTY_STATE, EPOCH } from './trigger';
+import { EMPTY_STATE, EPOCH, SIGN_IN_AGAIN } from './trigger';
 
 export type AuthResult = { ok: true } | { ok: false; error: string; field?: Field };
 export type SignInResult = AuthResult | { ok: false; needsCode: true } | { ok: false; otherAccount: true };
@@ -116,6 +116,11 @@ export async function replaceDeviceData(): Promise<void> {
   await syncNow();
 }
 
+/** After `otherAccount`: this device's data stays, so the other account's session goes. */
+export async function keepDeviceData(): Promise<void> {
+  await supabase.auth.signOut({ scope: 'local' });
+}
+
 /** Data stays on the device, and so does whose it is, so a different account is noticed later. */
 export async function signOut(): Promise<void> {
   await supabase.auth.signOut({ scope: 'local' });
@@ -158,10 +163,11 @@ export function syncNow(opts: { full?: boolean } = {}): Promise<boolean> {
       if (!state.signedIn) return false;
       const { data, error } = await supabase.auth.getSession();
       const userId = data.session?.user.id;
-      if (!userId) {
-        // Offline after the access token expired (about an hour): Supabase could not renew it, but the session is
-        // still stored. Stay signed in so studying goes on; a sync once the network is back renews it.
-        await store.setState(error && isOffline(error) ? { lastError: error.message } : { signedIn: false });
+      // The session of another account, left from a sign-in she did not finish, is none for this device's data.
+      if (!userId || (state.userId && userId !== state.userId)) {
+        // Offline after the access token expired (about an hour), Supabase could not renew it, but the session is
+        // still stored: a sync once the network is back does.
+        await store.setState({ lastError: error && isOffline(error) ? error.message : SIGN_IN_AGAIN });
         return false;
       }
       if (opts.full) await store.setState({ pulledAt: EPOCH, pulledId: '', pushedAt: EPOCH });
@@ -171,7 +177,7 @@ export function syncNow(opts: { full?: boolean } = {}): Promise<boolean> {
       const check = await supabase.auth.getUser();
       if (check.error && sessionOver(check.error.status)) {
         await supabase.auth.signOut({ scope: 'local' });
-        await store.setState({ signedIn: false });
+        await store.setState({ lastError: SIGN_IN_AGAIN });
       }
     } catch {
       /* a sync never interrupts studying; the next trigger tries again */

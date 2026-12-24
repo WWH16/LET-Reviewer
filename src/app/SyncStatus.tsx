@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useMeta } from '../db/hooks';
 import { btn } from '../ui/btn';
 import { Icon } from '../ui/Icon';
-import { EMPTY_STATE, syncAvailable, type SyncState } from '../sync/trigger';
+import { EMPTY_STATE, SIGN_IN_AGAIN, syncAvailable, type SyncState } from '../sync/trigger';
 
 const subscribe = (changed: () => void) => {
   window.addEventListener('online', changed);
@@ -25,7 +25,11 @@ export function SyncStatus() {
   if (!syncAvailable || !sync?.signedIn) return null;
   const problem = !online || !!sync.lastError;
   // An icon, like the theme toggle beside it, so the header keeps one row; the words are its tooltip and its name.
-  const label = online ? 'Sync failed: open Account to try again' : 'Offline: changes sync when you are back online';
+  const label = !online
+    ? 'Offline: changes sync when you are back online'
+    : sync.lastError === SIGN_IN_AGAIN
+      ? 'Not syncing: open Account to sign in again'
+      : 'Sync failed: open Account to try again';
   return (
     <span role="status" className={problem ? '' : 'sr-only'}>
       {problem && (

@@ -4,7 +4,7 @@ import { useAnnounce } from '../../ui/Status';
 import { useMeta } from '../../db/hooks';
 import { btn } from '../../ui/btn';
 import { Icon } from '../../ui/Icon';
-import { ACCOUNT_FULL, EMPTY_STATE, type SyncState } from '../../sync/trigger';
+import { ACCOUNT_FULL, EMPTY_STATE, SIGN_IN_AGAIN, type SyncState } from '../../sync/trigger';
 import { checkAccountFields, type Field } from '../../domain/account';
 import { AsyncButton } from '../../ui/AsyncButton';
 import { SignOutButton } from './SignOutButton';
@@ -48,7 +48,9 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
   const [deleteError, setDeleteError] = useState('');
   const closeDelete = () => (setDeleting(false), setDeletePassword(''), setDeleteError(''));
   const [signedInAs, setSignedInAs] = useState<string | null>(null);
-  const signedIn = !!sync?.signedIn;
+  /** Her session ended while the app was open to her: the form is back here, and nothing else waits for it. */
+  const again = !!sync?.signedIn && sync.lastError === SIGN_IN_AGAIN;
+  const signedIn = !!sync?.signedIn && !again;
   const heading = useRef<HTMLHeadingElement>(null);
   const title =
     step === 'confirm' ? 'Check your email' : step === 'reset' ? 'Set a new password' : mode === 'up' ? 'Create your account' : 'Sign in to LET Prep';
@@ -170,7 +172,7 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
   const pick = (m: Mode) => (setMode(m), setErrors({}));
   const cancelOther = async () => {
     setOther(false);
-    await (await auth()).signOut();
+    await (await auth()).keepDeviceData();
   };
 
   return (
@@ -244,7 +246,9 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
           {(step !== 'form' || !required) && (
             <p className="muted">
               {step === 'form'
-                ? 'Sign in to keep your questions and answers on all your devices.'
+                ? again
+                  ? 'Your sign-in has ended, so this device has stopped syncing. What is on it is safe here. Sign in again to go on syncing.'
+                  : 'Sign in to keep your questions and answers on all your devices.'
                 : step === 'confirm'
                   ? `Enter the 6-digit code sent to ${email}.`
                   : `Enter the 6-digit code sent to ${email}, and a new password.`}

@@ -8,6 +8,7 @@ export const syncAvailable = !!import.meta.env.VITE_SUPABASE_URL && !!import.met
 export interface SyncState {
   /** The account this device's data belongs to. Kept after sign-out, so a different account is noticed. */
   userId: string | null;
+  /** From signing in to Sign out. A session that ends by itself leaves it on, with SIGN_IN_AGAIN as the error, so she studies on. */
   signedIn: boolean;
   /** Pull cursor: the `updated_at` and id of the last row applied. */
   pulledAt: string;
@@ -21,6 +22,8 @@ export interface SyncState {
 export const EPOCH = '1970-01-01T00:00:00.000Z';
 /** The server's refusal once an account holds 100 MB (supabase/migrations/20261210000000_limits.sql). */
 export const ACCOUNT_FULL = 'This account is full.';
+/** The session is over: a new password elsewhere, or too long unused. Everything on the device stays open; only syncing waits. */
+export const SIGN_IN_AGAIN = 'Sign in again.';
 export const EMPTY_STATE: SyncState = { userId: null, signedIn: false, pulledAt: EPOCH, pulledId: '', pushedAt: EPOCH, lastSyncAt: null, lastError: null };
 
 /**
