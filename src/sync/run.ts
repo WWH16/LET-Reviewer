@@ -2,7 +2,7 @@
 // tested with no network and no IndexedDB. Every write is an upsert by id, so a run that stops halfway
 // is finished by the next one.
 
-import { applyPulled, toPush, versionOf, type LocalIndex, type PushRow, type Records, type Row } from './merge';
+import { applyPulled, fits, nameOf, toPush, versionOf, type LocalIndex, type PushRow, type Records, type Row } from './merge';
 import { EPOCH, PULL_ALL, reasonOf, type SyncState } from './trigger';
 
 export interface Remote {
@@ -28,6 +28,30 @@ export interface Store {
 export const PAGE = 1000;
 export const BATCH = 500;
 
+/** The server refused what a record holds, so sending the same rows again can never help. */
+export class Refused extends Error {}
+/**
+ * The error for a failed push. By Postgres code: 22 is a value it cannot store, 54 one too large or too deep, 23514 one
+ * of our own limits on a row (supabase/migrations/20261210000000_limits.sql). HTTP 413: the batch is too large as a whole.
+ */
+export const refusal = (message: string, code = '', status = 0) => new (/^(22|54)|^23514$/.test(code) || status === 413 ? Refused : Error)(message);
+
+/**
+ * Sends these rows and returns those the server refuses. One refused row fails its whole batch, so halves of it, and
+ * halves of those, find the row, and the rest goes up. Any other failure throws.
+ */
+async function send(remote: Remote, rows: PushRow[]): Promise<PushRow[]> {
+  try {
+    await remote.push(rows);
+    return [];
+  } catch (e) {
+    if (!(e instanceof Refused)) throw e;
+    if (rows.length === 1) return console.warn(`Not saved to the account: ${nameOf(rows[0])}. ${e.message}`), rows;
+    const half = Math.ceil(rows.length / 2);
+    return [...(await send(remote, rows.slice(0, half))), ...(await send(remote, rows.slice(half)))];
+  }
+}
+
 /** Pull then push for `userId`. Never throws: a failure is recorded in `lastError`. True on success. */
 export async function runSync(remote: Remote, store: Store, userId: string, now: () => string = () => new Date().toISOString()): Promise<boolean> {
   try {
@@ -39,7 +63,7 @@ export async function runSync(remote: Remote, store: Store, userId: string, now:
     // Restored records are old by date but may be new to the account, and what came after the backup is only there.
     const restoredAt = await store.restoredAt();
     if (restoredAt && restoredAt !== state.restoredAt) {
-      await store.setState({ ...PULL_ALL, pushedAt: EPOCH, restoredAt });
+      await store.setState({ ...PULL_ALL, pushedAt: EPOCH, restoredAt, refused: [] });
       state = await store.getState();
     }
 
@@ -62,8 +86,16 @@ export async function runSync(remote: Remote, store: Store, userId: string, now:
     // ponytail: each pushed row comes back once on the next pull (the server restamps it) and is dropped as a tie.
     const pushStart = now();
     const rows = toPush(await store.changed(state.pushedAt), state.pushedAt).filter((r) => !pulled.has(versionOf(r)));
-    for (let i = 0; i < rows.length; i += BATCH) await remote.push(rows.slice(i, i + BATCH));
-    await store.setState({ pushedAt: pushStart, lastSyncAt: now(), lastError: null });
+    const refused = rows.filter((r) => !fits(r));
+    const sent = rows.filter(fits);
+    for (let i = 0; i < sent.length; i += BATCH) refused.push(...(await send(remote, sent.slice(i, i + BATCH))));
+    const tried = new Set(rows.map(nameOf));
+    await store.setState({
+      pushedAt: pushStart,
+      lastSyncAt: now(),
+      lastError: null,
+      refused: [...(state.refused ?? []).filter((name) => !tried.has(name)), ...refused.filter((r) => !r.deleted).map(nameOf)],
+    });
     return true;
   } catch (e) {
     await store.setState({ lastError: reasonOf(e) });

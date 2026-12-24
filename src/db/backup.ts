@@ -197,5 +197,7 @@ export async function eraseDevice() {
   await db.transaction('rw', [db.questions, db.attempts, db.mockExams, db.settings, db.meta], async () => {
     await Promise.all([db.questions.clear(), db.attempts.clear(), db.mockExams.clear(), db.settings.clear(), db.meta.where('key').notEqual('sync').delete()]);
     await db.settings.put(settingsAfterErase(before));
+    // The records her account did not take (sync/trigger.ts) are gone with the rest.
+    await db.meta.where('key').equals('sync').modify((m) => void Object.assign(m.value as object, { refused: [] }));
   });
 }

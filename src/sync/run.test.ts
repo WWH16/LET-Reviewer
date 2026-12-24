@@ -1,14 +1,14 @@
-import { describe, expect, it } from 'vitest';
-import { BATCH, PAGE, runSync, type Remote, type Store } from './run';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { BATCH, PAGE, refusal, Refused, runSync, type Remote, type Store } from './run';
 import { EMPTY_STATE, EPOCH, type SyncState } from './trigger';
-import type { LocalIndex, PushRow, Records, Row } from './merge';
+import { MAX_ROW_CHARS, type LocalIndex, type PushRow, type Records, type Row } from './merge';
 import type { Attempt, Question } from '../domain/types';
 
 const q = (id: string, updatedAt: string) => ({ id, updatedAt, deleted: false, stem: id }) as Question;
 const att = (id: string, at: string) => ({ id, at, questionId: 'q', chosen: 'A', ms: 1, mode: 'quick' }) as Attempt;
 const stamp = (n: number) => new Date(Date.UTC(2026, 10, 17) + n * 1000).toISOString();
 
-/** A server in memory: stamps each pushed row with a rising time, as the trigger does. */
+/** A server in memory: stamps each pushed row with a rising time, as the trigger does. It takes no batch with a record named `bad`. */
 function fakeRemote(seed: Row[] = []) {
   const rows = new Map<string, Row>(seed.map((r) => [`${r.collection}/${r.id}`, r]));
   let clock = 100_000;
@@ -24,6 +24,7 @@ function fakeRemote(seed: Row[] = []) {
     },
     async push(batch: PushRow[]) {
       if (failPush-- > 0) throw new Error('network down');
+      if (batch.some((r) => r.id.startsWith('bad'))) throw new Refused('unsupported Unicode escape sequence');
       calls.push.push(batch.length);
       for (const r of batch) rows.set(`${r.collection}/${r.id}`, { ...r, updated_at: stamp(clock++) });
     },
@@ -60,6 +61,22 @@ function fakeStore(initial: Partial<Records> = {}, state: Partial<SyncState> = {
 
 const remoteRow = (id: string, n: number): Row => ({ collection: 'questions', id, data: q(id, stamp(n)), deleted: false, updated_at: stamp(n) });
 const now = () => stamp(500_000);
+beforeEach(() => void vi.spyOn(console, 'warn').mockClear().mockImplementation(() => {}));
+
+// Only a refusal of what a record holds is worth looking for the record. Anything else fails for all of them.
+it.each([
+  ['22P05', 400, true], // a NUL
+  ['22P02', 400, true], // half an emoji
+  ['23514', 400, true], // over 64 KB, or an id over 200 characters
+  ['', 413, true], // the batch as a whole
+  ['P0001', 400, false], // this account is full
+  ['23503', 409, false], // the account is gone
+  ['42501', 401, false],
+  ['57014', 500, false],
+  ['', 0, false], // no network
+])('tells a refused record (%s, %i): %s', (code, status, refused) => {
+  expect(refusal('why', code, status) instanceof Refused).toBe(refused);
+});
 
 describe('runSync', () => {
   it('pulls then pushes and moves both cursors', async () => {
@@ -102,6 +119,25 @@ describe('runSync', () => {
     expect(await runSync(r.remote, s.store, 'A', now)).toBe(false);
     expect(s.state()).toMatchObject({ pushedAt: EPOCH, pulledAt: stamp(1), lastSyncAt: null });
     expect(s.state().lastError).toMatch(/network down/);
+  });
+
+  it('keeps a record the server refuses on this device and sends the rest', async () => {
+    const r = fakeRemote();
+    const s = fakeStore({ questions: [...Array.from({ length: 40 }, (_, i) => q(`q${i}`, stamp(i + 1))), q('bad', stamp(50)), q('last', stamp(51))] });
+    expect(await runSync(r.remote, s.store, 'A', now)).toBe(true);
+    expect(r.rows.size).toBe(41);
+    expect(s.state()).toMatchObject({ refused: ['questions/bad'], pushedAt: now(), lastError: null });
+    expect(console.warn).toHaveBeenCalledWith('Not saved to the account: questions/bad. unsupported Unicode escape sequence');
+  });
+
+  it('counts a record too big for the server the same way, and forgets one that went up or was removed', async () => {
+    const r = fakeRemote();
+    const s = fakeStore({ questions: [{ ...q('huge', stamp(1)), stem: 'x'.repeat(MAX_ROW_CHARS) }, q('bad1', stamp(1)), q('bad2', stamp(1))] });
+    await runSync(r.remote, s.store, 'A', now);
+    expect(s.state().refused!.sort()).toEqual(['questions/bad1', 'questions/bad2', 'questions/huge']);
+    s.data.questions = [q('huge', stamp(600_000)), { ...q('bad1', stamp(600_000)), deleted: true }];
+    await runSync(r.remote, s.store, 'A', () => stamp(700_000));
+    expect(s.state().refused).toEqual(['questions/bad2']);
   });
 
   it('finishes an interrupted run on the next call', async () => {

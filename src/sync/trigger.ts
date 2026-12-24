@@ -22,6 +22,8 @@ export interface SyncState {
   restoredAt?: string;
   lastSyncAt: string | null;
   lastError: string | null;
+  /** The records her account does not take, as `collection/id`: too large, or with something in them it cannot store. They are only here. */
+  refused?: string[];
 }
 
 export const EPOCH = '1970-01-01T00:00:00.000Z';
@@ -31,7 +33,7 @@ export const ACCOUNT_FULL = 'This account is full.';
 export const SIGN_IN_AGAIN = 'Sign in again.';
 /** The pull cursor from the beginning: everything in the account comes down once more. */
 export const PULL_ALL = { pulledAt: EPOCH, pulledId: '' };
-export const EMPTY_STATE: SyncState = { userId: null, signedIn: false, ...PULL_ALL, pushedAt: EPOCH, lastSyncAt: null, lastError: null };
+export const EMPTY_STATE: SyncState = { userId: null, signedIn: false, ...PULL_ALL, pushedAt: EPOCH, lastSyncAt: null, lastError: null, refused: [] };
 
 export const getState = () => getMeta<SyncState>('sync', EMPTY_STATE);
 export const setState = (patch: Partial<SyncState>) =>

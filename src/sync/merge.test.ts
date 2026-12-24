@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyPulled, MAX_ROW_CHARS, toPush, type LocalIndex, type Records, type Row } from './merge';
+import { applyPulled, fits, MAX_ROW_CHARS, toPush, type LocalIndex, type Records, type Row } from './merge';
 import { DEFAULT_SETTINGS, type Attempt, type MockExam, type Question } from '../domain/types';
 
 const T = (h: string) => `2026-11-17T${h}:00.000Z`;
@@ -79,9 +79,14 @@ describe('toPush', () => {
       ['mockExams', false],
     ]);
   });
-  it('keeps a record too big for the server on this device', () => {
+  it('tells a record too big for the server', () => {
     const all = records({ questions: [question('huge', T('11:00'), { stem: 'x'.repeat(MAX_ROW_CHARS) }), question('fine', T('11:00'))] });
-    expect(toPush(all, T('10:00')).map((r) => r.id)).toEqual(['fine']);
+    expect(toPush(all, T('10:00')).map(fits)).toEqual([false, true]);
+  });
+  // Both come with pasted text, and one of them made the server refuse the whole batch.
+  it('leaves out what the server cannot store: a NUL, and half an emoji', () => {
+    const q = question('q1', T('11:00'), { stem: 'a\0b \ud83d', choices: [{ key: 'A', text: 'whole 😀' }] });
+    expect(toPush(records({ questions: [q] }), T('10:00'))[0].data).toEqual({ ...q, stem: 'ab ' });
   });
   it('settings push under id "settings"', () => {
     const settings = { ...DEFAULT_SETTINGS, updatedAt: T('11:00') };

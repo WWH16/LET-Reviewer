@@ -197,6 +197,12 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
             </p>
             {/* The service's own words, for whoever helps her: without them nobody can tell why a device stopped syncing. */}
             {busy !== 'sync' && sync.lastError && sync.lastError !== ACCOUNT_FULL && <p className="caption">Reason: {sync.lastError}</p>}
+            {!!sync.refused?.length && (
+              <p className="caption">
+                {sync.refused.length === 1 ? '1 item is' : `${sync.refused.length} items are`} on this device only: too large, or damaged, for your
+                account. A backup file includes {sync.refused.length === 1 ? 'it' : 'them'}.
+              </p>
+            )}
           </div>
           <div className="row">
             <button

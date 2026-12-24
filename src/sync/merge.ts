@@ -67,29 +67,35 @@ export function applyPulled(rows: readonly Row[], local: LocalIndex): Records {
 }
 
 /**
- * The server refuses a row over 64 KB (supabase/migrations/20261210000000_limits.sql), and one refused row fails its
- * whole batch, so such a record stays on this device instead. The app's largest, a 150-item mock exam, is about 15 KB.
- * Measured as JSON text, with room left for the server counting a little differently.
+ * The server refuses a row over 64 KB (supabase/migrations/20261210000000_limits.sql), so such a record stays on this
+ * device. The app's largest, a 150-item mock exam, is about 15 KB. Measured as JSON text, with room left for the server
+ * counting a little differently.
  */
 export const MAX_ROW_CHARS = 48_000;
+export const fits = (r: PushRow) => JSON.stringify(r.data).length <= MAX_ROW_CHARS;
 
+/** What the server's JSON cannot hold, and pasted text can: a NUL, and half of an emoji cut in two. */
+const UNSTORABLE = /[\0\p{Surrogate}]/gu;
+const storable = <T>(record: T): T => JSON.parse(JSON.stringify(record, (_key, v: unknown) => (typeof v === 'string' ? v.replace(UNSTORABLE, '') : v)));
+
+/** A record's name across the four tables. */
+export const nameOf = (r: PushRow) => `${r.collection}/${r.id}`;
 /** One version of a record, told apart from an edited one. */
-export const versionOf = ({ collection, id, data }: PushRow) => {
-  const { updatedAt, at } = data as { updatedAt?: string; at?: string };
-  return `${collection}/${id} ${updatedAt ?? at}`;
+export const versionOf = (r: PushRow) => {
+  const { updatedAt, at } = r.data as { updatedAt?: string; at?: string };
+  return `${nameOf(r)} ${updatedAt ?? at}`;
 };
 
 /** Local records changed after `since`, as rows. Sample answers stay on the device. */
 export function toPush(all: Records, since: string): PushRow[] {
   const changed = <T extends { id: string; updatedAt: string; deleted: boolean }>(collection: Collection, list: readonly T[]): PushRow[] =>
-    list.filter((r) => r.updatedAt > since).map((r) => ({ collection, id: r.id, data: r, deleted: r.deleted }));
-  const rows = [
+    list.filter((r) => r.updatedAt > since).map((r) => ({ collection, id: r.id, data: storable(r), deleted: r.deleted }));
+  return [
     ...changed('questions', all.questions),
     ...changed('mockExams', all.mockExams),
     ...(all.settings ? changed('settings', [all.settings]) : []),
     ...all.attempts
       .filter((a) => a.at > since && !a.id.startsWith(DEMO_PREFIX))
-      .map((a): PushRow => ({ collection: 'attempts', id: a.id, data: a, deleted: false })),
+      .map((a): PushRow => ({ collection: 'attempts', id: a.id, data: storable(a), deleted: false })),
   ];
-  return rows.filter((r) => JSON.stringify(r.data).length <= MAX_ROW_CHARS);
 }

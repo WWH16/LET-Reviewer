@@ -3,7 +3,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { serviceFetch } from './fetch';
 import type { PushRow, Row } from './merge';
-import type { Remote } from './run';
+import { refusal, type Remote } from './run';
 
 // Only the project URL and the publishable key reach the browser. Row-level security does the guarding.
 export const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, { global: { fetch: serviceFetch } });
@@ -26,7 +26,7 @@ export const remote: Remote = {
   },
   async push(rows: PushRow[]) {
     // The owner is filled in by the column default (auth.uid()), `updated_at` by the trigger.
-    const { error } = await supabase.from('docs').upsert(rows, { onConflict: 'user_id,collection,id' });
-    if (error) throw new Error(error.message);
+    const { error, status } = await supabase.from('docs').upsert(rows, { onConflict: 'user_id,collection,id' });
+    if (error) throw refusal(error.message, error.code, status);
   },
 };
