@@ -5,6 +5,7 @@
 import type { Field } from '../domain/account';
 import { saveSettings } from '../db/repo';
 import { remote, supabase } from './client';
+import { sessionOver } from './fetch';
 import { runSync } from './run';
 import { dexieStore as store } from './store';
 import { EMPTY_STATE, EPOCH } from './trigger';
@@ -165,9 +166,10 @@ export function syncNow(opts: { full?: boolean } = {}): Promise<boolean> {
       }
       if (opts.full) await store.setState({ pulledAt: EPOCH, pulledId: '', pushedAt: EPOCH });
       if (await runSync(remote, store, userId)) return true;
-      // A failed run is either no network (try again later) or a session the server no longer accepts.
+      // A failed run is no network, a service that refuses everyone for now (both: try again later), or a session the
+      // server no longer accepts.
       const check = await supabase.auth.getUser();
-      if (check.error && !isOffline(check.error)) {
+      if (check.error && sessionOver(check.error.status)) {
         await supabase.auth.signOut({ scope: 'local' });
         await store.setState({ signedIn: false });
       }

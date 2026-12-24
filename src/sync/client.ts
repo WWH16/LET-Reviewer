@@ -1,11 +1,12 @@
 // The Supabase client, and the sync run's view of the `docs` table. Loaded on demand (see trigger.ts).
 
 import { createClient } from '@supabase/supabase-js';
+import { serviceFetch } from './fetch';
 import type { PushRow, Row } from './merge';
 import type { Remote } from './run';
 
 // Only the project URL and the publishable key reach the browser. Row-level security does the guarding.
-export const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
+export const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, { global: { fetch: serviceFetch } });
 
 /** A value inside a PostgREST `or(...)` filter: quoted, so the colons and dots of a timestamp are literal. */
 const quoted = (v: string) => `"${v.replace(/[\\"]/g, '\\$&')}"`;

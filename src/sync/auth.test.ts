@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
   signInWithPassword: vi.fn(),
   signUp: vi.fn(),
   verifyOtp: vi.fn(),
+  signOut: vi.fn(async () => ({ error: null })),
   rpc: vi.fn(async (_name: string) => ({ error: null as unknown })),
   saveSettings: vi.fn(async (_patch: unknown) => {}),
   cleared: 0,
@@ -26,7 +27,7 @@ vi.mock('./client', () => ({
       signInWithPassword: h.signInWithPassword,
       signUp: h.signUp,
       verifyOtp: h.verifyOtp,
-      signOut: async () => ({ error: null }),
+      signOut: h.signOut,
     },
     rpc: h.rpc,
   },
@@ -56,6 +57,7 @@ beforeEach(() => {
   h.signInWithPassword.mockReset();
   h.signUp.mockReset();
   h.verifyOtp.mockReset();
+  h.signOut.mockClear();
   h.rpc.mockReset().mockResolvedValue({ error: null });
   h.saveSettings.mockReset().mockResolvedValue(undefined);
   vi.unstubAllGlobals();
@@ -204,6 +206,17 @@ describe('syncNow', () => {
     expect(await syncNow()).toBe(false);
     expect(h.state.signedIn).toBe(false);
     expect(h.state.lastError).toBeTruthy();
+  });
+
+  // 402: over quota. 429: too many requests. 540: the project is paused.
+  it.each([402, 429, 540])('keeps the session when the service refuses with %i', async (status) => {
+    h.session = { user: { id: 'A', email: 'a@example.test' } };
+    h.state = { ...EMPTY_STATE, userId: 'A', signedIn: true };
+    h.pull.mockRejectedValue(new Error('Service for this project is restricted'));
+    h.getUser.mockResolvedValue({ data: { user: null }, error: { status } });
+    expect(await syncNow()).toBe(false);
+    expect(h.state).toMatchObject({ signedIn: true, lastError: 'Service for this project is restricted' });
+    expect(h.signOut).not.toHaveBeenCalled();
   });
 
   it('stays signed in when the network is down', async () => {
