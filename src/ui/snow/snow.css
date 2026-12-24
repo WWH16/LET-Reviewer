@@ -61,6 +61,7 @@
   height: 100%;
 }
 @keyframes fall {
+  /* Out of sight: no flake is higher than this. */
   from {
     translate: 0 -12px;
   }

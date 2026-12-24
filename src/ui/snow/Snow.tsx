@@ -30,7 +30,7 @@ export function Fall({ flakes }: { flakes: number }) {
             key={i}
             style={{
               left: `${((i * 61.803 + 7) % 100).toFixed(2)}%`,
-              width: `${(near * near * (crystal ? 12 : 5.6) + (crystal ? 0 : 2.4)).toFixed(1)}px`,
+              width: `${(crystal ? near ** 2 * 12 : 2.4 + near ** 2 * 5.6).toFixed(1)}px`,
               opacity: 0.4 + near * 0.4,
               animationDuration: `${time}s, ${sway}s`,
               // Each starts part of the way down, so the page opens in the middle of the snow.
