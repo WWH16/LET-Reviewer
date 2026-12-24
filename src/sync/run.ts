@@ -9,6 +9,8 @@ export interface Remote {
   /** Rows after (updated_at, id), ordered by updated_at then id, at most `limit`. */
   pull(after: { at: string; id: string }, limit: number): Promise<Row[]>;
   push(rows: PushRow[]): Promise<void>;
+  /** The settings in the account as they are now. */
+  settings(): Promise<Row | null>;
 }
 
 export interface Store {
@@ -69,16 +71,18 @@ export async function runSync(remote: Remote, store: Store, userId: string, now:
     // What this run pulled is in the account already, so it is not sent back.
     // ponytail: known for this run only, so a first download cut off halfway sends what it had once.
     const pulled = new Set<string>();
+    const take = async (rows: readonly Row[]) => {
+      const { skipped } = await store.apply(rows);
+      for (const r of rows) pulled.add(versionOf(r));
+      if (!skipped.length) return;
+      console.warn(`Not read from the account: ${skipped.join(', ')}`);
+      await store.setState({ skippedBy: __APP_VERSION__ });
+    };
     let after = { at: state.pulledAt, id: state.pulledId };
     for (;;) {
       const rows = await remote.pull(after, PAGE);
       if (!rows.length) break;
-      const taken = await store.apply(rows);
-      for (const r of toPush(taken, '')) pulled.add(versionOf(r));
-      if (taken.skipped.length) {
-        console.warn(`Not read from the account: ${taken.skipped.join(', ')}`);
-        await store.setState({ skippedBy: __APP_VERSION__ });
-      }
+      await take(rows);
       const last = rows[rows.length - 1];
       after = { at: last.updated_at, id: last.id };
       await store.setState({ pulledAt: after.at, pulledId: after.id });
@@ -86,8 +90,17 @@ export async function runSync(remote: Remote, store: Store, userId: string, now:
     }
 
     // ponytail: each pushed row comes back once on the next pull (the server restamps it) and is dropped as a tie.
-    const pushStart = now();
-    const rows = toPush(await store.changed(state.pushedAt), state.pushedAt).filter((r) => !pulled.has(versionOf(r)));
+    const due = async () => toPush(await store.changed(state.pushedAt), state.pushedAt).filter((r) => !pulled.has(versionOf(r)));
+    let pushStart = now();
+    let rows = await due();
+    // Her settings go up as one row, over the one there. A device that was erased has not seen that one, and another device
+    // may have changed it a moment ago, so it is merged first.
+    if (rows.some((r) => r.collection === 'settings')) {
+      const theirs = await remote.settings();
+      if (theirs) await take([theirs]);
+      pushStart = now();
+      rows = await due();
+    }
     const refused = rows.filter((r) => !fits(r));
     const sent = rows.filter(fits);
     for (let i = 0; i < sent.length; i += BATCH) refused.push(...(await send(remote, sent.slice(i, i + BATCH))));

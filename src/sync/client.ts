@@ -11,18 +11,24 @@ export const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.m
 /** A value inside a PostgREST `or(...)` filter: quoted, so the colons and dots of a timestamp are literal. */
 const quoted = (v: string) => `"${v.replace(/[\\"]/g, '\\$&')}"`;
 
+const COLUMNS = 'collection,id,data,deleted,updated_at';
 export const remote: Remote = {
   async pull(after, limit) {
     // Rows from one push share an `updated_at` (the transaction's time), so the id breaks the tie.
     const { data, error } = await supabase
       .from('docs')
-      .select('collection,id,data,deleted,updated_at')
+      .select(COLUMNS)
       .or(`updated_at.gt.${quoted(after.at)},and(updated_at.eq.${quoted(after.at)},id.gt.${quoted(after.id)})`)
       .order('updated_at')
       .order('id')
       .limit(limit);
     if (error) throw new Error(error.message);
     return data as Row[];
+  },
+  async settings() {
+    const { data, error } = await supabase.from('docs').select(COLUMNS).eq('collection', 'settings').eq('id', 'settings').maybeSingle();
+    if (error) throw new Error(error.message);
+    return data as Row | null;
   },
   async push(rows: PushRow[]) {
     // The owner is filled in by the column default (auth.uid()), `updated_at` by the trigger.

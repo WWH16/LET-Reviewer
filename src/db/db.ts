@@ -41,7 +41,8 @@ db.version(3).stores({ questions: 'id, quizId, area, subarea, updatedAt' });
 
 // Of two versions of a record the newest wins, in her account and on her other devices. So a change is dated after the
 // version it was made on, also when this device's clock is behind: or the change would be dropped without a word.
-for (const table of [db.questions, db.mockExams, db.settings] as Table<{ updatedAt: string }>[]) {
+// Settings do the same in repo.saveSettings, where each setting takes that date.
+for (const table of [db.questions, db.mockExams] as Table<{ updatedAt: string }>[]) {
   table.hook('updating', ({ updatedAt }: { updatedAt?: string }, _id, old) =>
     updatedAt ? { updatedAt: dateAfter(updatedAt, old.updatedAt) } : undefined,
   );

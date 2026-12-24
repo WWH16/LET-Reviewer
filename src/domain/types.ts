@@ -136,6 +136,8 @@ export interface Settings {
   oneAtATime: boolean;
   /** Quizzes, reviews and practice: right and wrong wait for the results, as in the LET, instead of showing after each question. */
   answersAtEnd: boolean;
+  /** When each setting and subject was last changed (`settings.ts`). Absent until one is, and on settings from before this was kept. */
+  changedAt?: Record<string, string>;
   updatedAt: string;
   deleted: false;
 }

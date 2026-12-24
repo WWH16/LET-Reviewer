@@ -91,7 +91,8 @@ export async function restoreBackup(b: Backup) {
   await db.transaction('rw', [db.questions, db.attempts, db.mockExams, db.settings, db.meta], async () => {
     const questions = restored(b.questions, await db.questions.bulkGet(b.questions.map((q) => q.id)), now);
     const mockExams = restored(b.mockExams, await db.mockExams.bulkGet(b.mockExams.map((e) => e.id)), now);
-    const settings = b.settings && { ...b.settings, updatedAt: dateAfter(now, (await db.settings.get('settings'))?.updatedAt) };
+    // Without the dates of their own, all of them count as changed now, and a subject added since comes back from the account.
+    const settings = b.settings && { ...b.settings, changedAt: undefined, updatedAt: dateAfter(now, (await db.settings.get('settings'))?.updatedAt) };
     await Promise.all([db.questions.clear(), db.attempts.clear(), db.mockExams.clear(), db.settings.clear()]);
     await db.questions.bulkAdd(questions);
     await db.attempts.bulkAdd(b.attempts);

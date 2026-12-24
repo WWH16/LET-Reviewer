@@ -3,6 +3,8 @@ import { BATCH, PAGE, refusal, Refused, runSync, type Remote, type Store } from 
 import { EMPTY_STATE, EPOCH, type SyncState } from './trigger';
 import { applyPulled, MAX_ROW_CHARS, type PushRow, type Records, type Row } from './merge';
 import { attempt as att, question as q } from './testRecords';
+import { dated } from '../domain/settings';
+import { DEFAULT_SETTINGS, settingsAfterErase, type Settings } from '../domain/types';
 
 const stamp = (n: number) => new Date(Date.UTC(2026, 10, 17) + n * 1000).toISOString();
 
@@ -26,6 +28,7 @@ function fakeRemote(seed: Row[] = []) {
       calls.push.push(batch.length);
       for (const r of batch) rows.set(`${r.collection}/${r.id}`, { ...r, updated_at: stamp(clock++) });
     },
+    settings: async () => rows.get('settings/settings') ?? null,
   };
   return { remote, rows, calls, failNextPush: (n = 1) => (failPush = n) };
 }
@@ -41,16 +44,16 @@ function fakeStore(initial: Partial<Records> = {}, state: Partial<SyncState> = {
       const r = applyPulled(rows, {
         questions: new Map(data.questions.map((x) => [x.id, x.updatedAt])),
         mockExams: new Map(data.mockExams.map((x) => [x.id, x.updatedAt])),
-        settingsUpdatedAt: data.settings?.updatedAt ?? null,
+        settings: data.settings,
         attemptIds: new Set(data.attempts.map((a) => a.id)),
-      });
+      }, now());
       for (const x of r.questions) data.questions = [...data.questions.filter((y) => y.id !== x.id), x];
       for (const x of r.mockExams) data.mockExams = [...data.mockExams.filter((y) => y.id !== x.id), x];
       if (r.settings) data.settings = r.settings;
       data.attempts.push(...r.attempts);
       return r;
     },
-    changed: async () => data,
+    changed: async () => ({ ...data }),
     clear: async () => void (data.questions = data.mockExams = data.attempts = []),
   };
   return { store, data, state: () => s };
@@ -179,6 +182,39 @@ describe('runSync', () => {
     expect(r.calls.push).toEqual([2]);
     expect(r.rows.get('questions/same')!.updated_at).toBe(stamp(1));
     expect(r.rows.get('questions/edited')!.data).toMatchObject({ updatedAt: stamp(4) });
+  });
+
+  describe('settings', () => {
+    const base: Settings = { ...DEFAULT_SETTINGS, name: 'Ana', subjects: { ...DEFAULT_SETTINGS.subjects, GenEd: [{ id: 'math', name: 'Math' }] }, updatedAt: stamp(1) };
+    const change = (s: Settings, n: number, patch: Partial<Settings>) => dated(s, { ...s, ...patch, updatedAt: stamp(n) });
+    const settingsRow = (s: Settings, n: number): Row => ({ collection: 'settings', id: 'settings', data: s, deleted: false, updated_at: stamp(n) });
+
+    it('sends what two devices changed as one', async () => {
+      const r = fakeRemote([settingsRow(change(base, 2, { examDate: '2027-03-21' }), 2)]);
+      const s = fakeStore({ settings: change(base, 3, { timer: 'off' }) });
+      await runSync(r.remote, s.store, 'A', now);
+      expect(r.rows.get('settings/settings')!.data).toMatchObject({ examDate: '2027-03-21', timer: 'off' });
+      expect(s.data.settings).toEqual(r.rows.get('settings/settings')!.data);
+      await runSync(r.remote, s.store, 'A', now);
+      expect(r.calls.push).toEqual([1]);
+    });
+
+    // An erased device pulls nothing back, so it does not know what the account has.
+    it('does not write over what this device has not seen', async () => {
+      const r = fakeRemote([settingsRow(base, 1)]);
+      const s = fakeStore({ settings: change(settingsAfterErase(base), 3, { examDate: '2027-03-21' }) }, { userId: 'A', pulledAt: stamp(1), pulledId: 'settings', pushedAt: stamp(2) });
+      await runSync(r.remote, s.store, 'A', now);
+      expect(r.rows.get('settings/settings')!.data).toMatchObject({ examDate: '2027-03-21', subjects: base.subjects });
+    });
+
+    it('asks for them only when it has some to send', async () => {
+      const r = fakeRemote();
+      const settings = vi.spyOn(r.remote, 'settings');
+      const s = fakeStore({ settings: base, questions: [q('q1', stamp(3))] }, { userId: 'A', pushedAt: stamp(2) });
+      await runSync(r.remote, s.store, 'A', now);
+      expect(settings).not.toHaveBeenCalled();
+      expect([...r.rows.keys()]).toEqual(['questions/q1']);
+    });
   });
 
   // A newer version of the app may write what this one cannot read. Its rows are behind the cursor when this one is updated.

@@ -84,5 +84,6 @@ export const isSettings = shape({
   strictSheet: opt(bool),
   oneAtATime: opt(bool),
   answersAtEnd: opt(bool),
+  changedAt: opt(dict(date)),
   updatedAt: opt(date),
 });

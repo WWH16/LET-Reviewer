@@ -11,7 +11,7 @@ const row = (collection: Row['collection'], data: { id: string; deleted?: boolea
   deleted: !!data.deleted,
   updated_at,
 });
-const index = (over: Partial<LocalIndex> = {}): LocalIndex => ({ questions: new Map(), mockExams: new Map(), settingsUpdatedAt: null, attemptIds: new Set(), ...over });
+const index = (over: Partial<LocalIndex> = {}): LocalIndex => ({ questions: new Map(), mockExams: new Map(), settings: null, attemptIds: new Set(), ...over });
 const records = (over: Partial<Records> = {}): Records => ({ questions: [], mockExams: [], settings: null, attempts: [], ...over });
 
 describe('applyPulled', () => {
@@ -40,10 +40,13 @@ describe('applyPulled', () => {
     const out = applyPulled([row('attempts', attempt('a1', T('10:00'))), row('attempts', attempt('a2', T('10:01')))], index({ attemptIds: new Set(['a1']) }));
     expect(out.attempts.map((a) => a.id)).toEqual(['a2']);
   });
-  it('takes newer settings and keeps newer local ones', () => {
-    const remote = { ...DEFAULT_SETTINGS, name: 'Sam', updatedAt: T('11:00') };
-    expect(applyPulled([row('settings', remote)], index({ settingsUpdatedAt: T('10:00') })).settings?.name).toBe('Sam');
-    expect(applyPulled([row('settings', remote)], index({ settingsUpdatedAt: T('12:00') })).settings).toBeNull();
+  it('merges settings with those on the device, and leaves them alone when it has nothing to add', () => {
+    const local = { ...DEFAULT_SETTINGS, updatedAt: T('10:00') };
+    const remote = { ...local, name: 'Sam', updatedAt: T('11:00') };
+    expect(applyPulled([row('settings', remote)], index({ settings: local })).settings).toEqual(remote);
+    expect(applyPulled([row('settings', local)], index({ settings: remote })).settings).toBeNull();
+    const here = { ...local, timer: 'off' as const, updatedAt: T('12:00'), changedAt: { timer: T('12:00') } };
+    expect(applyPulled([row('settings', remote)], index({ settings: here }), T('13:00')).settings).toMatchObject({ name: 'Sam', timer: 'off', updatedAt: T('13:00') });
   });
   it('uses the newest when a record is pulled twice', () => {
     const out = applyPulled([row('questions', question('q1', T('10:00'), { stem: 'old' })), row('questions', question('q1', T('11:00'), { stem: 'new' }))], index());

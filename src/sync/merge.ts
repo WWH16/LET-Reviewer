@@ -1,9 +1,10 @@
 // What sync does with records, with no network and no database: which pulled rows the device takes,
-// and which local records go up. The newest `updatedAt` wins; answers are only ever added.
+// and which local records go up. The newest `updatedAt` wins, for settings one by one; answers are only ever added.
 
 import { DEMO_PREFIX } from '../domain/demo';
 import { upgradeQuestion } from '../domain/quiz';
 import { isAttempt, isMockExam, isObj, isQuestion, isSettings } from '../domain/records';
+import { mergeSettings } from '../domain/settings';
 import type { Attempt, MockExam, Question, Settings } from '../domain/types';
 
 export type Collection = 'questions' | 'attempts' | 'mockExams' | 'settings';
@@ -26,11 +27,11 @@ export interface Records {
   attempts: Attempt[];
 }
 
-/** What the device holds of the pulled records, as far as merging needs: `updatedAt` by id, and which answers exist. */
+/** What the device holds of the pulled records, as far as merging needs: `updatedAt` by id, which answers exist, and her settings. */
 export interface LocalIndex {
   questions: Map<string, string>;
   mockExams: Map<string, string>;
-  settingsUpdatedAt: string | null;
+  settings: Settings | null;
   attemptIds: Set<string>;
 }
 
@@ -49,14 +50,14 @@ function recordIn({ collection, id, data }: Row): unknown {
 }
 
 /** The pulled records the device should write. ISO timestamps compare correctly as strings. */
-export function applyPulled(rows: readonly Row[], local: LocalIndex): Applied {
+export function applyPulled(rows: readonly Row[], local: LocalIndex, now = new Date().toISOString()): Applied {
   const questions = new Map<string, Question>();
   const mockExams = new Map<string, MockExam>();
   const attempts = new Map<string, Attempt>();
   const skipped: string[] = [];
   let settings: Settings | null = null;
   // A later row for the same record in this batch is compared with the earlier one, not only with the device.
-  const seen = { questions: new Map(local.questions), mockExams: new Map(local.mockExams), settings: local.settingsUpdatedAt };
+  const seen = { questions: new Map(local.questions), mockExams: new Map(local.mockExams), settings: local.settings };
   const newer = (mine: string | null | undefined, theirs: string | undefined) => !!theirs && (!mine || theirs > mine);
 
   for (const row of rows) {
@@ -66,10 +67,8 @@ export function applyPulled(rows: readonly Row[], local: LocalIndex): Applied {
     } else if (row.collection === 'attempts') {
       if (!local.attemptIds.has(row.id)) attempts.set(row.id, data as Attempt);
     } else if (row.collection === 'settings') {
-      if (newer(seen.settings, (data as Settings).updatedAt)) {
-        settings = data as Settings;
-        seen.settings = settings.updatedAt;
-      }
+      const merged = mergeSettings(seen.settings, data as Settings, now);
+      if (merged) settings = seen.settings = merged;
     } else if (newer(seen[row.collection].get(row.id), (data as Question | MockExam).updatedAt)) {
       seen[row.collection].set(row.id, (data as Question | MockExam).updatedAt);
       if (row.collection === 'questions') questions.set(row.id, data as Question);
@@ -95,7 +94,7 @@ const storable = <T>(record: T): T => JSON.parse(JSON.stringify(record, (_key, v
 export const nameOf = (r: Pick<Row, 'collection' | 'id'>) => `${r.collection}/${r.id}`;
 /** One version of a record, told apart from an edited one. */
 export const versionOf = (r: PushRow) => {
-  const { updatedAt, at } = r.data as { updatedAt?: string; at?: string };
+  const { updatedAt, at } = (r.data ?? {}) as { updatedAt?: string; at?: string };
   return `${nameOf(r)} ${updatedAt ?? at}`;
 };
 

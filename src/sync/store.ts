@@ -24,7 +24,7 @@ export const dexieStore: Store = {
       const taken = applyPulled(rows, {
         questions: new Map(questions.flatMap((q) => (q ? [[q.id, q.updatedAt]] : []))),
         mockExams: new Map(mockExams.flatMap((e) => (e ? [[e.id, e.updatedAt]] : []))),
-        settingsUpdatedAt: settings?.updatedAt ?? null,
+        settings: settings ?? null,
         attemptIds: new Set(attempts.flatMap((a) => a?.id ?? [])),
       });
       if (taken.questions.length) await db.questions.bulkPut(taken.questions);

@@ -5,6 +5,8 @@ import { previewImport } from '../domain/validate';
 import { isCorrect } from '../domain/scoring';
 import { originalKey } from '../domain/choices';
 import { DEFAULT_SETTINGS, type Area, type Attempt, type Key, type MockExam, type Question, type QuizTake, type Settings } from '../domain/types';
+import { dateAfter } from '../domain/dates';
+import { dated } from '../domain/settings';
 import { setSubjectNames } from '../domain/subjects';
 import { slug } from '../domain/ids';
 import sample from '../domain/sample-questions.json';
@@ -34,7 +36,7 @@ export async function getSettings(): Promise<Settings> {
 export async function saveSettings(patch: Partial<Settings>) {
   await db.transaction('rw', db.settings, async () => {
     const current = await getSettings();
-    await db.settings.put({ ...current, ...patch, id: 'settings', updatedAt: nowIso(), deleted: false });
+    await db.settings.put(dated(current, { ...current, ...patch, id: 'settings', updatedAt: dateAfter(nowIso(), current.updatedAt), deleted: false }));
   });
 }
 
