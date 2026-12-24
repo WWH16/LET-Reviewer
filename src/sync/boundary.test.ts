@@ -40,6 +40,11 @@ it('every sync trigger site calls requestSync', () => {
     expect(read(f), f).toContain('requestSync(');
 });
 
+it('sends a change soon after it is made, and what is left when she leaves the app', () => {
+  expect(read('app/App.tsx')).toMatch(/useLastChange\(\)/);
+  expect(read('app/App.tsx')).toMatch(/'visibilitychange', requestSync/);
+});
+
 it('does not sync on each answer', () => {
   expect(read('db/repo.ts')).not.toMatch(/requestSync|sync\//);
 });

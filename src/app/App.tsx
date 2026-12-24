@@ -7,7 +7,7 @@ import { ThemeToggle } from '../ui/ThemeToggle';
 import { SyncStatus } from './SyncStatus';
 import { Home } from '../features/home/Home';
 import { db } from '../db/db';
-import { useMeta, useSettings, useUnfinishedCount } from '../db/hooks';
+import { useLastChange, useMeta, useSettings, useUnfinishedCount } from '../db/hooks';
 import { CommandMenu } from './CommandMenu';
 import { inExam, PLACES } from './nav';
 import { Welcome } from '../features/home/Welcome';
@@ -37,7 +37,7 @@ const Flagged = lazy(() => import('../features/quizzes/Flagged').then((m) => ({ 
 const Unfinished = lazy(() => import('../features/practice/Unfinished').then((m) => ({ default: m.Unfinished })));
 import { Empty } from '../ui/Empty';
 import { btn } from '../ui/btn';
-import { EMPTY_STATE, requestSync, syncAvailable, type SyncState } from '../sync/trigger';
+import { EMPTY_STATE, getState, requestSync, syncAvailable, type SyncState } from '../sync/trigger';
 import { SignInScreen } from './SignInScreen';
 
 function NotFound() {
@@ -77,13 +77,26 @@ export function App() {
   // A tab stays lit on the screens it leads to (Quizzes on a quiz session and a question's edit).
   const { pathname, search } = useLocation();
 
-  // Signed in: bring this device up to date when the app opens and whenever the network comes back.
+  // Signed in: bring this device up to date when the app opens, when she comes back to it, and whenever the network
+  // comes back. Also when she leaves it, so her answers are in her account before the phone sleeps.
   useEffect(() => {
-    const sync = () => requestSync();
-    sync();
-    window.addEventListener('online', sync);
-    return () => window.removeEventListener('online', sync);
+    requestSync();
+    window.addEventListener('online', requestSync);
+    document.addEventListener('visibilitychange', requestSync);
+    return () => {
+      window.removeEventListener('online', requestSync);
+      document.removeEventListener('visibilitychange', requestSync);
+    };
   }, []);
+
+  // A quiz saved, an edit or a new setting goes up seconds later: one sync for a run of changes. Only a change starts
+  // one, never its result, so a record dated in the future (another device's clock) cannot start one after another.
+  const lastChange = useLastChange();
+  useEffect(() => {
+    if (!lastChange) return;
+    const soon = setTimeout(async () => lastChange > (await getState()).pushedAt && requestSync(), 3000);
+    return () => clearTimeout(soon);
+  }, [lastChange]);
 
   // Signing in comes first: the app opens on the account form until she signs in or creates an account.
   // A build with no account service (no Supabase project) skips it and works on this device alone.
