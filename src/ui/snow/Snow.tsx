@@ -1,8 +1,11 @@
 // The app's Christmas snow. It is all decoration: hidden from screen readers, and nothing in it takes a click.
+import { useLayoutEffect, useRef, useState } from 'react';
+import { createPortal, flushSync } from 'react-dom';
 import { dayKey } from '../../domain/dates';
 import { btn } from '../btn';
 import { Icon } from '../Icon';
 import { inSeason, showSnow, useSnow } from './season';
+import { covered, outline } from './shape';
 import './snow.css';
 
 const FLAKES = 30;
@@ -51,7 +54,74 @@ export function SnowToggle() {
   );
 }
 
-/** The snow on whichever page is open. It belongs to the app, not to a page, so it goes on while she moves between them. */
+/** Snow along the top of the card it is put in. */
+function Drift({ deep, seed }: { deep: number; seed: number }) {
+  const ref = useRef<SVGSVGElement>(null);
+  const [snow, setSnow] = useState({ fill: '', edge: '' });
+  useLayoutEffect(() => {
+    const card = ref.current!.parentElement!;
+    const draw = () => setSnow(outline(card.offsetWidth, deep, seed, parseFloat(getComputedStyle(card).borderTopLeftRadius)));
+    draw();
+    const sized = new ResizeObserver(draw);
+    sized.observe(card);
+    return () => sized.disconnect();
+  }, [deep, seed]);
+  return (
+    <svg ref={ref} className="drift" aria-hidden="true">
+      <linearGradient id={`snow-${seed}`} gradientUnits="userSpaceOnUse" x2="0" y1={-deep} y2="5">
+        <stop offset="0" stopColor="var(--snow)" />
+        <stop offset="1" stopColor="var(--snow-low)" />
+      </linearGradient>
+      <path d={snow.fill} fill={`url(#snow-${seed})`} />
+      <path d={snow.edge} className="drift-edge" />
+    </svg>
+  );
+}
+
+/** Pixels of snow at the deepest, and on a card with another one close above it. */
+const DEEP = 13;
+const UNDER = 8;
+
+/** A page's cards, less those in its dialogs and in a running quiz. */
+const CARDS = 'main :is(.tile, .kn-game-round):not(dialog *, .quiz *)';
+
+type Snowed = [card: Element, deep: number];
+
+/** The cards with snow on them, on the page as it is now: those of the top row. Home's first two have it on a phone too, where one is over the other. */
+function snowed(): Snowed[] {
+  const cards = [...document.querySelectorAll(CARDS)].map((card) => ({ card, box: card.getBoundingClientRect() })).filter(({ box }) => box.width);
+  const boxes = cards.map(({ box }) => box);
+  return cards.flatMap(({ card, box }): Snowed[] => (!covered(box, boxes) ? [[card, DEEP]] : card.matches('.home-top > *') ? [[card, UNDER]] : []));
+}
+
+/**
+ * The snow on whichever page is open: flakes behind it, and snow on its top cards. It belongs to the app and not to a
+ * page, so no page has to know about it, and the flakes go on while she moves between them.
+ */
 export function Snow() {
-  return <Fall />;
+  const [cards, setCards] = useState<Snowed[]>([]);
+  useLayoutEffect(() => {
+    const look = () => {
+      const next = snowed();
+      setCards((now) => (next.length === now.length && next.every(([card, deep], i) => card === now[i][0] && deep === now[i][1]) ? now : next));
+    };
+    look();
+    const root = document.getElementById('root')!;
+    // A card that comes or goes, or a page that opens, is painted with its snow on, not a moment before it.
+    const changed = new MutationObserver(() => flushSync(look));
+    changed.observe(root, { childList: true, subtree: true });
+    // A window made wider or narrower, or text that grows, can move a card under another one.
+    const sized = new ResizeObserver(look);
+    sized.observe(root);
+    return () => {
+      changed.disconnect();
+      sized.disconnect();
+    };
+  }, []);
+  return (
+    <>
+      <Fall />
+      {cards.map(([card, deep], i) => createPortal(<Drift deep={deep} seed={1 + 3 * i} />, card, String(i)))}
+    </>
+  );
 }

@@ -1,9 +1,16 @@
-/* The app's Christmas snow. White alone would vanish on the cream page, so there the flakes are a soft blue grey. */
+/* The app's Christmas snow: white, with a cool shade under it. White alone would vanish on the cream page, so there the
+   flakes are a soft blue grey and the snow has a thin edge. */
 :root {
   --flake: #9fb3cb;
+  --snow: #ffffff;
+  --snow-low: #dce6f1;
+  --snow-edge: #9db0c7;
 }
 [data-theme='dark'] {
   --flake: #f3f7fc;
+  --snow: #f7fafd;
+  --snow-low: #ccd9e8;
+  --snow-edge: transparent;
 }
 
 /* From the header, where it comes in the page, to about the foot of the first cards. Behind words and cards: #root is a
@@ -51,6 +58,37 @@
   }
 }
 
+/* A card with snow on it is a layer of its own, with the snow at the back: over the card, under its words. */
+:is(.tile, .kn-game-round):has(> .drift) {
+  position: relative;
+  isolation: isolate;
+}
+.drift {
+  position: absolute;
+  /* From the outside of the card's border, not the inside. */
+  top: -1px;
+  left: -1px;
+  z-index: -1;
+  width: calc(100% + 2px);
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+.drift-edge {
+  fill: none;
+  stroke: var(--snow-edge);
+  stroke-width: 0.9;
+}
+/* The snow is the last thing in its card, so the card's own last one, which app.css has a rule for, is the one before it. */
+.setting-row:has(+ .drift) {
+  padding-bottom: 0;
+}
+@media (min-width: 701px) {
+  .start-card > :has(+ .drift) > .row {
+    justify-content: flex-end;
+  }
+}
+
 /* One more icon in the header, which stays one row. With a failed sync's icon in it too, the app's name gives way and its
    logo stays. On a small laptop Go to gives way: Ctrl K still opens it. */
 @media (max-width: 959px) {
@@ -77,6 +115,7 @@
 /* High contrast keeps only what says something, and paper keeps only the exam. */
 @media (forced-colors: active), print {
   .fall,
+  .drift,
   .snow-toggle {
     display: none;
   }
