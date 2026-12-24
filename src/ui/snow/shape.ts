@@ -12,33 +12,33 @@ export const covered = (box: Box, all: readonly Box[]) => all.some((o) => o.top 
 
 type Point = [x: number, y: number];
 const at = ([x, y]: Point) => `${x.toFixed(1)} ${y.toFixed(1)}`;
-/** A smooth closed line that goes from halfway between two points to halfway between the next two, and bends at each. */
-const around = (p: Point[]) => {
-  const half = (i: number) => at([(p[i][0] + p[(i + 1) % p.length][0]) / 2, (p[i][1] + p[(i + 1) % p.length][1]) / 2]);
-  return `M${half(p.length - 1)}${p.map((q, i) => `Q${at(q)} ${half(i)}`).join('')}Z`;
-};
+
+/** Pixels of snow at the deepest. */
+const DEEP = 9;
 
 /**
  * Snow on the top edge of a card `w` wide, as an SVG path. 0 0 is the card's top left corner, up is negative, and `r` is
- * the round of its corners. A soft bank of mounds, `deep` at the most and never thin, that rests on the round corners and
- * hangs over the edge in drips. Each `seed` has its own, the same every time, and a wider card has more of it.
+ * the round of its corners. A thin layer that lies on the edge and thins out along both round corners, with a surface of
+ * small uneven mounds. Each `seed` has its own, the same every time, and a wider card has more of it.
  */
-export function outline(w: number, deep: number, seed: number, r: number): string {
+export function outline(w: number, seed: number, r: number): string {
   const rand = seeded(seed);
-  // Snow holds only where a corner is nearly level, and there the card is this much lower.
-  const start = Math.min(r * 0.25, w / 2);
-  const end = w - start;
-  const corner = r - Math.sqrt(r * r - (r - start) ** 2);
-  const top: Point[] = [[start, -deep * 0.65]];
-  const low: Point[] = [[start, corner + 2]];
-  for (let x = start + 12, i = 0; x < end - 12; x += 8 + rand() * 11, i++) {
-    // Now and then a mound, and after it a hollow. Under them a drip, then back to the edge.
-    if (x - top[top.length - 1][0] > 22 && rand() < 0.5) top.push([x, -deep * ((top.length % 2 ? 0.95 : 0.45) + rand() * 0.15)]);
-    low.push([x, i % 2 ? deep * (0.2 + rand() * 0.4) : 0.5]);
+  // Its surface, from the right to the left. At both ends it goes on in the line of the round corner.
+  const top: Point[] = [[w - r, -r / 4]];
+  let mound = rand();
+  for (let x = w - r - 8, left = 0; x > r + 8; x -= 5 + rand() * 7, left--) {
+    // A few points on a mound, then a few in a hollow, each a little higher or lower than the last.
+    if (left < 1) {
+      mound = mound > 0.5 ? rand() * 0.4 : 0.6 + rand() * 0.4;
+      left = 2 + rand() * 3;
+    }
+    top.push([x, -DEEP * (0.2 + mound * 0.5 + rand() * 0.3) * Math.min(1, x / 30, (w - x) / 30)]);
   }
-  top.push([end, -deep * 0.65]);
-  low.push([end, corner + 2]);
-  return around([...top, ...low.reverse()]);
+  top.push([r, -r / 4]);
+  const end: Point = [r * 0.4, r * 0.2];
+  const bends = top.map((p, i) => `Q${at(p)} ${at(i + 1 < top.length ? [(p[0] + top[i + 1][0]) / 2, (p[1] + top[i + 1][1]) / 2] : end)}`);
+  // Under it, the card's own edge from the left to the right.
+  return `M${at(end)}A${r} ${r} 0 0 1 ${r} 0H${w - r}A${r} ${r} 0 0 1 ${at([w - end[0], end[1]])}${bends.join('')}Z`;
 }
 
 /** A small seeded generator, so the frost and the flakes are the same each time. */
