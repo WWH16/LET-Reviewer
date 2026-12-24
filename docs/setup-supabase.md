@@ -128,7 +128,7 @@ limit 100;
 
 | Status | What it means | What to do |
 |---|---|---|
-| 400 to 403, path `/auth/` | A wrong password or code, or a session that is over | Nothing. The app says so, or asks that person to sign in again |
+| 400, 401 or 403, path `/auth/` | A wrong password or code, or a session that is over | Nothing. The app says so, or asks that person to sign in again |
 | 400, path `/rest/` | A record the database does not take, or an account that is full | Look at that account's MB. What is refused stays on the device, and Account says so |
 | 402, any path | The project is over a limit of its plan | Look at Reports |
 | 429 | Too many requests at once | Nothing, unless it goes on |

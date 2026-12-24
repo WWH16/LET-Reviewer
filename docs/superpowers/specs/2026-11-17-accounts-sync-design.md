@@ -4,6 +4,18 @@
 **Status:** Approved 2026-11-17, with sign-in changed to email and password
 **Builds on:** `docs/plans/let-reviewer-plan.md` §9 (Phase 2b) and `docs/reviews/audit-as-structural-eng.md` (R4–R10). Where this document and the plan differ, this document wins; the differences are listed under "Changes from the plan".
 
+## Changed since
+
+This is the design as it was approved. A backend audit in December 2026 changed the points below, and there the code is right.
+
+- **Settings** are merged setting by setting, and subject by subject, each with the date it was last changed (`src/domain/settings.ts`). A question or a mock exam still goes by the newest version of the whole record.
+- **The database** keeps an older version from replacing a newer one as well, and lets an account's pushes take turns (`supabase/migrations/20261224000000_guards.sql`).
+- **An answer can change once.** Discarding a quiz, or putting it back, takes its answers out of that take or back into it, and dates them (`updatedAt`). That version syncs like any other.
+- **A sync also runs** three seconds after a change, when she leaves the app or comes back to it, and once the session is renewed after a sync that failed. Still never on each answer.
+- **One bad record stops nothing.** What the account refuses stays on the device, and Account says how many. What the app cannot read stays in the account.
+- **Only Sign out closes the app.** When the session ends, or the service refuses everyone for a while, she studies on and Account says what is wrong. A request gives up after a minute.
+- **A restore** dates its records now, so they win over a removal made since, and the next sync starts over from the beginning. **Erase this device** leaves the account alone; signing in again brings its copy back.
+
 ## Intent
 
 A reviewee signs in and sees the same questions, answers, mock exams and settings on every device. The app keeps working with no account and no internet, exactly as it does today. Anyone can create an account.
