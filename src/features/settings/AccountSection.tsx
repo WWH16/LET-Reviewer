@@ -377,17 +377,15 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
           </button>
           {step !== 'form' && (
           <div className="row">
-            {step === 'confirm' && (
-              <button
-                type="button"
-                className={btn.quiet}
-                aria-disabled={!!busy}
-                aria-busy={busy === 'resend'}
-                onClick={() => run('resend', (a) => a.resendCode(email), () => announce('New code sent'))}
-              >
-                Send a new code
-              </button>
-            )}
+            <button
+              type="button"
+              className={btn.quiet}
+              aria-disabled={!!busy}
+              aria-busy={busy === 'resend'}
+              onClick={() => run('resend', (a) => (step === 'confirm' ? a.resendCode(email) : a.requestReset(email)), () => (setCode(''), announce('New code sent')))}
+            >
+              Send a new code
+            </button>
             <button type="button" className={btn.quiet} data-restart onClick={() => (setErrors({}), setStep('form'))}>
               Back
             </button>

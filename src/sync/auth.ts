@@ -93,17 +93,25 @@ export async function signIn(email: string, password: string): Promise<SignInRes
   return error ? fail(error) : finishSignIn(data.user?.id);
 }
 
+/** The email and reset code the service has taken: a code works once, so another try at the password must not send it again. */
+let taken = '';
+
 /** Sends the reset code. `finishReset` takes it with the new password. */
 export async function requestReset(email: string): Promise<AuthResult> {
+  taken = '';
   const { error } = await supabase.auth.resetPasswordForEmail(email);
   return error ? fail(error) : { ok: true };
 }
 
 export async function finishReset(email: string, code: string, password: string): Promise<SignInResult> {
-  const { data, error } = await supabase.auth.verifyOtp({ email, token: code.trim(), type: 'recovery' });
-  if (error) return fail(error);
-  const changed = await supabase.auth.updateUser({ password });
-  return changed.error ? fail(changed.error) : finishSignIn(data.user?.id);
+  const token = code.trim();
+  if (taken !== `${email} ${token}`) {
+    const { error } = await supabase.auth.verifyOtp({ email, token, type: 'recovery' });
+    if (error) return fail(error);
+    taken = `${email} ${token}`;
+  }
+  const { data, error } = await supabase.auth.updateUser({ password });
+  return error ? fail(error) : finishSignIn(data.user?.id);
 }
 
 /** After `otherAccount`: this device's data is replaced by the signed-in account's. */

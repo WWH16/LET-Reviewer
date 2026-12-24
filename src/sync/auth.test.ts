@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
   signInWithPassword: vi.fn(),
   signUp: vi.fn(),
   verifyOtp: vi.fn(),
+  updateUser: vi.fn(),
   signOut: vi.fn(async () => ({ error: null })),
   rpc: vi.fn(async (_name: string) => ({ error: null as unknown })),
   saveSettings: vi.fn(async (_patch: unknown) => {}),
@@ -27,6 +28,8 @@ vi.mock('./client', () => ({
       signInWithPassword: h.signInWithPassword,
       signUp: h.signUp,
       verifyOtp: h.verifyOtp,
+      updateUser: h.updateUser,
+      resetPasswordForEmail: async () => ({ error: null }),
       signOut: h.signOut,
     },
     rpc: h.rpc,
@@ -44,7 +47,7 @@ vi.mock('./store', () => ({
   },
 }));
 
-import { confirmSignUp, deleteAccount, messageFor, replaceDeviceData, signIn, signUp, syncNow } from './auth';
+import { confirmSignUp, deleteAccount, finishReset, messageFor, replaceDeviceData, requestReset, signIn, signUp, syncNow } from './auth';
 
 beforeEach(() => {
   h.state = { ...EMPTY_STATE };
@@ -57,6 +60,7 @@ beforeEach(() => {
   h.signInWithPassword.mockReset();
   h.signUp.mockReset();
   h.verifyOtp.mockReset();
+  h.updateUser.mockReset();
   h.signOut.mockClear();
   h.rpc.mockReset().mockResolvedValue({ error: null });
   h.saveSettings.mockReset().mockResolvedValue(undefined);
@@ -182,6 +186,31 @@ describe('signIn', () => {
   it('reports a wrong password in plain words', async () => {
     h.signInWithPassword.mockResolvedValue({ data: { user: null }, error: { code: 'invalid_credentials' } });
     expect(await signIn('b@example.test', 'nope')).toEqual({ ok: false, error: 'Wrong email or password.', field: 'password' });
+  });
+});
+
+// A code works once. Supabase takes it before it looks at the new password.
+describe('finishReset', () => {
+  const user = { id: 'A' };
+  beforeEach(async () => {
+    h.session = { user: { id: 'A', email: 'a@example.test' } };
+    h.verifyOtp.mockResolvedValueOnce({ data: { user }, error: null }).mockResolvedValue({ data: { user: null }, error: { code: 'otp_expired', status: 403 } });
+    await requestReset('a@example.test');
+  });
+
+  it('takes a second password with the same code when the first is refused', async () => {
+    h.updateUser.mockResolvedValueOnce({ data: { user: null }, error: { code: 'same_password', status: 422 } }).mockResolvedValue({ data: { user }, error: null });
+    expect(await finishReset('a@example.test', '123456', 'the-old-one')).toMatchObject({ ok: false, field: 'password' });
+    expect(await finishReset('a@example.test', '123456', 'a-new-one')).toEqual({ ok: true });
+    expect(h.state).toMatchObject({ userId: 'A', signedIn: true });
+  });
+
+  it('checks every other code, and every code after a new one was sent', async () => {
+    h.updateUser.mockResolvedValue({ data: { user: null }, error: { code: 'weak_password', status: 422 } });
+    await finishReset('a@example.test', '123456', 'short');
+    expect(await finishReset('a@example.test', '654321', 'a-new-one')).toMatchObject({ field: 'code' });
+    await requestReset('a@example.test');
+    expect(await finishReset('a@example.test', '123456', 'a-new-one')).toMatchObject({ field: 'code' });
   });
 });
 
