@@ -40,8 +40,8 @@ function Fall() {
 }
 
 /**
- * One icon button in the header, while it is the season. Like the theme's beside it, its name and its tooltip say what a
- * press does next. Snow moves by itself, so every page that has it has this button too.
+ * One icon button, while it is the season: in the header, or at the top of a screen without one. Like the theme's, its
+ * name and its tooltip say what a press does next. Snow moves by itself, so every screen that has it has this button too.
  */
 export function SnowToggle() {
   const snowing = useSnow();
@@ -111,10 +111,15 @@ function snowed(): Snowed[] {
 }
 
 /**
- * The snow on whichever page is open: flakes behind it, and snow on its top cards. It belongs to the app and not to a
- * page, so no page has to know about it, and the flakes go on while she moves between them.
+ * The snow on whichever page is open, while it snows: flakes behind it, and snow on its top cards. The app has it once,
+ * so none of its pages has to know about it, and the flakes go on while she moves between them. A screen before the app
+ * has its own.
  */
 export function Snow() {
+  return useSnow() ? <Snowing /> : null;
+}
+
+function Snowing() {
   const [cards, setCards] = useState<Snowed[]>([]);
   const [frost] = useState(() => fern(FROST, 11));
   useLayoutEffect(() => {

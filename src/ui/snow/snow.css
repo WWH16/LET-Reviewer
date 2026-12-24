@@ -35,6 +35,11 @@
   mask-image: linear-gradient(#000 55%, transparent);
   pointer-events: none;
 }
+/* The sign-in card is in the middle of the window, so there it snows all the way down. */
+.auth > .fall {
+  top: 0;
+  height: 100%;
+}
 .fall > i {
   position: absolute;
   top: 0;
