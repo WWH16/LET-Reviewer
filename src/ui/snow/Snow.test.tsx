@@ -12,3 +12,11 @@ it.each([30, 60])('has near and far flakes in every part of the page, with %i of
     expect(Math.min(...wide), `the farthest from ${from}%`).toBeLessThan(2.1);
   }
 });
+
+// Each new round of an animation wakes the page, which then restyles every flake.
+it('starts new rounds on whole seconds only, so the page wakes once a second and not for each flake', () => {
+  const html = renderToStaticMarkup(<Fall flakes={90} />);
+  const times = [...html.matchAll(/animation-(?:duration|delay):([^;"]+)/g)].flatMap((m) => m[1].split(',').map(parseFloat));
+  expect(times).toHaveLength(90 * 4);
+  expect(times.filter((t) => !Number.isInteger(t))).toEqual([]);
+});

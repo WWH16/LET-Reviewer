@@ -21,8 +21,9 @@ export function Fall({ flakes }: { flakes: number }) {
         // Even from side to side, by the golden ratio, and the rest by chance, or they would fall in rows. Near flakes are
         // larger, brighter and faster.
         const near = rand();
-        const time = SLOWEST * (1 - near * 0.44);
-        const sway = 3.6 + rand() * 3;
+        // Whole seconds, so the rounds end together: Chrome wakes the page and restyles every flake each time one ends.
+        const time = Math.round(SLOWEST * (1 - near * 0.44));
+        const sway = 4 + Math.floor(rand() * 3);
         return (
           <i
             key={i}
@@ -30,9 +31,9 @@ export function Fall({ flakes }: { flakes: number }) {
               left: `${((i * 61.803 + 7) % 100).toFixed(2)}%`,
               width: `${(1.8 + near * near * 3).toFixed(1)}px`,
               opacity: 0.4 + near * 0.55,
-              animationDuration: `${time.toFixed(1)}s, ${sway.toFixed(1)}s`,
+              animationDuration: `${time}s, ${sway}s`,
               // Each starts part of the way down, so the page opens in the middle of the snow.
-              animationDelay: `-${(rand() * time).toFixed(1)}s, -${(rand() * sway).toFixed(1)}s`,
+              animationDelay: `-${Math.floor(rand() * time)}s, -${Math.floor(rand() * sway)}s`,
             }}
           />
         );
