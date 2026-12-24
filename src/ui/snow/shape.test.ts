@@ -39,7 +39,7 @@ it.each([165, 272, 1010])('snow lies thin on a card %i px wide, and never hangs 
       expect(at).toBeGreaterThan(0);
       expect(at).toBeLessThan(w);
       expect(thick).toBeGreaterThan(-0.1);
-      expect(thick).toBeLessThanOrEqual(9);
+      expect(thick).toBeLessThanOrEqual(7);
     }
     // It thins out along the round corners, and nowhere else is the card bare.
     expect(Math.max(...all.filter(({ at }) => Math.min(at, w - at) < 8).map((p) => p.thick))).toBeLessThan(3);
@@ -47,16 +47,17 @@ it.each([165, 272, 1010])('snow lies thin on a card %i px wide, and never hangs 
   }
 });
 
-it.each([1, 4, 7, 10])('has a surface of small mounds and hollows all along, of different heights (seed %i)', (seed) => {
+it.each([1, 4, 7, 10])('has a fine surface of mounds and hollows all along, of different heights (seed %i)', (seed) => {
   const w = 1010;
   const all = surface(outline(w, seed, 12), w, 12);
-  const heights = [];
   for (let from = 30; from < w - 130; from += 100) {
     const here = all.filter(({ at }) => at >= from && at < from + 100).map((p) => p.thick);
     expect(Math.max(...here) - Math.min(...here), `from ${from}`).toBeGreaterThan(2);
-    heights.push(Math.max(...here).toFixed(1));
   }
-  expect(new Set(heights).size).toBeGreaterThan(5);
+  // The top of each bump, the small ones on a mound too: one in 40 pixels at least.
+  const tops = all.filter(({ thick }, i) => i > 0 && i < all.length - 1 && thick > all[i - 1].thick && thick >= all[i + 1].thick).map((p) => p.thick);
+  expect(tops.length).toBeGreaterThan(w / 40);
+  expect(Math.max(...tops) - Math.min(...tops)).toBeGreaterThan(2);
 });
 
 it('lies the same way each time, and draws nothing wrong on a card that is hidden', () => {

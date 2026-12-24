@@ -14,7 +14,7 @@ type Point = [x: number, y: number];
 const at = ([x, y]: Point) => `${x.toFixed(1)} ${y.toFixed(1)}`;
 
 /** Pixels of snow at the deepest. */
-const DEEP = 9;
+const DEEP = 7;
 
 /**
  * Snow on the top edge of a card `w` wide, as an SVG path. 0 0 is the card's top left corner, up is negative, and `r` is
@@ -26,7 +26,7 @@ export function outline(w: number, seed: number, r: number): string {
   // Its surface, from the right to the left. At both ends it goes on in the line of the round corner.
   const top: Point[] = [[w - r, -r / 4]];
   let mound = rand();
-  for (let x = w - r - 8, left = 0; x > r + 8; x -= 5 + rand() * 7, left--) {
+  for (let x = w - r - 8, left = 0; x > r + 8; x -= 4 + rand() * 6, left--) {
     // A few points on a mound, then a few in a hollow, each a little higher or lower than the last.
     if (left < 1) {
       mound = mound > 0.5 ? rand() * 0.4 : 0.6 + rand() * 0.4;
@@ -93,6 +93,6 @@ export function ice(seed: number): { needles: string; twigs: string; grains: str
     }
   }
   // A line with no length and a round end is a dot.
-  for (let i = 0; i < 320; i++) grains += `M${at([-ALONG * rand() ** 1.6, DOWN * rand() ** 1.6])}h0`;
+  for (let i = 0; i < 450; i++) grains += `M${at([-ALONG * rand() ** 1.6, DOWN * rand() ** 1.6])}h0`;
   return { needles, twigs, grains };
 }
