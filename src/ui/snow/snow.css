@@ -5,7 +5,8 @@
   --snow: #ffffff;
   --snow-low: #dce6f1;
   --snow-shade: #c9d6e5;
-  --snow-edge: #9db0c7;
+  --snow-edge: rgb(98 124 160 / 0.5);
+  --snow-cast: rgb(66 92 128 / 0.13);
   --frost: #a3c0de;
   --frost-far: 0.35;
 }
@@ -15,6 +16,7 @@
   --snow-low: #ccd9e8;
   --snow-shade: #b9c8da;
   --snow-edge: transparent;
+  --snow-cast: rgb(0 0 0 / 0.2);
   --frost: #e8f3ff;
   --frost-far: 0.13;
 }
@@ -89,10 +91,16 @@
   overflow: visible;
   pointer-events: none;
 }
-.drift-edge {
-  fill: none;
+/* A thin rim, so white shows on cream, and the snow's shade on the card under it. */
+.drift-snow {
   stroke: var(--snow-edge);
-  stroke-width: 0.9;
+  stroke-width: 0.7;
+}
+.drift-cast {
+  fill: var(--snow-cast);
+  stroke: var(--snow-cast);
+  stroke-width: 2;
+  transform: translateY(1px);
 }
 /* The frost is under the snow, in the corner. Words start about a third of the way in, and from there it is so faint
    that they keep a contrast of 4.5 to 1. */
@@ -102,6 +110,7 @@
   right: 0;
   z-index: -1;
   width: min(5.5rem, 45%);
+  border-top-right-radius: inherit;
   pointer-events: none;
 }
 .frost-far {

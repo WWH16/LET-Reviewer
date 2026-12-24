@@ -12,38 +12,33 @@ export const covered = (box: Box, all: readonly Box[]) => all.some((o) => o.top 
 
 type Point = [x: number, y: number];
 const at = ([x, y]: Point) => `${x.toFixed(1)} ${y.toFixed(1)}`;
-/** A smooth line through the points, on from where the path is now. */
-const through = (p: Point[]) => {
-  let d = '';
-  for (let i = 1; i < p.length - 1; i++) d += `Q${at(p[i])} ${at([(p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2])}`;
-  return `${d}L${at(p[p.length - 1])}`;
+/** A smooth closed line that goes from halfway between two points to halfway between the next two, and bends at each. */
+const around = (p: Point[]) => {
+  const half = (i: number) => at([(p[i][0] + p[(i + 1) % p.length][0]) / 2, (p[i][1] + p[(i + 1) % p.length][1]) / 2]);
+  return `M${half(p.length - 1)}${p.map((q, i) => `Q${at(q)} ${half(i)}`).join('')}Z`;
 };
 
-/** Pixels from one point of the snow to the next. */
-const STEP = 4;
-
 /**
- * Snow on the top edge of a card `w` wide, as SVG paths. 0 0 is the card's top left corner, up is negative, and `r` is
- * the round of its corners. Slow mounds with small bumps on them, `deep` at the most, that end in round shoulders and
- * hang a little over the edge. `seed` moves the mounds: cards differ, and each looks the same every time.
+ * Snow on the top edge of a card `w` wide, as an SVG path. 0 0 is the card's top left corner, up is negative, and `r` is
+ * the round of its corners. A soft bank of mounds, `deep` at the most and never thin, that rests on the round corners and
+ * hangs over the edge in drips. Each `seed` has its own, the same every time, and a wider card has more of it.
  */
-export function outline(w: number, deep: number, seed: number, r: number): { fill: string; edge: string } {
-  /** 1 along the card, and over its last `s` pixels down to 0 in a quarter circle. */
-  const shoulder = (x: number, s: number) => {
-    const d = Math.min(x, w - x);
-    return d >= s ? 1 : Math.sqrt(Math.max(0, 1 - (1 - d / s) ** 2));
-  };
-  const top: Point[] = [];
-  const low: Point[] = [];
-  for (let i = 0; i <= Math.ceil(w / STEP); i++) {
-    const x = Math.min(i * STEP, w);
-    const lie = 0.52 + 0.27 * Math.sin(x / 61 + seed) + 0.16 * Math.sin(x / 27 + seed * 2.3) + 0.05 * Math.sin(x / 9 + seed * 4.1);
-    const lip = 1.6 + 1.1 * Math.sin(x / 19 + 1) + 0.7 * Math.sin(x / 7);
-    top.push([x, -Math.max(0.16, lie) * deep * shoulder(x, 14)]);
-    low.unshift([x, r * (1 - shoulder(x, r)) + Math.max(0.6, lip * shoulder(x, 10))]);
+export function outline(w: number, deep: number, seed: number, r: number): string {
+  const rand = seeded(seed);
+  // Snow holds only where a corner is nearly level, and there the card is this much lower.
+  const start = Math.min(r * 0.25, w / 2);
+  const end = w - start;
+  const corner = r - Math.sqrt(r * r - (r - start) ** 2);
+  const top: Point[] = [[start, -deep * 0.65]];
+  const low: Point[] = [[start, corner + 2]];
+  for (let x = start + 12, i = 0; x < end - 12; x += 8 + rand() * 11, i++) {
+    // Now and then a mound, and after it a hollow. Under them a drip, then back to the edge.
+    if (x - top[top.length - 1][0] > 22 && rand() < 0.5) top.push([x, -deep * ((top.length % 2 ? 0.95 : 0.45) + rand() * 0.15)]);
+    low.push([x, i % 2 ? deep * (0.25 + rand() * 0.5) : 0.5]);
   }
-  const edge = `M${at([-0.5, r * 0.9])}Q${at([-1, 2])} ${at(top[0])}${through(top)}Q${at([w + 1, 2])} ${at([w + 0.5, r * 0.9])}`;
-  return { edge, fill: `${edge}L${at(low[0])}${through(low)}Z` };
+  top.push([end, -deep * 0.65]);
+  low.push([end, corner + 2]);
+  return around([...top, ...low.reverse()]);
 }
 
 /** A small seeded generator, so the frost and the flakes are the same each time. */

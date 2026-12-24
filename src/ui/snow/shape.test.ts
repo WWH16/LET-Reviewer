@@ -17,13 +17,35 @@ it('leaves a card under another one dry, and one inside another', () => {
   expect(all.filter((x) => !covered(x, all))).toEqual([first]);
 });
 
+/** Points along the snow's line itself, not the ones it bends at. */
+const along = (d: string) => {
+  let [x0, y0] = d.slice(1).split('Q')[0].split(' ').map(Number);
+  return [...d.matchAll(/Q(\S+) (\S+) (\S+) ([^QZ]+)/g)].flatMap((m) => {
+    const [cx, cy, x, y] = m.slice(1).map(Number);
+    const curve = [0, 0.25, 0.5, 0.75, 1].map((t) => [(1 - t) ** 2 * x0 + 2 * t * (1 - t) * cx + t * t * x, (1 - t) ** 2 * y0 + 2 * t * (1 - t) * cy + t * t * y]);
+    [x0, y0] = [x, y];
+    return curve;
+  });
+};
+
 it.each([0, 20, 165, 272, 1010])('snow on a card %i px wide stays on it, as deep as asked', (w) => {
-  const { fill, edge } = outline(w, 13, 1, 12);
-  const at = [...fill.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
-  expect(fill + edge).not.toMatch(/NaN|Infinity/);
-  expect(Math.min(...at.map(([x]) => x))).toBeGreaterThanOrEqual(-1);
-  expect(Math.max(...at.map(([x]) => x))).toBeLessThanOrEqual(w + 1);
-  expect(Math.min(...at.map(([, y]) => y))).toBeGreaterThanOrEqual(-13);
+  const snow = outline(w, 13, 1, 12);
+  expect(snow).not.toMatch(/NaN|Infinity/);
+  for (const [x, y] of along(snow)) {
+    expect(x).toBeGreaterThanOrEqual(0);
+    expect(x).toBeLessThanOrEqual(w);
+    expect(y).toBeGreaterThanOrEqual(-13);
+  }
+});
+
+it.each([1, 4, 7, 10])('is a bank of mounds with no thin spots, that ends on the round corners (seed %i)', (seed) => {
+  const at = along(outline(700, 13, seed, 12));
+  const top = at.filter(([x, y]) => y < 0 && x > 20 && x < 680).map(([, y]) => -y);
+  expect(Math.min(...top)).toBeGreaterThan(13 / 2);
+  expect(Math.max(...top) - Math.min(...top)).toBeGreaterThan(3);
+  // Its ends rest on the corners: nothing hangs down the sides of the card.
+  const ends = at.filter(([x]) => x < 6 || x > 694).map(([, y]) => y);
+  expect(Math.max(...ends)).toBeLessThan(12 * 0.75);
 });
 
 it('lies the same way each time', () => {

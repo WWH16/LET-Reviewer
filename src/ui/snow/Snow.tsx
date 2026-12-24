@@ -63,7 +63,7 @@ const FROST = 120;
 /** Snow along the top of the card it is put in, and a little frost in the corner under it. */
 function Drift({ deep, seed, frost }: { deep: number; seed: number; frost: ReturnType<typeof fern> }) {
   const ref = useRef<SVGSVGElement>(null);
-  const [snow, setSnow] = useState({ fill: '', edge: '' });
+  const [snow, setSnow] = useState('');
   useLayoutEffect(() => {
     const card = ref.current!.parentElement!;
     const draw = () => setSnow(outline(card.offsetWidth, deep, seed, parseFloat(getComputedStyle(card).borderTopLeftRadius)));
@@ -87,11 +87,11 @@ function Drift({ deep, seed, frost }: { deep: number; seed: number; frost: Retur
       </svg>
       <svg ref={ref} className="drift" aria-hidden="true">
         <linearGradient id={`snow-${seed}`} gradientUnits="userSpaceOnUse" x2="0" y1={-deep} y2="5">
-          <stop offset="0" stopColor="var(--snow)" />
+          <stop offset="0.3" stopColor="var(--snow)" />
           <stop offset="1" stopColor="var(--snow-low)" />
         </linearGradient>
-        <path d={snow.fill} fill={`url(#snow-${seed})`} />
-        <path d={snow.edge} className="drift-edge" />
+        <path d={snow} className="drift-cast" />
+        <path d={snow} className="drift-snow" fill={`url(#snow-${seed})`} />
       </svg>
     </>
   );
