@@ -17,6 +17,7 @@ import {
   CloudOff,
   Clock,
   Cloud,
+  CloudSnow,
   Database,
   Eye,
   EyeClosed,
@@ -31,6 +32,7 @@ import {
   Moon,
   PencilLine,
   Printer,
+  Snowflake,
   Strikethrough,
   Sun,
   Timer,
@@ -87,6 +89,9 @@ const ICONS = {
   // the theme toggle
   sun: Sun,
   moon: Moon,
+  // the snow button: hide it, or bring it back
+  snow: Snowflake,
+  'no-snow': CloudSnow,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

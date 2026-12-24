@@ -5,7 +5,7 @@ import { Brand } from '../ui/Brand';
 import { Icon } from '../ui/Icon';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { useSnow } from '../ui/snow/season';
-import { Snow } from '../ui/snow/Snow';
+import { Snow, SnowToggle } from '../ui/snow/Snow';
 import { SyncStatus } from './SyncStatus';
 import { Home } from '../features/home/Home';
 import { db } from '../db/db';
@@ -78,7 +78,8 @@ export function App() {
   const unfinished = useUnfinishedCount();
   // A tab stays lit on the screens it leads to (Quizzes on a quiz session and a question's edit).
   const { pathname, search } = useLocation();
-  const snowing = useSnow() && !inExam(pathname);
+  const exam = inExam(pathname);
+  const snowing = useSnow() && !exam;
 
   // Signed in: bring this device up to date when the app opens, when she comes back to it, and whenever the network
   // comes back. Also when she leaves it, so her answers are in her account before the phone sleeps.
@@ -128,7 +129,7 @@ export function App() {
         Skip to main content
       </a>
       {/* A finished or printed exam leaves its own route at once, so only a running one takes the header away. */}
-      <header className={inExam(pathname) ? 'kn-header in-exam' : 'kn-header'}>
+      <header className={exam ? 'kn-header in-exam' : 'kn-header'}>
         <div className="kn-frame kn-header__inner">
           <Link className="kn-brand" to="/" aria-label="LET Prep, home">
             <Brand />
@@ -150,6 +151,7 @@ export function App() {
           <div className="kn-header__actions">
             <SyncStatus />
             <CommandMenu />
+            {!exam && <SnowToggle />}
             <ThemeToggle className={`${btn.quiet} kn-btn--sm`} />
             {/* Her face leads to her profile and the other settings pages. */}
             <Link className={`${btn.quiet} kn-btn--sm account-link`} to="/settings" aria-current={pathname.startsWith('/settings') ? 'page' : undefined}>

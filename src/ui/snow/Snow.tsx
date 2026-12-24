@@ -1,4 +1,8 @@
 // The app's Christmas snow. It is all decoration: hidden from screen readers, and nothing in it takes a click.
+import { dayKey } from '../../domain/dates';
+import { btn } from '../btn';
+import { Icon } from '../Icon';
+import { inSeason, showSnow, useSnow } from './season';
 import './snow.css';
 
 const FLAKES = 30;
@@ -29,6 +33,21 @@ function Fall() {
         );
       })}
     </div>
+  );
+}
+
+/**
+ * One icon button in the header, while it is the season. Like the theme's beside it, its name and its tooltip say what a
+ * press does next. Snow moves by itself, so every page that has it has this button too.
+ */
+export function SnowToggle() {
+  const snowing = useSnow();
+  if (!inSeason(dayKey(new Date()))) return null;
+  const label = snowing ? 'Hide snow' : 'Show snow';
+  return (
+    <button type="button" className={`${btn.quiet} kn-btn--sm icon-btn snow-toggle`} aria-label={label} data-tip={label} onClick={() => showSnow(!snowing)}>
+      <Icon name={snowing ? 'snow' : 'no-snow'} />
+    </button>
   );
 }
 

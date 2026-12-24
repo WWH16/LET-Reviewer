@@ -51,8 +51,21 @@
   }
 }
 
-/* A running quiz is for reading: no snow until its results. App takes it away in a mock exam. */
-#root:has(.quiz) .fall {
+/* One more icon in the header, which stays one row. With a failed sync's icon in it too, the app's name gives way and its
+   logo stays. On a small laptop Go to gives way: Ctrl K still opens it. */
+@media (max-width: 959px) {
+  .kn-header:has(.snow-toggle):has(.sync-status) .kn-brand > :last-child {
+    display: none;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1099px) {
+  .kn-header:has(.snow-toggle) .kn-header__actions > .only-wide {
+    display: none;
+  }
+}
+
+/* A running quiz is for reading: no snow until its results, so no button for it. App does the same in a mock exam. */
+#root:has(.quiz) :is(.fall, .snow-toggle) {
   display: none;
 }
 /* Nothing moves for those who asked for that. */
@@ -63,7 +76,8 @@
 }
 /* High contrast keeps only what says something, and paper keeps only the exam. */
 @media (forced-colors: active), print {
-  .fall {
+  .fall,
+  .snow-toggle {
     display: none;
   }
 }
