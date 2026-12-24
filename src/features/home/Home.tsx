@@ -15,6 +15,7 @@ import { WeekStreak } from './WeekStreak';
 import { btn } from '../../ui/btn';
 import { Gauge } from '../../ui/Gauge';
 import { Icon, type IconName } from '../../ui/Icon';
+import { isDecember } from '../../ui/snow/season';
 
 type Mode = { name: string; line: string; icon: IconName; to?: string };
 
@@ -79,7 +80,7 @@ export function Home() {
 
   return (
     // You are greeted as the teacher you are about to be: a Licensed Professional Teacher.
-    <Page title="Home" heading={name ? `Welcome, ${name}, LPT` : 'Welcome, LPT'} wide>
+    <Page title="Home" heading={[isDecember(today) ? 'Merry Christmas' : 'Welcome', name, 'LPT'].filter(Boolean).join(', ')} wide>
       <div className="home-top">
         <Countdown examDate={settings.examDate} today={today} />
         <WeekStreak days={days} today={today} />
