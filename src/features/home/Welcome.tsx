@@ -8,6 +8,7 @@ import { Icon } from '../../ui/Icon';
 import { DateField } from '../../ui/DateField';
 import { isoDay } from '../../domain/dates';
 import { FieldError, describedBy } from '../../ui/FieldError';
+import { Snow, SnowToggle } from '../../ui/snow/Snow';
 
 const NEED_MAJOR = 'Type your major, for example Filipino.';
 const STEPS = ['Your name', 'Your LET', 'Your avatar'];
@@ -95,46 +96,49 @@ export function Welcome({ settings }: { settings: Settings }) {
   ];
 
   return (
-    <Page title="Welcome, LPT">
-      <ol className="progress-steps" aria-label="Steps">
-        {STEPS.map((name, i) => (
-          <li key={name} className={i < step ? 'is-done' : undefined} aria-current={i === step ? 'step' : undefined}>
-            <span className="progress-mark" aria-hidden="true">
-              {i < step ? <Icon name="check" /> : i + 1}
-            </span>
-            <span className="progress-name">
-              {name}
-              {i < step && <span className="sr-only">, done</span>}
-            </span>
-          </li>
-        ))}
-      </ol>
-      <form
-        className="tile"
-        // The app says what is wrong under the field, not the browser in a bubble.
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault();
-          next();
-        }}
-      >
-        <h2 id="w-title" ref={heading} tabIndex={-1}>
-          {title}
-        </h2>
-        {body[step]}
-        <div className="spread">
-          {step > 0 ? (
-            <button type="button" className={btn.quiet} onClick={() => go(step - 1)}>
-              Back
+    <>
+      <Snow />
+      <Page title="Welcome, LPT" actions={<SnowToggle />}>
+        <ol className="progress-steps" aria-label="Steps">
+          {STEPS.map((name, i) => (
+            <li key={name} className={i < step ? 'is-done' : undefined} aria-current={i === step ? 'step' : undefined}>
+              <span className="progress-mark" aria-hidden="true">
+                {i < step ? <Icon name="check" /> : i + 1}
+              </span>
+              <span className="progress-name">
+                {name}
+                {i < step && <span className="sr-only">, done</span>}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <form
+          className="tile"
+          // The app says what is wrong under the field, not the browser in a bubble.
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            next();
+          }}
+        >
+          <h2 id="w-title" ref={heading} tabIndex={-1}>
+            {title}
+          </h2>
+          {body[step]}
+          <div className="spread">
+            {step > 0 ? (
+              <button type="button" className={btn.quiet} onClick={() => go(step - 1)}>
+                Back
+              </button>
+            ) : (
+              <span className="caption">You can change all of this later in Settings.</span>
+            )}
+            <button type="submit" className={btn.primary}>
+              {step === STEPS.length - 1 ? 'Start reviewing' : 'Next'}
             </button>
-          ) : (
-            <span className="caption">You can change all of this later in Settings.</span>
-          )}
-          <button type="submit" className={btn.primary}>
-            {step === STEPS.length - 1 ? 'Start reviewing' : 'Next'}
-          </button>
-        </div>
-      </form>
-    </Page>
+          </div>
+        </form>
+      </Page>
+    </>
   );
 }
