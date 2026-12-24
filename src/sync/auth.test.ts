@@ -6,6 +6,7 @@ const h = vi.hoisted(() => ({
   state: {} as SyncState,
   session: null as { user: { id: string; email: string } } | null,
   sessionError: null as unknown,
+  sessionThrows: null as Error | null,
   pull: vi.fn(async () => [] as unknown[]),
   push: vi.fn(async () => {}),
   getUser: vi.fn(async () => ({ data: { user: null as unknown }, error: null as unknown })),
@@ -23,7 +24,10 @@ vi.mock('./client', () => ({
   remote: { pull: h.pull, push: h.push },
   supabase: {
     auth: {
-      getSession: async () => ({ data: { session: h.session }, error: h.sessionError }),
+      getSession: async () => {
+        if (h.sessionThrows) throw h.sessionThrows;
+        return { data: { session: h.session }, error: h.sessionError };
+      },
       getUser: h.getUser,
       signInWithPassword: h.signInWithPassword,
       signUp: h.signUp,
@@ -53,6 +57,7 @@ beforeEach(() => {
   h.state = { ...EMPTY_STATE };
   h.session = null;
   h.sessionError = null;
+  h.sessionThrows = null;
   h.cleared = 0;
   h.pull.mockReset().mockResolvedValue([]);
   h.push.mockReset().mockResolvedValue(undefined);
@@ -275,6 +280,13 @@ describe('syncNow', () => {
     h.state = { ...EMPTY_STATE, userId: 'A', signedIn: true };
     await syncNow();
     expect(h.state).toMatchObject({ signedIn: true, lastError: SIGN_IN_AGAIN });
+  });
+
+  it('keeps the reason of any other failure', async () => {
+    h.state = { ...EMPTY_STATE, userId: 'A', signedIn: true };
+    h.sessionThrows = new Error('Storage is not available');
+    expect(await syncNow()).toBe(false);
+    expect(h.state).toMatchObject({ signedIn: true, lastError: 'Storage is not available' });
   });
 
   // Signing in to the wrong account and closing the app at "This device has another account's data" leaves its session here.

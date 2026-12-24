@@ -8,7 +8,7 @@ import { remote, supabase } from './client';
 import { sessionOver } from './fetch';
 import { runSync } from './run';
 import { dexieStore as store } from './store';
-import { EMPTY_STATE, EPOCH, SIGN_IN_AGAIN } from './trigger';
+import { EMPTY_STATE, EPOCH, reasonOf, SIGN_IN_AGAIN } from './trigger';
 
 export type AuthResult = { ok: true } | { ok: false; error: string; field?: Field };
 export type SignInResult = AuthResult | { ok: false; needsCode: true } | { ok: false; otherAccount: true };
@@ -187,8 +187,9 @@ export function syncNow(opts: { full?: boolean } = {}): Promise<boolean> {
         await supabase.auth.signOut({ scope: 'local' });
         await store.setState({ lastError: SIGN_IN_AGAIN });
       }
-    } catch {
-      /* a sync never interrupts studying; the next trigger tries again */
+    } catch (e) {
+      // A sync never interrupts studying; the next trigger tries again.
+      await store.setState({ lastError: reasonOf(e) }).catch(() => {});
     } finally {
       running = null;
     }

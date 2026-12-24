@@ -195,6 +195,8 @@ export function AccountSection({ required }: { required?: boolean } = {}) {
                       ? `Last synced ${when(sync.lastSyncAt)}.`
                       : 'Syncing for the first time.'}
             </p>
+            {/* The service's own words, for whoever helps her: without them nobody can tell why a device stopped syncing. */}
+            {busy !== 'sync' && sync.lastError && sync.lastError !== ACCOUNT_FULL && <p className="caption">Reason: {sync.lastError}</p>}
           </div>
           <div className="row">
             <button

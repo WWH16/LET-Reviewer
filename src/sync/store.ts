@@ -1,20 +1,15 @@
 // The sync run's view of the local database.
 
 import { db } from '../db/db';
-import { getMeta, setMeta } from '../db/repo';
 import { clearAllDrafts } from '../db/draft';
 import type { Settings } from '../domain/types';
 import { upgradeQuestion } from '../domain/quiz';
 import type { Store } from './run';
-import { EMPTY_STATE, type SyncState } from './trigger';
-
-const getState = () => getMeta<SyncState>('sync', EMPTY_STATE);
+import { getState, setState } from './trigger';
 
 export const dexieStore: Store = {
   getState,
-  setState: async (patch) => {
-    await db.transaction('rw', db.meta, async () => void (await setMeta('sync', { ...(await getState()), ...patch })));
-  },
+  setState,
   index: async () => {
     const [questions, mockExams, settings, attemptIds] = await Promise.all([
       db.questions.toArray(),

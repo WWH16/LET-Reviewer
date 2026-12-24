@@ -1,6 +1,9 @@
 // The only file in src/sync the rest of the app imports. It has no Supabase code: the client, the
 // merge and the account calls load on demand, so a signed-out user never downloads them.
 
+import { db } from '../db/db';
+import { getMeta, setMeta } from '../db/repo';
+
 /** False when the build has no Supabase project: the Account section is hidden and nothing here runs. */
 export const syncAvailable = !!import.meta.env.VITE_SUPABASE_URL && !!import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
@@ -26,11 +29,18 @@ export const ACCOUNT_FULL = 'This account is full.';
 export const SIGN_IN_AGAIN = 'Sign in again.';
 export const EMPTY_STATE: SyncState = { userId: null, signedIn: false, pulledAt: EPOCH, pulledId: '', pushedAt: EPOCH, lastSyncAt: null, lastError: null };
 
+export const getState = () => getMeta<SyncState>('sync', EMPTY_STATE);
+export const setState = (patch: Partial<SyncState>) =>
+  db.transaction('rw', db.meta, async () => void (await setMeta('sync', { ...(await getState()), ...patch })));
+
+/** What a failed sync keeps in `lastError`, for Account to show: nobody sees the console of her phone. */
+export const reasonOf = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
 /**
  * Starts a background sync and returns at once. Does nothing signed out or with no project set. Never throws.
  * `full` starts over from the beginning: for after a backup restore, when old records are new to the account.
  */
 export function requestSync(opts: { full?: boolean } = {}): void {
   if (!syncAvailable) return;
-  import('./auth').then((m) => m.syncNow(opts)).catch(() => {});
+  import('./auth').then((m) => m.syncNow(opts)).catch((e) => setState({ lastError: reasonOf(e) })).catch(() => {});
 }

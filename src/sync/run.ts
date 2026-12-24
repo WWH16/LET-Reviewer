@@ -3,7 +3,7 @@
 // is finished by the next one.
 
 import { applyPulled, toPush, type LocalIndex, type PushRow, type Records, type Row } from './merge';
-import type { SyncState } from './trigger';
+import { reasonOf, type SyncState } from './trigger';
 
 export interface Remote {
   /** Rows after (updated_at, id), ordered by updated_at then id, at most `limit`. */
@@ -51,7 +51,7 @@ export async function runSync(remote: Remote, store: Store, userId: string, now:
     await store.setState({ pushedAt: pushStart, lastSyncAt: now(), lastError: null });
     return true;
   } catch (e) {
-    await store.setState({ lastError: e instanceof Error ? e.message : String(e) });
+    await store.setState({ lastError: reasonOf(e) });
     return false;
   }
 }
