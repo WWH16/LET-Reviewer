@@ -52,53 +52,47 @@ export function seeded(seed: number) {
   };
 }
 
-/** Stems of the frost, pixels from one pair of branches on them to the next, and from one pair of needles on those. */
-const STEMS = 5;
-const BRANCH = 7;
-const NEEDLE = 3.5;
+/** Pixels the frost reaches along the top of a card, and down its side. `snow.css` fades it out over the same. */
+const ALONG = 190;
+const DOWN = 112;
+/** Pixels of a needle from one bend, or twig, to the next. */
+const STEP = 1.6;
 /** Ice crystals branch at 60 degrees. */
 const FORK = Math.PI / 3;
 
 /**
- * Frost, as SVG paths in a square `span` wide, in its top right corner. As on a window it comes in from both edges: one
- * stem out of the corner, and others from along each edge, that lean away from it. Each is like an arm of a snowflake:
- * branches with needles on them, short at both of its ends.
+ * Frost in the top right corner of a card, as SVG paths from that corner: left of it is negative, down is positive. As on
+ * a window, needles of ice with twigs on them grow in from both edges, longer and closer together near the corner, and
+ * grains lie between them. The needles stop where the card's padding does, so none is behind a word.
  */
-export function fern(span: number, seed: number): { stems: string; needles: string } {
+export function ice(seed: number): { needles: string; twigs: string; grains: string } {
   const rand = seeded(seed);
-  let stems = '';
   let needles = '';
-  /** A branch, or a needle on one. */
-  const line = ([x, y]: Point, a: number, length: number) => {
-    needles += `M${at([x, y])}L${at([x - Math.cos(a) * length, y + Math.sin(a) * length])}`;
-  };
-  for (let s = 0; s < STEMS; s++) {
-    /** -1 for the last one along the top, 0 in the corner, 1 for the last one down the side. */
-    const along = (s / (STEMS - 1)) * 2 - 1;
-    let x = span - Math.max(0, -along) * span * 0.3;
-    let y = Math.max(0, along) * span * 0.3;
-    /** Its direction: 0 is along the top, a quarter turn is down the side. */
-    let a = (Math.PI / 4) * (1 + along * 0.72) + (rand() - 0.5) * 0.1;
-    // Long ones between short ones.
-    const length = span * (s % 2 ? 0.95 : 0.66) * (0.85 + rand() * 0.15) * (1 - Math.abs(along) * 0.3);
-    stems += `M${at([x, y])}`;
-    for (let d = BRANCH; d < length; d += BRANCH) {
-      // It bends a little on its way, but never back over an edge.
-      a = Math.min(Math.PI / 2, Math.max(0, a + along * 0.02 + (rand() - 0.5) * 0.05));
-      x -= Math.cos(a) * BRANCH;
-      y += Math.sin(a) * BRANCH;
-      stems += `L${at([x, y])}`;
-      const branch = Math.min(d * 0.55, (length - d) * 0.42) * (0.75 + rand() * 0.35);
-      for (const b of [a - FORK, a + FORK]) {
-        line([x, y], b, branch);
-        for (let k = NEEDLE; k < branch; k += NEEDLE) {
-          const from: Point = [x - Math.cos(b) * k, y + Math.sin(b) * k];
-          const needle = Math.min(k, branch - k) * 0.5 + 0.6;
-          line(from, b - FORK, needle);
-          line(from, b + FORK, needle);
-        }
+  let twigs = '';
+  let grains = '';
+  for (const reach of [ALONG, DOWN]) {
+    /** The point this far from the corner along the edge, and this far in from it. */
+    const point = (along: number, deep: number) => at(reach === ALONG ? [-along, deep] : [-deep, along]);
+    /** A needle, or a twig on one, or a twig on a twig. It bends a little on its way. */
+    const grow = (along: number, deep: number, lean: number, length: number, level: number) => {
+      let line = `M${point(along, deep)}`;
+      for (let d = STEP; d < length && Math.min(along, deep) < 12; d += STEP) {
+        lean += (rand() - 0.5) * 0.3;
+        along += Math.sin(lean) * STEP;
+        deep += Math.cos(lean) * STEP;
+        line += `L${point(along, deep)}`;
+        if (level < 2 && rand() < 0.7) grow(along, deep, lean + (rand() < 0.5 ? -FORK : FORK), (length - d) * (0.2 + rand() * 0.4), level + 1);
       }
+      if (level) twigs += line;
+      else needles += line;
+    };
+    for (let along = 3 + rand() * 4; along < reach; ) {
+      const near = 1 - along / reach;
+      grow(along, 0, near ** 2 * rand() * 0.7 + (rand() - 0.5) * 0.6, (6 + near ** 2 * 22) * (0.6 + rand() * 0.6), 0);
+      along += 2 + rand() * 4 + (1 - near ** 3) * 12;
     }
   }
-  return { stems, needles };
+  // A line with no length and a round end is a dot.
+  for (let i = 0; i < 320; i++) grains += `M${at([-ALONG * rand() ** 1.6, DOWN * rand() ** 1.6])}h0`;
+  return { needles, twigs, grains };
 }

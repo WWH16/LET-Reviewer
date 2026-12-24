@@ -1,6 +1,6 @@
 // The shapes of the snow, and which cards it reaches.
 import { expect, it } from 'vitest';
-import { covered, fern, outline } from './shape';
+import { covered, ice, outline } from './shape';
 
 const box = (left: number, top: number, width: number) => ({ left, right: left + width, top });
 
@@ -65,16 +65,24 @@ it('lies the same way each time, and draws nothing wrong on a card that is hidde
   expect(outline(0, 1, 12)).not.toMatch(/NaN|Infinity/);
 });
 
-it('grows frost in from both edges of the top right corner, the same way each time', () => {
-  const { stems, needles } = fern(120, 11);
-  expect(stems + needles).not.toMatch(/NaN|Infinity/);
-  expect(fern(120, 11)).toEqual({ stems, needles });
-  // No two stems start in the same place, or they would make a knot there.
-  const starts = [...stems.matchAll(/M(\S+) ([^L]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
-  expect(starts.length).toBeGreaterThan(4);
-  expect(starts.every(([x, y]) => x === 120 || y === 0)).toBe(true);
-  expect(starts.every(([x, y], i) => starts.every(([x2, y2], j) => i === j || Math.hypot(x - x2, y - y2) > 6))).toBe(true);
-  // Every stem stays inside the square: none reaches back over the edges it grows from.
-  const xs = [...stems.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
-  expect(xs.every(([x, y]) => x <= 120 && x >= 0 && y >= 0 && y <= 120)).toBe(true);
+it('grows frost in from both edges of a corner, thickest in the corner, and the same way each time', () => {
+  const frost = ice(5);
+  const { needles, twigs, grains } = frost;
+  expect(ice(5)).toEqual(frost);
+  expect(needles + twigs + grains).not.toMatch(/NaN|Infinity/);
+  // How far each point is from the corner, along the top and down the side.
+  const points = (d: string) => [...d.matchAll(/([ML])(-?[\d.]+) (-?[\d.]+)/g)].map((m) => ({ start: m[1] === 'M', x: -Number(m[2]), y: Number(m[3]) }));
+  const starts = points(needles).filter((p) => p.start);
+  expect(starts.every(({ x, y }) => x === 0 || y === 0)).toBe(true);
+  const top = starts.filter(({ y }) => y === 0).map(({ x }) => x);
+  const side = starts.filter(({ x }) => x === 0).map(({ y }) => y);
+  for (const edge of [top, side]) {
+    expect(edge.length).toBeGreaterThan(8);
+    expect(Math.max(...edge)).toBeGreaterThan(90);
+    expect(edge.filter((far) => far < Math.max(...edge) / 2).length).toBeGreaterThan(edge.length / 2);
+  }
+  const all = points(grains);
+  expect(all.filter(({ x, y }) => x < 95 && y < 56).length).toBeGreaterThan(all.length / 3);
+  // The needles stay in the card's padding, so none is behind a word: on a phone words start 14px in.
+  expect(Math.max(...points(needles + twigs).map(({ x, y }) => Math.min(x, y)))).toBeLessThan(14);
 });

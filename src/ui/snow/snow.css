@@ -6,8 +6,7 @@
   --snow-low: #cfe3f8;
   --snow-shade: #c3d8ef;
   --snow-edge: #9cc2ea;
-  --frost: #9abbdd;
-  --frost-far: 0.42;
+  --frost: rgb(95 159 230 / 0.9);
 }
 [data-theme='dark'] {
   --flake: #f3f7fc;
@@ -15,12 +14,10 @@
   --snow-low: #dfe9f5;
   --snow-shade: #b9c8da;
   --snow-edge: transparent;
-  --frost: #e8f3ff;
-  --frost-far: 0.13;
+  --frost: rgb(232 243 255 / 0.6);
 }
 .kn-inverse {
-  --frost: #e8f3ff;
-  --frost-far: 0.13;
+  --frost: rgb(232 243 255 / 0.6);
 }
 
 /* From the header, where it comes in the page, to about the foot of the first cards. Behind words and cards: #root is a
@@ -102,26 +99,23 @@
   fill: var(--snow-low);
   stroke: var(--snow-edge);
 }
-/* The frost is under the snow, in the corner. Words start about a third of the way in, and from there it is so faint
-   that they keep a contrast of 4.5 to 1. */
+/* Under the snow and the words: a line of ice on the card's edge, a little haze, and needles and grains of ice. All of it
+   fades out from two of the corners. Words can lie over the grains, so those are faint enough to keep a contrast of 4.5 to 1. */
 .frost {
   position: absolute;
-  top: 0;
-  right: 0;
+  top: -1px;
+  left: -1px;
   z-index: -1;
-  width: min(5.5rem, 45%);
-  border-top-right-radius: inherit;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--frost) 12%, transparent);
+  box-shadow: inset 0 0 0 1px var(--frost);
+  mask-image: radial-gradient(190px 112px at 100% 0, #000, transparent), radial-gradient(114px 67px at 0 100%, #000, transparent);
+  fill: none;
+  stroke: var(--frost);
+  stroke-linecap: round;
   pointer-events: none;
-}
-.frost-far {
-  stop-opacity: var(--frost-far);
-}
-/* The days left are a short number and a short line, both on the left. The frost can have the rest of that card. */
-.countdown:has(.figure) {
-  --frost-far: 0.7;
-}
-.countdown:has(.figure) > .frost {
-  width: 7.5rem;
 }
 /* app.css has a rule for the last part of the card that starts a quiz. With snow on the card, that is the part before it. */
 @media (min-width: 701px) {

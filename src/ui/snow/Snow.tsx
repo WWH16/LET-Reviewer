@@ -1,11 +1,11 @@
 // The app's Christmas snow. It is all decoration: hidden from screen readers, and nothing in it takes a click.
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { dayKey } from '../../domain/dates';
 import { btn } from '../btn';
 import { Icon } from '../Icon';
 import { inSeason, showSnow, useSnow } from './season';
-import { covered, fern, outline, seeded } from './shape';
+import { covered, ice, outline, seeded } from './shape';
 import './snow.css';
 
 /** Seconds the slowest flake takes to fall. */
@@ -60,11 +60,8 @@ export function SnowToggle() {
   );
 }
 
-/** The square the frost is drawn in. `snow.css` sets how large it is on a card. */
-const FROST = 120;
-
-/** Snow along the top of the card it is put in, and a little frost in the corner under it. */
-function Drift({ seed, frost }: { seed: number; frost: ReturnType<typeof fern> }) {
+/** Snow along the top of the card it is put in, and frost in two of its corners: the top right one, and less of it in the bottom left. */
+function Drift({ seed, frost }: { seed: number; frost: ReactNode }) {
   const ref = useRef<SVGSVGElement>(null);
   const [snow, setSnow] = useState('');
   useLayoutEffect(() => {
@@ -77,20 +74,29 @@ function Drift({ seed, frost }: { seed: number; frost: ReturnType<typeof fern> }
   }, [seed]);
   return (
     <>
-      <svg className="frost" viewBox={`0 0 ${FROST} ${FROST}`} fill="none" stroke={`url(#frost-${seed})`} aria-hidden="true">
-        {/* Strong in the corner, where no words are; faint from there on, where some can be; and nothing where it ends. */}
-        <radialGradient id={`frost-${seed}`} gradientUnits="userSpaceOnUse" cx={FROST} cy="0" r={FROST}>
-          <stop offset="0" stopColor="var(--frost)" />
-          <stop offset="0.3" stopColor="var(--frost)" className="frost-far" />
-          <stop offset="1" stopColor="var(--frost)" stopOpacity="0" />
-        </radialGradient>
-        <path d={`M0 0H${FROST}V${FROST}H0Z`} fill={`url(#frost-${seed})`} fillOpacity="0.25" stroke="none" />
-        <path d={frost.stems} />
-        <path d={frost.needles} strokeWidth="0.65" />
+      <svg className="frost" aria-hidden="true">
+        <svg x="100%" overflow="visible">
+          {frost}
+        </svg>
+        <svg y="100%" overflow="visible">
+          <g transform="scale(-0.6)">{frost}</g>
+        </svg>
       </svg>
       <svg ref={ref} className="drift" aria-hidden="true">
         <path d={snow} />
       </svg>
+    </>
+  );
+}
+
+/** The frost of one corner, the same on every card. */
+function frosted() {
+  const { needles, twigs, grains } = ice(5);
+  return (
+    <>
+      <path d={needles} strokeWidth="0.6" />
+      <path d={twigs} strokeWidth="0.4" />
+      <path d={grains} strokeWidth="1.2" strokeOpacity="0.4" />
     </>
   );
 }
@@ -116,7 +122,7 @@ export function Snow({ flakes = 30 }: { flakes?: number }) {
 
 function Snowing({ flakes }: { flakes: number }) {
   const [cards, setCards] = useState<Element[]>([]);
-  const [frost] = useState(() => fern(FROST, 5));
+  const [frost] = useState(frosted);
   useLayoutEffect(() => {
     const look = () => {
       const next = snowed();
