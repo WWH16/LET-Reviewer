@@ -138,7 +138,7 @@ F0 to Verify are the record of the first build (November 2026). Screens and name
 ### After the first build
 - [x] Phase 2b: accounts and sync with Supabase (2026-11-17). Where the keys are set, a visitor signs in first (2026-11-25).
 - [x] Phase 3c: photo grading (2026-11-16), in the app itself (`src/domain/sheet.ts`), not through Claude chat
-- [ ] One line in Supabase's SQL Editor (**needs your OK**): `revoke execute on function public.docs_usage() from public, anon, authenticated;`. The limits and guards files ran on the live project on 2026-12-24, before the guards file had this line. It only makes a warning in the Security Advisor go away: nobody can call that function as it is.
+- [x] The live database has all three SQL files (2026-12-24). The limits file had not been run before that day either. No row changed, a visitor gets nothing, and the Security Advisor shows only the warnings that `docs/setup-supabase.md`, part 2, says to expect.
 - [ ] Run the tests before a push goes live. `npm run build` checks the types and builds, but it runs no tests, so a push with a failing test still goes live.
 - [ ] Email for new accounts (**needs you**: the Supabase dashboard). Supabase's own sender is for testing and sends only a few emails an hour, so new people may get no code. A free project also pauses after a week of little use. Steps: `docs/setup-supabase.md`, part 6.
 - [ ] A real phone (**needs you**): Android, and Safari on an iPhone. Install it, study in airplane mode, sync after, and scan a printed sheet on the live site. Then Firefox and a screen reader.
