@@ -109,11 +109,7 @@
 .countdown:has(.figure) > .frost {
   width: 7.5rem;
 }
-/* Snow and frost are the last things in their card, so the card's own last one, which app.css has a rule for, is the
-   one before them. */
-.setting-row:has(+ .frost) {
-  padding-bottom: 0;
-}
+/* app.css has a rule for the last part of the card that starts a quiz. With snow on the card, that is the part before it. */
 @media (min-width: 701px) {
   .start-card > :has(+ .frost) > .row {
     justify-content: flex-end;
