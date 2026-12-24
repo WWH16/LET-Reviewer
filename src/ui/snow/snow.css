@@ -66,9 +66,9 @@
     transform: translateX(9px);
   }
 }
-/* A phone has less room, so fewer flakes. */
+/* A phone has less room, so a third fewer flakes. */
 @media (max-width: 620px) {
-  .fall > i:nth-child(n + 20) {
+  .fall > i:nth-child(3n) {
     display: none;
   }
 }

@@ -46,8 +46,8 @@ export function outline(w: number, deep: number, seed: number, r: number): { fil
   return { edge, fill: `${edge}L${at(low[0])}${through(low)}Z` };
 }
 
-/** A small seeded generator, so the frost grows the same way each time. */
-function seeded(seed: number) {
+/** A small seeded generator, so the frost and the flakes are the same each time. */
+export function seeded(seed: number) {
   let a = seed;
   return () => {
     a = (a + 0x6d2b79f5) | 0;

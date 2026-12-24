@@ -5,22 +5,24 @@ import { dayKey } from '../../domain/dates';
 import { btn } from '../btn';
 import { Icon } from '../Icon';
 import { inSeason, showSnow, useSnow } from './season';
-import { covered, fern, outline } from './shape';
+import { covered, fern, outline, seeded } from './shape';
 import './snow.css';
 
-const FLAKES = 30;
 /** Seconds the slowest flake takes to fall. */
 const SLOWEST = 34;
 
 /** Flakes behind the page. CSS moves them, so no script runs while they fall. */
-function Fall() {
+export function Fall({ flakes }: { flakes: number }) {
+  // With this seed no part of the page is without a near one.
+  const rand = seeded(405);
   return (
     <div className="fall" aria-hidden="true">
-      {Array.from({ length: FLAKES }, (_, i) => {
-        // Spread by the golden ratio: even, and never in rows. Near flakes are larger, brighter and faster.
-        const near = (i * 0.382 + 0.2) % 1;
+      {Array.from({ length: flakes }, (_, i) => {
+        // Even from side to side, by the golden ratio, and the rest by chance, or they would fall in rows. Near flakes are
+        // larger, brighter and faster.
+        const near = rand();
         const time = SLOWEST * (1 - near * 0.44);
-        const sway = 3.6 + ((i * 0.77) % 1) * 3;
+        const sway = 3.6 + rand() * 3;
         return (
           <i
             key={i}
@@ -30,7 +32,7 @@ function Fall() {
               opacity: 0.4 + near * 0.55,
               animationDuration: `${time.toFixed(1)}s, ${sway.toFixed(1)}s`,
               // Each starts part of the way down, so the page opens in the middle of the snow.
-              animationDelay: `-${(((i * 0.755) % 1) * time).toFixed(1)}s, -${(((i * 0.57) % 1) * sway).toFixed(1)}s`,
+              animationDelay: `-${(rand() * time).toFixed(1)}s, -${(rand() * sway).toFixed(1)}s`,
             }}
           />
         );
@@ -115,11 +117,11 @@ function snowed(): Snowed[] {
  * so none of its pages has to know about it, and the flakes go on while she moves between them. A screen before the app
  * has its own.
  */
-export function Snow() {
-  return useSnow() ? <Snowing /> : null;
+export function Snow({ flakes = 30 }: { flakes?: number }) {
+  return useSnow() ? <Snowing flakes={flakes} /> : null;
 }
 
-function Snowing() {
+function Snowing({ flakes }: { flakes: number }) {
   const [cards, setCards] = useState<Snowed[]>([]);
   const [frost] = useState(() => fern(FROST, 11));
   useLayoutEffect(() => {
@@ -142,7 +144,7 @@ function Snowing() {
   }, []);
   return (
     <>
-      <Fall />
+      <Fall flakes={flakes} />
       {cards.map(([card, deep], i) => createPortal(<Drift deep={deep} seed={1 + 3 * i} frost={frost} />, card, String(i)))}
     </>
   );

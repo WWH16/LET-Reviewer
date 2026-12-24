@@ -4,6 +4,6 @@ import { expect, it } from 'vitest';
 
 it.each(['App.tsx', 'SignInScreen.tsx'])('%s has the snow, and the button that hides it', (file) => {
   const screen = readFileSync(new URL(file, import.meta.url), 'utf8');
-  expect(screen).toContain('<Snow />');
+  expect(screen).toMatch(/<Snow [^>]*\/>/);
   expect(screen).toContain('<SnowToggle />');
 });
