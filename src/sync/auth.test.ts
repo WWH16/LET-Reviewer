@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { EMPTY_STATE, SIGN_IN_AGAIN, type SyncState } from './trigger';
+import { EMPTY_STATE, EPOCH, SIGN_IN_AGAIN, type SyncState } from './trigger';
 
 // The Supabase client and the local store are replaced, so these run with no network and no IndexedDB.
 const h = vi.hoisted(() => ({
@@ -17,6 +17,7 @@ const h = vi.hoisted(() => ({
   signOut: vi.fn(async () => ({ error: null })),
   rpc: vi.fn(async (_name: string) => ({ error: null as unknown })),
   saveSettings: vi.fn(async (_patch: unknown) => {}),
+  changed: vi.fn(async (_since: string) => ({ questions: [], mockExams: [], settings: null, attempts: [] })),
   cleared: 0,
 }));
 
@@ -39,7 +40,7 @@ vi.mock('./client', () => ({
     rpc: h.rpc,
   },
 }));
-vi.mock('../db/repo', () => ({ saveSettings: h.saveSettings }));
+vi.mock('../db/repo', () => ({ saveSettings: h.saveSettings, nowIso: () => new Date().toISOString() }));
 vi.mock('./store', () => ({
   dexieStore: {
     getState: async () => h.state,
@@ -47,7 +48,7 @@ vi.mock('./store', () => ({
     restoredAt: async () => undefined,
     index: async () => ({ questions: new Map(), mockExams: new Map(), settingsUpdatedAt: null, attemptIds: new Set() }),
     write: async () => {},
-    changed: async () => ({ questions: [], mockExams: [], settings: null, attempts: [] }),
+    changed: h.changed,
     clear: async () => void h.cleared++,
   },
 }));
@@ -70,6 +71,7 @@ beforeEach(() => {
   h.signOut.mockClear();
   h.rpc.mockReset().mockResolvedValue({ error: null });
   h.saveSettings.mockReset().mockResolvedValue(undefined);
+  h.changed.mockClear();
   vi.unstubAllGlobals();
 });
 
@@ -251,6 +253,23 @@ describe('syncNow', () => {
     expect(await Promise.all([syncNow(), syncNow(), syncNow()])).toEqual([true, true, true]);
     expect(h.pull).toHaveBeenCalledTimes(2);
     expect(most).toBe(1);
+  });
+
+  // A clock that was ahead at the last sync and is right again: what she does now is dated before that sync.
+  it('sends everything once more when the clock went back since the last sync', async () => {
+    h.session = { user: { id: 'A', email: 'a@example.test' } };
+    h.state = { ...EMPTY_STATE, userId: 'A', signedIn: true, pushedAt: '2999-01-01T00:00:00.000Z' };
+    expect(await syncNow()).toBe(true);
+    expect(h.changed).toHaveBeenCalledWith(EPOCH);
+    expect(h.state.pushedAt < '2999').toBe(true);
+  });
+
+  // By the time she is online again, the clock may have passed that sync, and nothing would tell.
+  it('notices the clock also when it cannot sync', async () => {
+    h.state = { ...EMPTY_STATE, userId: 'A', signedIn: true, pushedAt: '2999-01-01T00:00:00.000Z' };
+    h.sessionError = { name: 'AuthRetryableFetchError', message: 'Failed to fetch' };
+    expect(await syncNow()).toBe(false);
+    expect(h.state.pushedAt).toBe(EPOCH);
   });
 
   // Her questions and answers are on this device, so only Sign out closes the app.

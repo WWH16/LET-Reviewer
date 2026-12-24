@@ -2,8 +2,9 @@
 // To change the schema, add a new `db.version(n)` below with an `.upgrade()`, and bump
 // SCHEMA_VERSION in domain/types.ts so backups record which shape they hold.
 
-import Dexie, { type EntityTable } from 'dexie';
+import Dexie, { type EntityTable, type Table } from 'dexie';
 import type { Attempt, MockExam, Question, Settings } from '../domain/types';
+import { dateAfter } from '../domain/dates';
 import { upgradeQuestion } from '../domain/quiz';
 
 /** Device-only values (never synced): last backup, drill presets, storage status. */
@@ -37,3 +38,11 @@ db.version(2)
 
 // The bank's status, source and import-batch filters are gone.
 db.version(3).stores({ questions: 'id, quizId, area, subarea, updatedAt' });
+
+// Of two versions of a record the newest wins, in her account and on her other devices. So a change is dated after the
+// version it was made on, also when this device's clock is behind: or the change would be dropped without a word.
+for (const table of [db.questions, db.mockExams, db.settings] as Table<{ updatedAt: string }>[]) {
+  table.hook('updating', ({ updatedAt }: { updatedAt?: string }, _id, old) =>
+    updatedAt ? { updatedAt: dateAfter(updatedAt, old.updatedAt) } : undefined,
+  );
+}

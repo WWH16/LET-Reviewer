@@ -3,12 +3,12 @@
 // which is also where a Supabase redirect link would put its tokens.
 
 import type { Field } from '../domain/account';
-import { saveSettings } from '../db/repo';
+import { nowIso, saveSettings } from '../db/repo';
 import { remote, supabase } from './client';
 import { sessionOver } from './fetch';
 import { runSync } from './run';
 import { dexieStore as store } from './store';
-import { EMPTY_STATE, PULL_ALL, reasonOf, SIGN_IN_AGAIN } from './trigger';
+import { EMPTY_STATE, EPOCH, PULL_ALL, reasonOf, SIGN_IN_AGAIN } from './trigger';
 
 export type AuthResult = { ok: true } | { ok: false; error: string; field?: Field };
 export type SignInResult = AuthResult | { ok: false; needsCode: true } | { ok: false; otherAccount: true };
@@ -172,6 +172,9 @@ export function syncNow(): Promise<boolean> {
 async function sync(): Promise<boolean> {
   try {
     const state = await store.getState();
+    // The clock was ahead at the last sync and has been set right, so what she did since is dated before that sync:
+    // everything goes up once more. Looked at first, also offline: later the clock has passed it, and nothing would tell.
+    if (nowIso() < state.pushedAt) await store.setState({ pushedAt: EPOCH });
     if (!state.signedIn) return false;
     const { data, error } = await supabase.auth.getSession();
     const userId = data.session?.user.id;
