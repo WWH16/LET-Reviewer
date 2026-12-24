@@ -15,7 +15,10 @@ Menu names below are the Supabase dashboard's at the time of writing; if one has
 2. Paste the whole of `supabase/migrations/20261117000000_docs.sql` and press **Run**. It should finish with "Success. No rows returned".
 3. Do the same with `supabase/migrations/20261210000000_limits.sql`: it caps a row at 64 KB and an account at 100 MB, so no one account can fill the project.
 4. Do the same with `supabase/migrations/20261224000000_guards.sql`. It keeps an older version of a record from replacing a newer one, keeps a device from missing changes when two others send theirs at the same moment, counts a row's real size, and says outright who may read and write the table, which a new Supabase project no longer does by itself. The app works without it, only less safely, and running it again does no harm.
-5. Open **Advisors → Security**. There should be no warning about `public.docs` or `delete_my_account`. An info note that `public.doc_usage` has row-level security on and no policies is expected: only the database itself reads that table.
+5. Open **Advisors → Security Advisor**. There should be no errors. Two warnings and one note are expected:
+   - Signed-in users can run `delete_my_account`. That is what Delete account does, and it removes the caller's own account, never another.
+   - Leaked password protection is off. Supabase offers it from the Pro plan up.
+   - `public.doc_usage` has row-level security on and no policies. Only the database itself reads that table.
 
 A project that is running already needs only the files it has not had yet, in the order of their names. Nobody has to stop using the app meanwhile. This query says which of the three it has had (`true`):
 
@@ -113,7 +116,7 @@ order by last_change desc nulls last;
 
 **The whole project:** **Reports** charts the size of the database and the traffic. The free plan holds 500 MB and sends 5 GB a month.
 
-**Requests that were refused:** **Logs**, log type **API Gateway**, filter **Status**. That filter takes one status at a time. For all of them at once, open **Explorer**, choose **Run SQL** with **Logs** as the source, and run this. The free plan keeps logs for one day.
+**Requests that were refused:** in **SQL Editor**, open the menu next to **Save** that says **Database**, choose **Logs**, and set its **Time range** to **Last 24 hours**: it starts at one hour, and the free plan keeps no more than a day. Then run this. It leaves out `/admin/`, the dashboard's own requests.
 
 ```sql
 select timestamp,
@@ -122,6 +125,7 @@ select timestamp,
 from logs
 where source = 'edge_logs'
   and toInt32OrZero(log_attributes['response.status_code']) >= 400
+  and log_attributes['request.path'] not like '/admin/%'
 order by timestamp desc
 limit 100;
 ```
@@ -129,6 +133,7 @@ limit 100;
 | Status | What it means | What to do |
 |---|---|---|
 | 400, 401 or 403, path `/auth/` | A wrong password or code, or a session that is over | Nothing. The app says so, or asks that person to sign in again |
+| 401, path `/rest/` | Someone asked for records without a valid sign-in, and got none | Nothing, unless it goes on |
 | 400, path `/rest/` | A record the database does not take, or an account that is full | Look at that account's MB. What is refused stays on the device, and Account says so |
 | 402, any path | The project is over a limit of its plan | Look at Reports |
 | 429 | Too many requests at once | Nothing, unless it goes on |
