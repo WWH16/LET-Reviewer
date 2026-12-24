@@ -31,13 +31,14 @@ function fakeRemote(seed: Row[] = []) {
   return { remote, rows, calls, failNextPush: (n = 1) => (failPush = n) };
 }
 
-function fakeStore(initial: Partial<Records> = {}, state: Partial<SyncState> = {}) {
+function fakeStore(initial: Partial<Records> = {}, state: Partial<SyncState> = {}, restoredAt?: string) {
   const data: Records = { questions: [], mockExams: [], settings: null, attempts: [], ...initial };
   let s: SyncState = { ...EMPTY_STATE, ...state };
   const writes: Records[] = [];
   const store: Store = {
     getState: async () => s,
     setState: async (patch) => void (s = { ...s, ...patch }),
+    restoredAt: async () => restoredAt,
     index: async (): Promise<LocalIndex> => ({
       questions: new Map(data.questions.map((x) => [x.id, x.updatedAt])),
       mockExams: new Map(data.mockExams.map((x) => [x.id, x.updatedAt])),
@@ -111,6 +112,24 @@ describe('runSync', () => {
     expect(await runSync(r.remote, s.store, 'A', now)).toBe(true);
     expect(r.rows.size).toBe(700);
     expect(s.data.attempts).toHaveLength(700);
+  });
+
+  // The restored records are old by date but may be new to the account, and what came after the backup is only there.
+  it('starts over from the beginning once after a restore', async () => {
+    const r = fakeRemote([remoteRow('later', 1)]);
+    const s = fakeStore({ attempts: [att('a1', stamp(2))] }, { userId: 'A', pulledAt: stamp(9), pulledId: 'x', pushedAt: stamp(9) }, stamp(10));
+    await runSync(r.remote, s.store, 'A', now);
+    expect(s.data.questions.map((x) => x.id)).toEqual(['later']);
+    expect([...r.rows.keys()].sort()).toEqual(['attempts/a1', 'questions/later']);
+    await runSync(r.remote, s.store, 'A', now);
+    expect(r.calls.push).toHaveLength(1);
+  });
+
+  it('does not start over after an erase, which forgets the restore', async () => {
+    const r = fakeRemote([remoteRow('old', 1)]);
+    const s = fakeStore({}, { userId: 'A', pulledAt: stamp(9), pulledId: 'x', pushedAt: stamp(9), restoredAt: stamp(5) });
+    await runSync(r.remote, s.store, 'A', now);
+    expect(s.data.questions).toEqual([]);
   });
 
   it('refuses to run for a different account', async () => {

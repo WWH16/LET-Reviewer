@@ -18,6 +18,8 @@ export interface SyncState {
   pulledId: string;
   /** Push cursor: device time when the last successful push started. */
   pushedAt: string;
+  /** The last backup restore a sync has started over for. */
+  restoredAt?: string;
   lastSyncAt: string | null;
   lastError: string | null;
 }
@@ -27,7 +29,9 @@ export const EPOCH = '1970-01-01T00:00:00.000Z';
 export const ACCOUNT_FULL = 'This account is full.';
 /** The session is over: a new password elsewhere, or too long unused. Everything on the device stays open; only syncing waits. */
 export const SIGN_IN_AGAIN = 'Sign in again.';
-export const EMPTY_STATE: SyncState = { userId: null, signedIn: false, pulledAt: EPOCH, pulledId: '', pushedAt: EPOCH, lastSyncAt: null, lastError: null };
+/** The pull cursor from the beginning: everything in the account comes down once more. */
+export const PULL_ALL = { pulledAt: EPOCH, pulledId: '' };
+export const EMPTY_STATE: SyncState = { userId: null, signedIn: false, ...PULL_ALL, pushedAt: EPOCH, lastSyncAt: null, lastError: null };
 
 export const getState = () => getMeta<SyncState>('sync', EMPTY_STATE);
 export const setState = (patch: Partial<SyncState>) =>
@@ -36,11 +40,8 @@ export const setState = (patch: Partial<SyncState>) =>
 /** What a failed sync keeps in `lastError`, for Account to show: nobody sees the console of her phone. */
 export const reasonOf = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-/**
- * Starts a background sync and returns at once. Does nothing signed out or with no project set. Never throws.
- * `full` starts over from the beginning: for after a backup restore, when old records are new to the account.
- */
-export function requestSync(opts: { full?: boolean } = {}): void {
+/** Starts a background sync and returns at once. Does nothing signed out or with no project set. Never throws. */
+export function requestSync(): void {
   if (!syncAvailable) return;
-  import('./auth').then((m) => m.syncNow(opts)).catch((e) => setState({ lastError: reasonOf(e) })).catch(() => {});
+  import('./auth').then((m) => m.syncNow()).catch((e) => setState({ lastError: reasonOf(e) })).catch(() => {});
 }

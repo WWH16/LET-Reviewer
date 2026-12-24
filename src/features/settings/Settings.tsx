@@ -360,8 +360,7 @@ export function Settings() {
                 className={btn.primary}
                 onClick={async () => {
                   await restoreBackup(restore.backup);
-                  // The restored records are old by date but may be new to the account: sync from the start.
-                  requestSync({ full: true });
+                  requestSync();
                   setRestore(null);
                   announce('Backup restored');
                 }}

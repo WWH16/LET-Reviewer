@@ -3,9 +3,9 @@
 import { db } from './db';
 import { getSettings, nowIso, setMeta } from './repo';
 import { clearAllDrafts } from './draft';
-import { KEYS, SCHEMA_VERSION, settingsAfterErase, type Backup } from '../domain/types';
+import { KEYS, SCHEMA_VERSION, settingsAfterErase, type Backup, type MockExam, type Question } from '../domain/types';
 import { upgradeQuestion } from '../domain/quiz';
-import { isoDay } from '../domain/dates';
+import { dateAfter, isoDay } from '../domain/dates';
 
 export async function exportBackup(): Promise<{ filename: string; text: string }> {
   const [questions, attempts, mockExams, settings] = await Promise.all([
@@ -159,14 +159,29 @@ export function checkBackup(v: Record<string, unknown>): { ok: true; backup: Bac
   return { ok: true, backup, counts: { questions, attempts: backup.attempts.length } };
 }
 
+const isGraded = (r?: Question | MockExam) => !!r && 'status' in r && r.status === 'graded' && !r.deleted;
+/**
+ * A backup's records, dated now: in her account the newest version wins, so with their own dates the next sync would undo
+ * the restore. `here` is what this device has of each. Two keep their date: one already removed in the backup, as a
+ * restore removes nothing from the account, and an exam graded since, whose answers are counted there already.
+ */
+export const restored = <T extends Question | MockExam>(list: readonly T[], here: readonly (T | undefined)[], now: string): T[] =>
+  list.map((r, i) => (r.deleted || (isGraded(here[i]) && !isGraded(r)) ? r : { ...r, updatedAt: dateAfter(now, here[i]?.updatedAt) }));
+
 export async function restoreBackup(b: Backup) {
   clearAllDrafts();
-  await db.transaction('rw', [db.questions, db.attempts, db.mockExams, db.settings], async () => {
+  const now = nowIso();
+  await db.transaction('rw', [db.questions, db.attempts, db.mockExams, db.settings, db.meta], async () => {
+    const questions = restored(b.questions, await db.questions.bulkGet(b.questions.map((q) => q.id)), now);
+    const mockExams = restored(b.mockExams, await db.mockExams.bulkGet(b.mockExams.map((e) => e.id)), now);
+    const settings = b.settings && { ...b.settings, updatedAt: dateAfter(now, (await db.settings.get('settings'))?.updatedAt) };
     await Promise.all([db.questions.clear(), db.attempts.clear(), db.mockExams.clear(), db.settings.clear()]);
-    await db.questions.bulkAdd(b.questions);
+    await db.questions.bulkAdd(questions);
     await db.attempts.bulkAdd(b.attempts);
-    await db.mockExams.bulkAdd(b.mockExams);
-    if (b.settings) await db.settings.put(b.settings);
+    await db.mockExams.bulkAdd(mockExams);
+    if (settings) await db.settings.put(settings);
+    // The next sync, whenever that is, starts over from the beginning (sync/run.ts).
+    await setMeta('restoredAt', now);
   });
 }
 

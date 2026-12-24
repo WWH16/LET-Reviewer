@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parsePasted, previewImport, previewQuiz, validateItem } from './validate';
 import { examLabel } from './ids';
-import { dayKey, streak, studyDays, tickMs, timeWarning } from './dates';
+import { dateAfter, dayKey, streak, studyDays, tickMs, timeWarning } from './dates';
 import { drawMock, quotas } from './examDraw';
 import { retakeLimit } from './let-config';
 import { examPace, lastResults, missCounts, pastTakes, recentByArea, recentPartScores, subjectScores, tallyBy, usualPace, weakestSubjects, weeklyScores } from './scoring';
@@ -169,6 +169,21 @@ describe('days and streaks', () => {
     expect(streak(new Set(days), '2026-11-17')).toBe(0);
   });
 
+});
+
+describe('dateAfter', () => {
+  const now = '2026-12-24T08:00:00.000Z';
+  it('is now, for a new record or one changed before', () => {
+    expect(dateAfter(now)).toBe(now);
+    expect(dateAfter(now, '2026-12-23T08:00:00.000Z')).toBe(now);
+  });
+  it('is later than the version it replaces, also when the clock is behind it', () => {
+    expect(dateAfter(now, now)).toBe('2026-12-24T08:00:00.001Z');
+    expect(dateAfter(now, '2027-01-01T00:00:00.999Z')).toBe('2027-01-01T00:00:01.000Z');
+  });
+  it('is now when the old date cannot be read', () => {
+    expect(dateAfter(now, 'yesterday')).toBe(now);
+  });
 });
 
 describe('tickMs', () => {

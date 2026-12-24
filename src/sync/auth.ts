@@ -8,7 +8,7 @@ import { remote, supabase } from './client';
 import { sessionOver } from './fetch';
 import { runSync } from './run';
 import { dexieStore as store } from './store';
-import { EMPTY_STATE, EPOCH, reasonOf, SIGN_IN_AGAIN } from './trigger';
+import { EMPTY_STATE, reasonOf, SIGN_IN_AGAIN } from './trigger';
 
 export type AuthResult = { ok: true } | { ok: false; error: string; field?: Field };
 export type SignInResult = AuthResult | { ok: false; needsCode: true } | { ok: false; otherAccount: true };
@@ -157,43 +157,41 @@ export async function currentEmail(): Promise<string | null> {
 }
 
 let running: Promise<boolean> | null = null;
+let next: Promise<boolean> | null = null;
 
 /**
- * One sync, if signed in. Calls made while one runs share it. Never throws: true only when everything went through.
- * `full` starts both cursors over, for after a backup restore.
+ * One sync, if signed in. Calls made while one runs get one more after it, as what changed meanwhile may have come too
+ * late for that one. Never throws: true only when everything went through.
  */
-export function syncNow(opts: { full?: boolean } = {}): Promise<boolean> {
-  // A restore must not be swallowed by a run already under way: wait for it, then start over.
-  if (opts.full && running) return running.then(() => syncNow(opts));
-  running ??= (async () => {
-    try {
-      const state = await store.getState();
-      if (!state.signedIn) return false;
-      const { data, error } = await supabase.auth.getSession();
-      const userId = data.session?.user.id;
-      // The session of another account, left from a sign-in she did not finish, is none for this device's data.
-      if (!userId || (state.userId && userId !== state.userId)) {
-        // Offline after the access token expired (about an hour), Supabase could not renew it, but the session is
-        // still stored: a sync once the network is back does.
-        await store.setState({ lastError: error && isOffline(error) ? error.message : SIGN_IN_AGAIN });
-        return false;
-      }
-      if (opts.full) await store.setState({ pulledAt: EPOCH, pulledId: '', pushedAt: EPOCH });
-      if (await runSync(remote, store, userId)) return true;
-      // A failed run is no network, a service that refuses everyone for now (both: try again later), or a session the
-      // server no longer accepts.
-      const check = await supabase.auth.getUser();
-      if (check.error && sessionOver(check.error.status)) {
-        await supabase.auth.signOut({ scope: 'local' });
-        await store.setState({ lastError: SIGN_IN_AGAIN });
-      }
-    } catch (e) {
-      // A sync never interrupts studying; the next trigger tries again.
-      await store.setState({ lastError: reasonOf(e) }).catch(() => {});
-    } finally {
-      running = null;
+export function syncNow(): Promise<boolean> {
+  if (running) return (next ??= running.then(() => ((next = null), syncNow())));
+  return (running = sync().finally(() => void (running = null)));
+}
+
+async function sync(): Promise<boolean> {
+  try {
+    const state = await store.getState();
+    if (!state.signedIn) return false;
+    const { data, error } = await supabase.auth.getSession();
+    const userId = data.session?.user.id;
+    // The session of another account, left from a sign-in she did not finish, is none for this device's data.
+    if (!userId || (state.userId && userId !== state.userId)) {
+      // Offline after the access token expired (about an hour), Supabase could not renew it, but the session is
+      // still stored: a sync once the network is back does.
+      await store.setState({ lastError: error && isOffline(error) ? error.message : SIGN_IN_AGAIN });
+      return false;
     }
-    return false;
-  })();
-  return running;
+    if (await runSync(remote, store, userId)) return true;
+    // A failed run is no network, a service that refuses everyone for now (both: try again later), or a session the
+    // server no longer accepts.
+    const check = await supabase.auth.getUser();
+    if (check.error && sessionOver(check.error.status)) {
+      await supabase.auth.signOut({ scope: 'local' });
+      await store.setState({ lastError: SIGN_IN_AGAIN });
+    }
+  } catch (e) {
+    // A sync never interrupts studying; the next trigger tries again.
+    await store.setState({ lastError: reasonOf(e) }).catch(() => {});
+  }
+  return false;
 }

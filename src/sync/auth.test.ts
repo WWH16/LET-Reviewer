@@ -44,6 +44,7 @@ vi.mock('./store', () => ({
   dexieStore: {
     getState: async () => h.state,
     setState: async (patch: Partial<SyncState>) => void (h.state = { ...h.state, ...patch }),
+    restoredAt: async () => undefined,
     index: async () => ({ questions: new Map(), mockExams: new Map(), settingsUpdatedAt: null, attemptIds: new Set() }),
     write: async () => {},
     all: async () => ({ questions: [], mockExams: [], settings: null, attempts: [] }),
@@ -225,11 +226,21 @@ describe('syncNow', () => {
     expect(h.pull).not.toHaveBeenCalled();
   });
 
-  it('runs one sync at a time', async () => {
+  // What she changed while a sync ran may have come too late for it.
+  it('runs one sync at a time, and one more for every call made meanwhile', async () => {
     h.session = { user: { id: 'A', email: 'a@example.test' } };
     h.state = { ...EMPTY_STATE, userId: 'A', signedIn: true };
+    let open = 0;
+    let most = 0;
+    h.pull.mockImplementation(async () => {
+      most = Math.max(most, ++open);
+      await Promise.resolve();
+      open--;
+      return [];
+    });
     expect(await Promise.all([syncNow(), syncNow(), syncNow()])).toEqual([true, true, true]);
-    expect(h.pull).toHaveBeenCalledTimes(1);
+    expect(h.pull).toHaveBeenCalledTimes(2);
+    expect(most).toBe(1);
   });
 
   // Her questions and answers are on this device, so only Sign out closes the app.
@@ -298,12 +309,6 @@ describe('syncNow', () => {
     expect(h.pull).not.toHaveBeenCalled();
   });
 
-  it('starts over from the beginning after a restore', async () => {
-    h.session = { user: { id: 'A', email: 'a@example.test' } };
-    h.state = { ...EMPTY_STATE, userId: 'A', signedIn: true, pulledAt: '2026-11-01T00:00:00.000Z', pulledId: 'x', pushedAt: '2026-11-01T00:00:00.000Z' };
-    await syncNow({ full: true });
-    expect(h.pull).toHaveBeenCalledWith({ at: EMPTY_STATE.pulledAt, id: '' }, 1000);
-  });
 });
 
 // Deleting asks for the password again, so a phone left signed in cannot delete the account.

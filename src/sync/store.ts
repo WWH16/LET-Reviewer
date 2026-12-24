@@ -2,6 +2,7 @@
 
 import { db } from '../db/db';
 import { clearAllDrafts } from '../db/draft';
+import { getMeta } from '../db/repo';
 import type { Settings } from '../domain/types';
 import { upgradeQuestion } from '../domain/quiz';
 import type { Store } from './run';
@@ -10,6 +11,7 @@ import { getState, setState } from './trigger';
 export const dexieStore: Store = {
   getState,
   setState,
+  restoredAt: () => getMeta<string | undefined>('restoredAt', undefined),
   index: async () => {
     const [questions, mockExams, settings, attemptIds] = await Promise.all([
       db.questions.toArray(),

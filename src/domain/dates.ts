@@ -13,6 +13,9 @@ export const parseDay = (day: string) => {
   return new Date(y, m - 1, d, 12);
 };
 
+/** The date of a change made now to a version dated `old`: always later than it, also when this device's clock is behind, or the change would lose to the version it replaces. */
+export const dateAfter = (now: string, old = ''): string => (old < now ? now : new Date(Date.parse(old) + 1 || now).toISOString());
+
 export function dayKey(d: Date | string): string {
   const t = new Date(d);
   t.setHours(t.getHours() - ROLLOVER_H);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { checkBackup } from './backup';
-import { DEFAULT_SETTINGS, SCHEMA_VERSION, type Question } from '../domain/types';
+import { checkBackup, restored } from './backup';
+import { DEFAULT_SETTINGS, SCHEMA_VERSION, type MockExam, type Question } from '../domain/types';
 import { newExam } from '../features/mock/newExam';
 
 const question = (id: string, deleted = false) => ({
@@ -82,5 +82,30 @@ describe('checkBackup', () => {
   });
   it('takes settings with fields missing, as older versions saved them', () => {
     expect(checkBackup({ ...ok, settings: { id: 'settings', name: 'Ana' } }).ok).toBe(true);
+  });
+});
+
+// In her account the newest version of a record wins, and a removal is a version too.
+describe('restored', () => {
+  const now = '2026-12-24T08:00:00.000Z';
+  const q = (over: Partial<Question> = {}) => ({ ...question('q1'), ...over }) as Question;
+  const exam = (over: Partial<MockExam>) => ({ id: 'e1', status: 'printed', updatedAt: '2026-11-08T00:00:00Z', deleted: false, ...over }) as MockExam;
+
+  it('dates a record now, later than its removal', () => {
+    expect(restored([q()], [q({ deleted: true, updatedAt: '2026-12-23T00:00:00Z' })], now)).toEqual([q({ updatedAt: now })]);
+    expect(restored([q()], [undefined], now)).toEqual([q({ updatedAt: now })]);
+  });
+  it('dates it after the version on this device when the clock is behind that', () => {
+    const [r] = restored([q()], [q({ deleted: true, updatedAt: '2026-12-25T00:00:00.000Z' })], now);
+    expect(r).toMatchObject({ deleted: false, updatedAt: '2026-12-25T00:00:00.001Z' });
+  });
+  it('never removes: what was removed in the backup keeps its date', () => {
+    const gone = q({ deleted: true });
+    expect(restored([gone], [q({ updatedAt: '2026-12-23T00:00:00Z' })], now)).toEqual([gone]);
+  });
+  it('leaves an exam graded since as it was in the backup, so the graded one in the account wins', () => {
+    expect(restored([exam({})], [exam({ status: 'graded' })], now)).toEqual([exam({})]);
+    expect(restored([exam({})], [exam({ status: 'graded', deleted: true })], now)[0].updatedAt).toBe(now);
+    expect(restored([exam({ status: 'graded' })], [exam({ status: 'graded' })], now)[0].updatedAt).toBe(now);
   });
 });

@@ -3,7 +3,7 @@
 // is finished by the next one.
 
 import { applyPulled, toPush, type LocalIndex, type PushRow, type Records, type Row } from './merge';
-import { reasonOf, type SyncState } from './trigger';
+import { EPOCH, PULL_ALL, reasonOf, type SyncState } from './trigger';
 
 export interface Remote {
   /** Rows after (updated_at, id), ordered by updated_at then id, at most `limit`. */
@@ -14,6 +14,8 @@ export interface Remote {
 export interface Store {
   getState(): Promise<SyncState>;
   setState(patch: Partial<SyncState>): Promise<void>;
+  /** When a backup was last restored on this device, if one was. */
+  restoredAt(): Promise<string | undefined>;
   index(): Promise<LocalIndex>;
   write(records: Records): Promise<void>;
   all(): Promise<Records>;
@@ -27,10 +29,17 @@ export const BATCH = 500;
 /** Pull then push for `userId`. Never throws: a failure is recorded in `lastError`. True on success. */
 export async function runSync(remote: Remote, store: Store, userId: string, now: () => string = () => new Date().toISOString()): Promise<boolean> {
   try {
-    const state = await store.getState();
+    let state = await store.getState();
     // Data that last synced as someone else is never uploaded to this account. Sign-in asks first.
     if (state.userId && state.userId !== userId) throw new Error('This device holds another account’s data.');
     if (!state.userId) await store.setState({ userId });
+
+    // Restored records are old by date but may be new to the account, and what came after the backup is only there.
+    const restoredAt = await store.restoredAt();
+    if (restoredAt && restoredAt !== state.restoredAt) {
+      await store.setState({ ...PULL_ALL, pushedAt: EPOCH, restoredAt });
+      state = await store.getState();
+    }
 
     let after = { at: state.pulledAt, id: state.pulledId };
     for (;;) {
