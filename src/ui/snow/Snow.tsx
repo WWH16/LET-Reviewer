@@ -1,11 +1,11 @@
 // The app's Christmas snow. It is all decoration: hidden from screen readers, and nothing in it takes a click.
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { dayKey } from '../../domain/dates';
 import { btn } from '../btn';
 import { Icon } from '../Icon';
 import { inSeason, showSnow, useSnow } from './season';
-import { covered, ice, outline, seeded } from './shape';
+import { aside, covered, ice, outline, seeded } from './shape';
 import './snow.css';
 
 /** Flakes over the whole window. A phone shows two thirds of them. */
@@ -13,12 +13,30 @@ const FLAKES = 90;
 /** Seconds the slowest flake takes to fall. */
 const SLOWEST = 34;
 
-/** Flakes behind the page. CSS moves them, so no script runs while they fall. */
+/** Flakes behind the page. CSS moves them, and a script runs only while the mouse moves: they give way to it, and float back once it rests. */
 export function Fall() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const flakes = [...ref.current!.querySelectorAll('i')];
+    let last = 0;
+    let rest = 0;
+    const move = (e: PointerEvent) => {
+      // Ten times a second is enough, because CSS makes the way smooth.
+      if (e.pointerType !== 'mouse' || e.timeStamp - last < 100) return;
+      last = e.timeStamp;
+      // Every place first and then every move, or the page would be laid out again for each flake.
+      const places = flakes.map((flake) => flake.getBoundingClientRect());
+      flakes.forEach((flake, i) => (flake.style.transform = aside(places[i].x - e.clientX, places[i].y - e.clientY)));
+      clearTimeout(rest);
+      rest = window.setTimeout(() => flakes.forEach((flake) => (flake.style.transform = '')), 500);
+    };
+    addEventListener('pointermove', move);
+    return () => removeEventListener('pointermove', move);
+  }, []);
   // With this seed no part of the page is without a near one.
   const rand = seeded(405);
   return (
-    <div className="fall" aria-hidden="true">
+    <div ref={ref} className="fall" aria-hidden="true">
       {Array.from({ length: FLAKES }, (_, i) => {
         // Even from side to side, by the golden ratio, and the rest by chance, or they would fall in rows. Near flakes are
         // larger, brighter and faster, and the nearest are crystals.

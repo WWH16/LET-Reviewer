@@ -34,10 +34,17 @@
   position: absolute;
   top: 0;
   aspect-ratio: 1;
+  /* It sways like a pendulum, from a point over it: 9px to each side. */
+  transform-origin: 50% -14px;
   color: var(--flake);
   animation:
     fall linear infinite,
     sway ease-in-out infinite alternate;
+  transition: transform 2.5s ease-out;
+}
+/* The mouse moves a flake by its `transform`: out of the way at once, and then slowly back. */
+.fall > i[style*='transform'] {
+  transition-duration: 0.4s;
 }
 /* A dot with a soft edge. The others have a crystal in them. */
 .fall > i:empty {
@@ -59,10 +66,10 @@
 }
 @keyframes sway {
   from {
-    transform: translateX(-9px) rotate(-40deg);
+    rotate: -40deg;
   }
   to {
-    transform: translateX(9px) rotate(40deg);
+    rotate: 40deg;
   }
 }
 /* A phone has less room, so a third fewer flakes. */

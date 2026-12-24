@@ -1,6 +1,6 @@
 // The shapes of the snow, and which cards it reaches.
 import { expect, it } from 'vitest';
-import { covered, ice, outline } from './shape';
+import { aside, covered, ice, outline } from './shape';
 
 const box = (left: number, top: number, width: number) => ({ left, right: left + width, top });
 
@@ -86,4 +86,22 @@ it('grows frost in from both edges of a corner, thickest in the corner, and the 
   expect(all.filter(({ x, y }) => x < 95 && y < 56).length).toBeGreaterThan(all.length / 3);
   // The needles stay in the card's padding, so none is behind a word: on a phone words start 14px in.
   expect(Math.max(...points(needles + twigs).map(({ x, y }) => Math.min(x, y)))).toBeLessThan(14);
+});
+
+it('moves a flake a little out of the way of the mouse, the nearer the more, and leaves the far ones alone', () => {
+  const to = (x: number, y: number) => aside(x, y).match(/-?[\d.e-]+(?=px)/g)!.map(Number);
+  // Straight away from the mouse, on every side of it.
+  for (const [x, y] of [[40, 0], [-40, 0], [0, 40], [-30, -30], [30, -50]]) {
+    const [right, down] = to(x, y);
+    expect(right * y).toBeCloseTo(down * x);
+    expect(right * x + down * y).toBeGreaterThan(0);
+  }
+  const moves = [1, 60, 120, 180, 199].map((x) => to(x, 0)[0]);
+  expect(moves).toEqual([...moves].sort((a, b) => b - a));
+  expect(moves[0]).toBeGreaterThan(20);
+  expect(moves[0]).toBeLessThan(45);
+  // No jump where it begins.
+  expect(moves[4]).toBeLessThan(1);
+  expect(aside(201, 0)).toBe('');
+  expect(to(0, 0)).toEqual([0, 0]);
 });

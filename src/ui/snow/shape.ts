@@ -52,6 +52,18 @@ export function seeded(seed: number) {
   };
 }
 
+/** Pixels from the mouse where a flake begins to give way, and how far one right beside it goes. */
+const REACH = 200;
+const GIVE = 44;
+
+/** Where a flake goes that is `x` to the right of the mouse and `y` under it, as a CSS `transform`: a little out of its way. */
+export function aside(x: number, y: number): string {
+  const far = Math.hypot(x, y);
+  if (far >= REACH) return '';
+  const give = (GIVE * (1 - far / REACH)) / (far || 1);
+  return `translate(${x * give}px, ${y * give}px)`;
+}
+
 /** Pixels the frost reaches along the top of a card, and down its side. `snow.css` fades it out over the same. */
 const ALONG = 190;
 const DOWN = 112;
