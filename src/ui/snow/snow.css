@@ -4,6 +4,7 @@
   --flake: #9fb3cb;
   --snow: #ffffff;
   --snow-low: #dce6f1;
+  --snow-shade: #c9d6e5;
   --snow-edge: #9db0c7;
   --frost: #a3c0de;
   --frost-far: 0.35;
@@ -12,6 +13,7 @@
   --flake: #f3f7fc;
   --snow: #f7fafd;
   --snow-low: #ccd9e8;
+  --snow-shade: #b9c8da;
   --snow-edge: transparent;
   --frost: #e8f3ff;
   --frost-far: 0.13;
@@ -118,6 +120,76 @@
   }
 }
 
+/* On a phone the cards are one over the other, with no room between them, so the snowman stands inside the week's card,
+   on snow of its own. */
+.snowman {
+  position: absolute;
+  top: 1.1rem;
+  right: 0.9rem;
+  height: min(4.6rem, 19vw);
+  pointer-events: none;
+}
+/* Beside the countdown it stands on the card, in its snow. The greeting is next to it, so a long name stops short of it. */
+@media (min-width: 621px) {
+  .snowman {
+    top: auto;
+    right: 4.8rem;
+    bottom: calc(100% - 4px);
+    height: 4.1rem;
+  }
+  .snowman .mound {
+    display: none;
+  }
+  .page-head:has(+ .home-top .snowman) {
+    padding-right: 9.5rem;
+  }
+}
+.snowman :is(.ball, .mound) {
+  stroke: var(--snow-edge);
+}
+.snowman .mound {
+  fill: var(--snow-low);
+}
+.snowman .twig {
+  fill: none;
+  stroke: #7a5a45;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.snowman .coal {
+  fill: #33291f;
+}
+.snowman .coal path {
+  fill: none;
+  stroke: #33291f;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.snowman .carrot {
+  fill: #e8883f;
+}
+.snowman .scarf {
+  fill: #ad3c27;
+}
+.snowman .cap {
+  fill: #33291f;
+}
+.snowman .tassel {
+  fill: none;
+  stroke: #e0a03c;
+  stroke-width: 1.5;
+}
+.snowman .tassel-end {
+  fill: #e0a03c;
+}
+/* Dark wood and a dark cap would be lost on the dark page. */
+[data-theme='dark'] .snowman .twig {
+  stroke: #a98a73;
+}
+[data-theme='dark'] .snowman .cap {
+  fill: #57483f;
+}
+
 /* One more icon in the header, which stays one row. With a failed sync's icon in it too, the app's name gives way and its
    logo stays. On a small laptop Go to gives way: Ctrl K still opens it. */
 @media (max-width: 959px) {
@@ -146,6 +218,7 @@
   .fall,
   .drift,
   .frost,
+  .snowman,
   .snow-toggle {
     display: none;
   }

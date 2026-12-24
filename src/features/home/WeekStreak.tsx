@@ -1,13 +1,19 @@
 import { Link } from 'react-router-dom';
 import { addDays, parseDay, streak } from '../../domain/dates';
 import { Icon } from '../../ui/Icon';
+import { PARTS, Snowman } from '../../ui/snow/Snowman';
+import { useSnow } from '../../ui/snow/season';
 
-/** The streak, and this week from Monday to Sunday: a check on each day studied and a ring on today. */
+/**
+ * The streak, and this week from Monday to Sunday: a check on each day studied and a ring on today. While it snows, the
+ * streak builds a snowman too, and the card says what tomorrow adds.
+ */
 export function WeekStreak({ days, today }: { days: ReadonlyMap<string, number>; today: string }) {
   const monday = addDays(today, -((parseDay(today).getDay() + 6) % 7));
   const week = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
   const run = streak(days, today);
   const doneToday = days.has(today);
+  const snowing = useSnow();
 
   return (
     <section className="tile" aria-labelledby="streak-title">
@@ -20,7 +26,23 @@ export function WeekStreak({ days, today }: { days: ReadonlyMap<string, number>;
             <span>{run === 1 ? 'day' : 'days'} in a row</span>
           </p>
           {/* Loss aversion: a streak not yet kept today is framed as about to be lost, and leads to a quiz. */}
-          {!doneToday && (run > 0 ? <Link to="/quizzes">Ends tonight. Take a quiz to keep it</Link> : <p className="muted">Answer one question today to start.</p>)}
+          {!doneToday &&
+            (run > 0 ? (
+              <Link to="/quizzes">Ends tonight. Take a quiz to keep it</Link>
+            ) : (
+              <p className="muted">{snowing ? 'Answer one question to start your snowman.' : 'Answer one question today to start.'}</p>
+            ))}
+          {doneToday && snowing && (
+            <p className="muted">
+              {run < PARTS.length ? (
+                <>
+                  Tomorrow<span className="sr-only">, on your snowman</span>: {PARTS[run]}
+                </>
+              ) : (
+                'Your snowman is complete.'
+              )}
+            </p>
+          )}
         </div>
         <ol className="week-days" aria-label="This week">
           {week.map((day) => {
@@ -40,6 +62,7 @@ export function WeekStreak({ days, today }: { days: ReadonlyMap<string, number>;
           })}
         </ol>
       </div>
+      {snowing && <Snowman day={run} />}
     </section>
   );
 }
