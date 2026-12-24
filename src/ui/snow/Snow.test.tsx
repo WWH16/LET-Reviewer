@@ -8,9 +8,17 @@ it.each([30, 60])('has near and far flakes in every part of the page, with %i of
   expect(all).toHaveLength(n);
   for (const from of [0, 25, 50, 75]) {
     const wide = all.filter(([x]) => x >= from && x < from + 25).map(([, w]) => w);
-    expect(Math.max(...wide), `the nearest from ${from}%`).toBeGreaterThan(3.2);
-    expect(Math.min(...wide), `the farthest from ${from}%`).toBeLessThan(2.1);
+    expect(Math.max(...wide), `the nearest from ${from}%`).toBeGreaterThan(5);
+    expect(Math.min(...wide), `the farthest from ${from}%`).toBeLessThan(3);
   }
+});
+
+it.each([30, 90])('makes a few of the nearest flakes crystals, and the others dots, with %i of them', (n) => {
+  const flakes = renderToStaticMarkup(<Fall flakes={n} />).split('<i ').slice(1).map((html) => ({ crystal: html.includes('<svg'), wide: parseFloat(html.split('width:')[1]) }));
+  const [crystals, dots] = [flakes.filter((f) => f.crystal), flakes.filter((f) => !f.crystal)];
+  expect(crystals.length).toBeGreaterThan(n / 20);
+  expect(crystals.length).toBeLessThan(n / 4);
+  expect(Math.min(...crystals.map((f) => f.wide))).toBeGreaterThan(Math.max(...dots.map((f) => f.wide)));
 });
 
 // Each new round of an animation wakes the page, which then restyles every flake.

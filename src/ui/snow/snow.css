@@ -46,26 +46,34 @@
   position: absolute;
   top: 0;
   aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--flake);
+  color: var(--flake);
   animation:
     fall linear infinite,
     sway ease-in-out infinite alternate;
 }
+/* A dot with a soft edge. The others have a crystal in them. */
+.fall > i:empty {
+  background: radial-gradient(closest-side, currentColor 35%, transparent);
+}
+.fall svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 @keyframes fall {
   from {
-    translate: 0 -8px;
+    translate: 0 -12px;
   }
   to {
-    translate: 0 calc(100cqh + 8px);
+    translate: 0 100cqh;
   }
 }
 @keyframes sway {
   from {
-    transform: translateX(-9px);
+    transform: translateX(-9px) rotate(-40deg);
   }
   to {
-    transform: translateX(9px);
+    transform: translateX(9px) rotate(40deg);
   }
 }
 /* A phone has less room, so a third fewer flakes. */
