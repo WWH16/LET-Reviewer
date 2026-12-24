@@ -5,6 +5,7 @@ import { clearAllDrafts } from '../db/draft';
 import { getMeta } from '../db/repo';
 import type { Settings } from '../domain/types';
 import { upgradeQuestion } from '../domain/quiz';
+import type { Collection } from './merge';
 import type { Store } from './run';
 import { getState, setState } from './trigger';
 
@@ -12,18 +13,19 @@ export const dexieStore: Store = {
   getState,
   setState,
   restoredAt: () => getMeta<string | undefined>('restoredAt', undefined),
-  index: async () => {
-    const [questions, mockExams, settings, attemptIds] = await Promise.all([
-      db.questions.toArray(),
-      db.mockExams.toArray(),
+  index: async (rows) => {
+    const ids = (collection: Collection) => rows.filter((r) => r.collection === collection).map((r) => r.id);
+    const [questions, mockExams, settings, attempts] = await Promise.all([
+      db.questions.bulkGet(ids('questions')),
+      db.mockExams.bulkGet(ids('mockExams')),
       db.settings.get('settings'),
-      db.attempts.toCollection().primaryKeys(),
+      db.attempts.bulkGet(ids('attempts')),
     ]);
     return {
-      questions: new Map(questions.map((q) => [q.id, q.updatedAt])),
-      mockExams: new Map(mockExams.map((e) => [e.id, e.updatedAt])),
+      questions: new Map(questions.flatMap((q) => (q ? [[q.id, q.updatedAt]] : []))),
+      mockExams: new Map(mockExams.flatMap((e) => (e ? [[e.id, e.updatedAt]] : []))),
       settingsUpdatedAt: settings?.updatedAt ?? null,
-      attemptIds: new Set(attemptIds),
+      attemptIds: new Set(attempts.flatMap((a) => a?.id ?? [])),
     };
   },
   write: async (r) => {
@@ -36,12 +38,12 @@ export const dexieStore: Store = {
       if (r.settings) await db.settings.put({ ...r.settings, id: 'settings' } as Settings);
     });
   },
-  all: async () => {
+  changed: async (since) => {
     const [questions, mockExams, settings, attempts] = await Promise.all([
-      db.questions.toArray(),
-      db.mockExams.toArray(),
+      db.questions.where('updatedAt').above(since).toArray(),
+      db.mockExams.where('updatedAt').above(since).toArray(),
       db.settings.get('settings'),
-      db.attempts.toArray(),
+      db.attempts.where('at').above(since).toArray(),
     ]);
     return { questions, mockExams, settings: settings ?? null, attempts };
   },

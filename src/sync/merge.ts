@@ -24,7 +24,7 @@ export interface Records {
   attempts: Attempt[];
 }
 
-/** What the device holds, as far as merging needs: `updatedAt` by id, and which answers exist. */
+/** What the device holds of the pulled records, as far as merging needs: `updatedAt` by id, and which answers exist. */
 export interface LocalIndex {
   questions: Map<string, string>;
   mockExams: Map<string, string>;
@@ -32,8 +32,8 @@ export interface LocalIndex {
   attemptIds: Set<string>;
 }
 
-const usable = (data: unknown): data is { id: string; updatedAt?: string } =>
-  typeof data === 'object' && data !== null && typeof (data as { id?: unknown }).id === 'string';
+const usable = (row: Row): row is Row & { data: { id: string; updatedAt?: string } } =>
+  typeof row.data === 'object' && row.data !== null && (row.data as { id?: unknown }).id === row.id;
 
 /** The pulled records the device should write. ISO timestamps compare correctly as strings. */
 export function applyPulled(rows: readonly Row[], local: LocalIndex): Records {
@@ -46,8 +46,8 @@ export function applyPulled(rows: readonly Row[], local: LocalIndex): Records {
   const newer = (mine: string | null | undefined, theirs: string | undefined) => !!theirs && (!mine || theirs > mine);
 
   for (const row of rows) {
+    if (!usable(row)) continue;
     const data = row.data;
-    if (!usable(data)) continue;
     if (row.collection === 'attempts') {
       if (!local.attemptIds.has(data.id)) attempts.set(data.id, data as Attempt);
     } else if (row.collection === 'settings') {
@@ -66,7 +66,6 @@ export function applyPulled(rows: readonly Row[], local: LocalIndex): Records {
   return { questions: [...questions.values()], mockExams: [...mockExams.values()], settings, attempts: [...attempts.values()] };
 }
 
-/** Local records changed after `since`, as rows. Sample answers stay on the device. */
 /**
  * The server refuses a row over 64 KB (supabase/migrations/20261210000000_limits.sql), and one refused row fails its
  * whole batch, so such a record stays on this device instead. The app's largest, a 150-item mock exam, is about 15 KB.
@@ -74,6 +73,13 @@ export function applyPulled(rows: readonly Row[], local: LocalIndex): Records {
  */
 export const MAX_ROW_CHARS = 48_000;
 
+/** One version of a record, told apart from an edited one. */
+export const versionOf = ({ collection, id, data }: PushRow) => {
+  const { updatedAt, at } = data as { updatedAt?: string; at?: string };
+  return `${collection}/${id} ${updatedAt ?? at}`;
+};
+
+/** Local records changed after `since`, as rows. Sample answers stay on the device. */
 export function toPush(all: Records, since: string): PushRow[] {
   const changed = <T extends { id: string; updatedAt: string; deleted: boolean }>(collection: Collection, list: readonly T[]): PushRow[] =>
     list.filter((r) => r.updatedAt > since).map((r) => ({ collection, id: r.id, data: r, deleted: r.deleted }));

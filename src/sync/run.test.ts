@@ -39,8 +39,8 @@ function fakeStore(initial: Partial<Records> = {}, state: Partial<SyncState> = {
     getState: async () => s,
     setState: async (patch) => void (s = { ...s, ...patch }),
     restoredAt: async () => restoredAt,
-    index: async (): Promise<LocalIndex> => ({
-      questions: new Map(data.questions.map((x) => [x.id, x.updatedAt])),
+    index: async (rows): Promise<LocalIndex> => ({
+      questions: new Map(data.questions.filter((x) => rows.some((r) => r.id === x.id)).map((x) => [x.id, x.updatedAt])),
       mockExams: new Map(data.mockExams.map((x) => [x.id, x.updatedAt])),
       settingsUpdatedAt: data.settings?.updatedAt ?? null,
       attemptIds: new Set(data.attempts.map((a) => a.id)),
@@ -52,7 +52,7 @@ function fakeStore(initial: Partial<Records> = {}, state: Partial<SyncState> = {
       if (r.settings) data.settings = r.settings;
       data.attempts.push(...r.attempts);
     },
-    all: async () => data,
+    changed: async () => data,
     clear: async () => void (data.questions = data.mockExams = data.attempts = []),
   };
   return { store, data, writes, state: () => s };
@@ -122,7 +122,7 @@ describe('runSync', () => {
     expect(s.data.questions.map((x) => x.id)).toEqual(['later']);
     expect([...r.rows.keys()].sort()).toEqual(['attempts/a1', 'questions/later']);
     await runSync(r.remote, s.store, 'A', now);
-    expect(r.calls.push).toHaveLength(1);
+    expect(r.calls.push).toEqual([1]);
   });
 
   it('does not start over after an erase, which forgets the restore', async () => {
@@ -130,6 +130,21 @@ describe('runSync', () => {
     const s = fakeStore({}, { userId: 'A', pulledAt: stamp(9), pulledId: 'x', pushedAt: stamp(9), restoredAt: stamp(5) });
     await runSync(r.remote, s.store, 'A', now);
     expect(s.data.questions).toEqual([]);
+  });
+
+  // A new device downloads the whole account. Sending it all back would double what she pays for.
+  it('sends back nothing it just pulled, unless she changed it meanwhile', async () => {
+    const r = fakeRemote([remoteRow('same', 1), remoteRow('edited', 2)]);
+    const s = fakeStore({ questions: [q('mine', stamp(3))] });
+    const write = s.store.write;
+    s.store.write = async (records) => {
+      await write(records);
+      s.data.questions = s.data.questions.map((x) => (x.id === 'edited' ? q('edited', stamp(4)) : x));
+    };
+    await runSync(r.remote, s.store, 'A', now);
+    expect(r.calls.push).toEqual([2]);
+    expect(r.rows.get('questions/same')!.updated_at).toBe(stamp(1));
+    expect(r.rows.get('questions/edited')!.data).toMatchObject({ updatedAt: stamp(4) });
   });
 
   it('refuses to run for a different account', async () => {

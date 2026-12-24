@@ -47,7 +47,7 @@ vi.mock('./store', () => ({
     restoredAt: async () => undefined,
     index: async () => ({ questions: new Map(), mockExams: new Map(), settingsUpdatedAt: null, attemptIds: new Set() }),
     write: async () => {},
-    all: async () => ({ questions: [], mockExams: [], settings: null, attempts: [] }),
+    changed: async () => ({ questions: [], mockExams: [], settings: null, attempts: [] }),
     clear: async () => void h.cleared++,
   },
 }));

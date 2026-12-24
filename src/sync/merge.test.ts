@@ -51,6 +51,9 @@ describe('applyPulled', () => {
     const out = applyPulled([row('questions', question('q1', T('10:00'), { stem: 'old' })), row('questions', question('q1', T('11:00'), { stem: 'new' }))], index());
     expect(out.questions.map((q) => q.stem)).toEqual(['new']);
   });
+  it('ignores a row whose record has another id', () => {
+    expect(applyPulled([{ ...row('questions', question('q1', T('10:00'))), id: 'q2' }], index())).toEqual(records());
+  });
   it('ignores a row from an unknown collection or with no data', () => {
     const odd = [{ ...row('questions', question('q1', T('10:00'))), collection: 'cards' as Row['collection'] }, { ...row('questions', question('q2', T('10:00'))), data: null }];
     expect(applyPulled(odd, index())).toEqual(records());

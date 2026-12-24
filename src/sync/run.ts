@@ -2,7 +2,7 @@
 // tested with no network and no IndexedDB. Every write is an upsert by id, so a run that stops halfway
 // is finished by the next one.
 
-import { applyPulled, toPush, type LocalIndex, type PushRow, type Records, type Row } from './merge';
+import { applyPulled, toPush, versionOf, type LocalIndex, type PushRow, type Records, type Row } from './merge';
 import { EPOCH, PULL_ALL, reasonOf, type SyncState } from './trigger';
 
 export interface Remote {
@@ -16,9 +16,11 @@ export interface Store {
   setState(patch: Partial<SyncState>): Promise<void>;
   /** When a backup was last restored on this device, if one was. */
   restoredAt(): Promise<string | undefined>;
-  index(): Promise<LocalIndex>;
+  /** What the device holds of these rows' records. */
+  index(rows: readonly Row[]): Promise<LocalIndex>;
   write(records: Records): Promise<void>;
-  all(): Promise<Records>;
+  /** The records changed after `since`. */
+  changed(since: string): Promise<Records>;
   /** Empties the four synced tables. Device-only values stay. */
   clear(): Promise<void>;
 }
@@ -41,21 +43,25 @@ export async function runSync(remote: Remote, store: Store, userId: string, now:
       state = await store.getState();
     }
 
+    // What this run pulled is in the account already, so it is not sent back.
+    // ponytail: known for this run only, so a first download cut off halfway sends what it had once.
+    const pulled = new Set<string>();
     let after = { at: state.pulledAt, id: state.pulledId };
     for (;;) {
       const rows = await remote.pull(after, PAGE);
       if (!rows.length) break;
-      await store.write(applyPulled(rows, await store.index()));
+      const records = applyPulled(rows, await store.index(rows));
+      await store.write(records);
+      for (const r of toPush(records, '')) pulled.add(versionOf(r));
       const last = rows[rows.length - 1];
       after = { at: last.updated_at, id: last.id };
       await store.setState({ pulledAt: after.at, pulledId: after.id });
       if (rows.length < PAGE) break;
     }
 
-    // ponytail: each pushed row comes back once on the next pull (the server restamps it) and is
-    // dropped as a tie. Track pushed ids to skip the echo if a first upload ever gets large enough to matter.
+    // ponytail: each pushed row comes back once on the next pull (the server restamps it) and is dropped as a tie.
     const pushStart = now();
-    const rows = toPush(await store.all(), state.pushedAt);
+    const rows = toPush(await store.changed(state.pushedAt), state.pushedAt).filter((r) => !pulled.has(versionOf(r)));
     for (let i = 0; i < rows.length; i += BATCH) await remote.push(rows.slice(i, i + BATCH));
     await store.setState({ pushedAt: pushStart, lastSyncAt: now(), lastError: null });
     return true;
