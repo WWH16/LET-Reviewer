@@ -42,17 +42,18 @@ export const useExam = (id: string | undefined) => useLiveQuery(async () => (id 
 export const useMeta = <T>(key: string, fallback: T) => useLiveQuery(() => getMeta(key, fallback), [key]);
 
 /**
- * When she last changed a question, a mock exam or a setting. Left out: her answers, one by one. A quiz's go up when it
- * ends, and those of an exam she is taking when she submits it.
+ * When she last changed a question, a mock exam or a setting, or discarded a quiz, which changes its answers. Left out:
+ * her answers, one by one. A quiz's go up when it ends, and those of an exam she is taking when she submits it.
  */
 export const useLastChange = () =>
   useLiveQuery(async () => {
-    const [question, exam, settings] = await Promise.all([
+    const changed = await Promise.all([
       db.questions.orderBy('updatedAt').last(),
+      db.attempts.orderBy('updatedAt').last(),
       db.mockExams.orderBy('updatedAt').reverse().filter((e) => e.deleted || e.status !== 'in-progress').first(),
       db.settings.get('settings'),
     ]);
-    return [question, exam, settings].map((r) => r?.updatedAt ?? '').sort().at(-1);
+    return changed.map((r) => r?.updatedAt ?? '').sort().at(-1);
   });
 
 /** How many sample answers (Settings, Sample data) are on this device. */

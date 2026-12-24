@@ -39,6 +39,9 @@ db.version(2)
 // The bank's status, source and import-batch filters are gone.
 db.version(3).stores({ questions: 'id, quizId, area, subarea, updatedAt' });
 
+// An answer changes when its quiz is discarded, and sync looks for what changed.
+db.version(4).stores({ attempts: 'id, questionId, at, mode, examId, updatedAt' });
+
 // Of two versions of a record the newest wins, in her account and on her other devices. So a change is dated after the
 // version it was made on, also when this device's clock is behind: or the change would be dropped without a word.
 // Settings do the same in repo.saveSettings, where each setting takes that date.

@@ -45,12 +45,12 @@ function fakeStore(initial: Partial<Records> = {}, state: Partial<SyncState> = {
         questions: new Map(data.questions.map((x) => [x.id, x.updatedAt])),
         mockExams: new Map(data.mockExams.map((x) => [x.id, x.updatedAt])),
         settings: data.settings,
-        attemptIds: new Set(data.attempts.map((a) => a.id)),
+        attempts: new Map(data.attempts.map((a) => [a.id, a.updatedAt ?? a.at])),
       }, now());
       for (const x of r.questions) data.questions = [...data.questions.filter((y) => y.id !== x.id), x];
       for (const x of r.mockExams) data.mockExams = [...data.mockExams.filter((y) => y.id !== x.id), x];
       if (r.settings) data.settings = r.settings;
-      data.attempts.push(...r.attempts);
+      for (const x of r.attempts) data.attempts = [...data.attempts.filter((y) => y.id !== x.id), x];
       return r;
     },
     changed: async () => ({ ...data }),

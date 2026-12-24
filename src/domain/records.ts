@@ -45,6 +45,7 @@ export const isAttempt = shape({
   at: date,
   examId: opt(str),
   takeId: opt(str),
+  updatedAt: opt(date),
 });
 export const isMockExam = shape({
   id,

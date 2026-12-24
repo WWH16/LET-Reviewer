@@ -132,7 +132,8 @@ export async function discardTake(t: QuizTake): Promise<() => Promise<void>> {
   const move = (take: () => Promise<void>, answers: Pick<Attempt, 'mode' | 'takeId'>) =>
     db.transaction('rw', db.meta, db.attempts, async () => {
       await take();
-      await db.attempts.where('id').anyOf(ids).modify(answers);
+      const now = nowIso();
+      await db.attempts.where('id').anyOf(ids).modify((a) => void Object.assign(a, answers, { updatedAt: dateAfter(now, a.updatedAt ?? a.at) }));
     });
   await move(() => dropTake(t.id), { mode: 'review', takeId: undefined });
   return () => move(() => saveTake(t), { mode: 'quiz', takeId: t.id });

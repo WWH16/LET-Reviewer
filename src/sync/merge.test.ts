@@ -11,7 +11,7 @@ const row = (collection: Row['collection'], data: { id: string; deleted?: boolea
   deleted: !!data.deleted,
   updated_at,
 });
-const index = (over: Partial<LocalIndex> = {}): LocalIndex => ({ questions: new Map(), mockExams: new Map(), settings: null, attemptIds: new Set(), ...over });
+const index = (over: Partial<LocalIndex> = {}): LocalIndex => ({ questions: new Map(), mockExams: new Map(), settings: null, attempts: new Map(), ...over });
 const records = (over: Partial<Records> = {}): Records => ({ questions: [], mockExams: [], settings: null, attempts: [], ...over });
 
 describe('applyPulled', () => {
@@ -37,8 +37,14 @@ describe('applyPulled', () => {
     expect(out.questions[0].deleted).toBe(true);
   });
   it('adds only attempts the device lacks', () => {
-    const out = applyPulled([row('attempts', attempt('a1', T('10:00'))), row('attempts', attempt('a2', T('10:01')))], index({ attemptIds: new Set(['a1']) }));
+    const out = applyPulled([row('attempts', attempt('a1', T('10:00'))), row('attempts', attempt('a2', T('10:01')))], index({ attempts: new Map([['a1', T('10:00')]]) }));
     expect(out.attempts.map((a) => a.id)).toEqual(['a2']);
+  });
+  // Discarding a quiz makes its answers practice. On another device they would stay a past result for good.
+  it('takes an answer changed since, and keeps the one changed here', () => {
+    const discarded = attempt('a1', T('10:00'), { mode: 'review', updatedAt: T('11:00') });
+    expect(applyPulled([row('attempts', discarded)], index({ attempts: new Map([['a1', T('10:00')]]) })).attempts).toEqual([discarded]);
+    expect(applyPulled([row('attempts', attempt('a1', T('10:00')))], index({ attempts: new Map([['a1', T('11:00')]]) })).attempts).toEqual([]);
   });
   it('merges settings with those on the device, and leaves them alone when it has nothing to add', () => {
     const local = { ...DEFAULT_SETTINGS, updatedAt: T('10:00') };
@@ -82,9 +88,13 @@ describe('toPush', () => {
     const all = records({ questions: [question('old', T('09:00')), question('same', T('10:00')), question('new', T('10:01'))] });
     expect(toPush(all, T('10:00')).map((r) => r.id)).toEqual(['new']);
   });
-  it('pushes attempts by their `at`', () => {
-    const all = records({ attempts: [attempt('a1', T('09:00')), attempt('a2', T('11:00'))] });
-    expect(toPush(all, T('10:00'))).toEqual([{ collection: 'attempts', id: 'a2', data: all.attempts[1], deleted: false }]);
+  it('pushes attempts by their `at`, or by the date they were changed', () => {
+    const changed = attempt('a0', T('08:00'), { mode: 'review', updatedAt: T('10:30') });
+    const all = records({ attempts: [changed, attempt('a1', T('09:00')), attempt('a2', T('11:00'))] });
+    expect(toPush(all, T('10:00'))).toEqual([
+      { collection: 'attempts', id: 'a0', data: changed, deleted: false },
+      { collection: 'attempts', id: 'a2', data: all.attempts[2], deleted: false },
+    ]);
   });
   it('never pushes sample answers', () => {
     expect(toPush(records({ attempts: [attempt('demo-3', T('11:00'))] }), T('10:00'))).toEqual([]);

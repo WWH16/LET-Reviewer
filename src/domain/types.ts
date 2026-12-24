@@ -41,7 +41,7 @@ export interface Question {
 /** How an answer was given. 'drill', 'quick', 'qotd' and 'timed' are past modes, kept so old answers still read. */
 export type Mode = 'quiz' | 'review' | 'drill' | 'quick' | 'qotd' | 'timed' | 'mock-digital' | 'mock-printed';
 
-/** One answer. Append-only. Whether it was correct is worked out, never stored (plan §4). */
+/** One answer. What she chose never changes; its mode and take do, once the quiz is discarded. Whether it was correct is worked out, never stored (plan §4). */
 export interface Attempt {
   id: string;
   questionId: string;
@@ -53,6 +53,8 @@ export interface Attempt {
   examId?: string;
   /** The quiz take this answer was given in, so a past take's results can be shown again. */
   takeId?: string;
+  /** When the quiz was discarded, or put back. Absent on an answer still as it was given. */
+  updatedAt?: string;
 }
 
 /** One answer in a quiz take: the letter she picked as shown, and whether it was right. */
