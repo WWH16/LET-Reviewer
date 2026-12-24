@@ -23,3 +23,13 @@ it('leaves every other answer as it is, so a form can say what is wrong', async 
   expect((await serviceFetch(`${URL_}/auth/v1/token?grant_type=password`)).status).toBe(429);
   expect((await serviceFetch(`${URL_}/rest/v1/docs`)).status).toBe(429);
 });
+
+// The name matters: postgrest-js sends a download again after any other failure, which would make it four minutes.
+it('gives up after a minute without an answer', async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('fetch', (_: unknown, init?: RequestInit) => new Promise((_ok, no) => init?.signal?.addEventListener('abort', () => no(init.signal!.reason))));
+  const gaveUp = expect(serviceFetch(`${URL_}/rest/v1/docs`)).rejects.toMatchObject({ name: 'AbortError' });
+  await vi.advanceTimersByTimeAsync(60_000);
+  await gaveUp;
+  vi.useRealTimers();
+});
