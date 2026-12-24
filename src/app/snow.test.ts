@@ -7,3 +7,11 @@ it.each(['App.tsx', 'SignInScreen.tsx', '../features/home/Welcome.tsx'])('%s has
   expect(screen).toMatch(/<Snow [^>]*\/>/);
   expect(screen).toContain('<SnowToggle />');
 });
+
+it('snows over the whole window on every screen, also when the page scrolls', () => {
+  const css = readFileSync(new URL('../ui/snow/snow.css', import.meta.url), 'utf8');
+  const layers = [...css.matchAll(/([^{}]*\.fall) \{([^}]*)\}/g)].filter((m) => !m[2].includes('display: none'));
+  expect(layers).toHaveLength(1);
+  expect(layers[0][2]).toMatch(/position: fixed;\s+inset: 0;/);
+  expect(layers[0][2]).not.toMatch(/height|mask/);
+});

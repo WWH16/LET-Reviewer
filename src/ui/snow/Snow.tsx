@@ -8,16 +8,18 @@ import { inSeason, showSnow, useSnow } from './season';
 import { covered, ice, outline, seeded } from './shape';
 import './snow.css';
 
+/** Flakes over the whole window. A phone shows two thirds of them. */
+const FLAKES = 90;
 /** Seconds the slowest flake takes to fall. */
 const SLOWEST = 34;
 
 /** Flakes behind the page. CSS moves them, so no script runs while they fall. */
-export function Fall({ flakes }: { flakes: number }) {
+export function Fall() {
   // With this seed no part of the page is without a near one.
   const rand = seeded(405);
   return (
     <div className="fall" aria-hidden="true">
-      {Array.from({ length: flakes }, (_, i) => {
+      {Array.from({ length: FLAKES }, (_, i) => {
         // Even from side to side, by the golden ratio, and the rest by chance, or they would fall in rows. Near flakes are
         // larger, brighter and faster, and the nearest are crystals.
         const near = rand();
@@ -116,11 +118,11 @@ function snowed(): Element[] {
  * so none of its pages has to know about it, and the flakes go on while she moves between them. A screen before the app
  * has its own.
  */
-export function Snow({ flakes = 30 }: { flakes?: number }) {
-  return useSnow() ? <Snowing flakes={flakes} /> : null;
+export function Snow() {
+  return useSnow() ? <Snowing /> : null;
 }
 
-function Snowing({ flakes }: { flakes: number }) {
+function Snowing() {
   const [cards, setCards] = useState<Element[]>([]);
   const [frost] = useState(frosted);
   useLayoutEffect(() => {
@@ -143,7 +145,7 @@ function Snowing({ flakes }: { flakes: number }) {
   }, []);
   return (
     <>
-      <Fall flakes={flakes} />
+      <Fall />
       {cards.map((card, i) => createPortal(<Drift seed={1 + 3 * i} frost={frost} />, card, String(i)))}
     </>
   );

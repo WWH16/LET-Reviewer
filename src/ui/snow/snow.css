@@ -20,22 +20,15 @@
   --frost: rgb(232 243 255 / 0.6);
 }
 
-/* From the header, where it comes in the page, to about the foot of the first cards. Behind words and cards: #root is a
-   layer of its own, and this is at the back of it. */
+/* Over the whole window, and it stays there when the page scrolls. Behind words, cards and the header: #root is a layer of
+   its own, and this is at the back of it. */
 .fall {
-  position: absolute;
-  inset-inline: 0;
+  position: fixed;
+  inset: 0;
   z-index: -1;
-  height: 17rem;
   overflow: clip;
   container-type: size;
-  mask-image: linear-gradient(#000 55%, transparent);
   pointer-events: none;
-}
-/* The sign-in card is in the middle of the window, so there it snows all the way down. */
-.auth > .fall {
-  top: 0;
-  height: 100%;
 }
 .fall > i {
   position: absolute;

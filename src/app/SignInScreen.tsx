@@ -8,8 +8,7 @@ import { btn } from '../ui/btn';
 export function SignInScreen() {
   return (
     <main id="main" className="auth">
-      {/* As close together as in the app, where they fall in a third of the height. */}
-      <Snow flakes={90} />
+      <Snow />
       {/* The same buttons as in the header, so the theme can be set, and the snow hidden, before signing in. */}
       <div className="auth-theme row">
         <SnowToggle />
