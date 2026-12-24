@@ -5,12 +5,20 @@
   --snow: #ffffff;
   --snow-low: #dce6f1;
   --snow-edge: #9db0c7;
+  --frost: #a3c0de;
+  --frost-far: 0.35;
 }
 [data-theme='dark'] {
   --flake: #f3f7fc;
   --snow: #f7fafd;
   --snow-low: #ccd9e8;
   --snow-edge: transparent;
+  --frost: #e8f3ff;
+  --frost-far: 0.13;
+}
+.kn-inverse {
+  --frost: #e8f3ff;
+  --frost-far: 0.13;
 }
 
 /* From the header, where it comes in the page, to about the foot of the first cards. Behind words and cards: #root is a
@@ -79,12 +87,33 @@
   stroke: var(--snow-edge);
   stroke-width: 0.9;
 }
-/* The snow is the last thing in its card, so the card's own last one, which app.css has a rule for, is the one before it. */
-.setting-row:has(+ .drift) {
+/* The frost is under the snow, in the corner. Words start about a third of the way in, and from there it is so faint
+   that they keep a contrast of 4.5 to 1. */
+.frost {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  width: min(5.5rem, 45%);
+  pointer-events: none;
+}
+.frost-far {
+  stop-opacity: var(--frost-far);
+}
+/* The days left are a short number and a short line, both on the left. The frost can have the rest of that card. */
+.countdown:has(.figure) {
+  --frost-far: 0.7;
+}
+.countdown:has(.figure) > .frost {
+  width: 7.5rem;
+}
+/* Snow and frost are the last things in their card, so the card's own last one, which app.css has a rule for, is the
+   one before them. */
+.setting-row:has(+ .frost) {
   padding-bottom: 0;
 }
 @media (min-width: 701px) {
-  .start-card > :has(+ .drift) > .row {
+  .start-card > :has(+ .frost) > .row {
     justify-content: flex-end;
   }
 }
@@ -116,6 +145,7 @@
 @media (forced-colors: active), print {
   .fall,
   .drift,
+  .frost,
   .snow-toggle {
     display: none;
   }

@@ -45,3 +45,54 @@ export function outline(w: number, deep: number, seed: number, r: number): { fil
   const edge = `M${at([-0.5, r * 0.9])}Q${at([-1, 2])} ${at(top[0])}${through(top)}Q${at([w + 1, 2])} ${at([w + 0.5, r * 0.9])}`;
   return { edge, fill: `${edge}L${at(low[0])}${through(low)}Z` };
 }
+
+/** A small seeded generator, so the frost grows the same way each time. */
+function seeded(seed: number) {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Stems of the frost, and pixels from one pair of needles to the next. */
+const STEMS = 8;
+const GROWTH = 3.4;
+
+/**
+ * Frost, as SVG paths in a square `span` wide, out of its top right corner. Stems fan out over the quarter turn, and
+ * needles stand on them at 60 degrees, as ice crystals branch, with shorter ones on those. All get smaller on the way out.
+ */
+export function fern(span: number, seed: number): { stems: string; needles: string } {
+  const rand = seeded(seed);
+  const p = (x: number, y: number) => at([span - x, y]);
+  let stems = '';
+  let needles = '';
+  for (let s = 0; s < STEMS; s++) {
+    let a = ((s + 0.5) / STEMS) * (Math.PI / 2) + (rand() - 0.5) * 0.12;
+    const bend = (rand() - 0.5) * 0.02;
+    const length = span * (0.55 + rand() * 0.4);
+    let x = 0;
+    let y = 0;
+    stems += `M${p(0, 0)}`;
+    for (let d = GROWTH; d < length; d += GROWTH) {
+      // It bends a little on its way, but never back over an edge.
+      a = Math.min(Math.PI / 2, Math.max(0, a + bend + (rand() - 0.5) * 0.05));
+      x += Math.cos(a) * GROWTH;
+      y += Math.sin(a) * GROWTH;
+      stems += `L${p(x, y)}`;
+      const needle = (1 - d / length) * span * 0.17 * (0.5 + rand() * 0.7);
+      for (const side of [-1, 1]) {
+        const b = a + side * (Math.PI / 3 + (rand() - 0.5) * 0.14);
+        needles += `M${p(x, y)}L${p(x + Math.cos(b) * needle, y + Math.sin(b) * needle)}`;
+        for (let k = 0.3; needle > 7 && k < 0.9; k += 0.22) {
+          const [nx, ny, short] = [x + Math.cos(b) * needle * k, y + Math.sin(b) * needle * k, needle * 0.32 * (1.1 - k)];
+          needles += `M${p(nx, ny)}L${p(nx + Math.cos(a) * short, ny + Math.sin(a) * short)}`;
+        }
+      }
+    }
+  }
+  return { stems, needles };
+}

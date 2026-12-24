@@ -5,7 +5,7 @@ import { dayKey } from '../../domain/dates';
 import { btn } from '../btn';
 import { Icon } from '../Icon';
 import { inSeason, showSnow, useSnow } from './season';
-import { covered, outline } from './shape';
+import { covered, fern, outline } from './shape';
 import './snow.css';
 
 const FLAKES = 30;
@@ -54,8 +54,11 @@ export function SnowToggle() {
   );
 }
 
-/** Snow along the top of the card it is put in. */
-function Drift({ deep, seed }: { deep: number; seed: number }) {
+/** The square the frost is drawn in. `snow.css` sets how large it is on a card. */
+const FROST = 120;
+
+/** Snow along the top of the card it is put in, and a little frost in the corner under it. */
+function Drift({ deep, seed, frost }: { deep: number; seed: number; frost: ReturnType<typeof fern> }) {
   const ref = useRef<SVGSVGElement>(null);
   const [snow, setSnow] = useState({ fill: '', edge: '' });
   useLayoutEffect(() => {
@@ -67,14 +70,27 @@ function Drift({ deep, seed }: { deep: number; seed: number }) {
     return () => sized.disconnect();
   }, [deep, seed]);
   return (
-    <svg ref={ref} className="drift" aria-hidden="true">
-      <linearGradient id={`snow-${seed}`} gradientUnits="userSpaceOnUse" x2="0" y1={-deep} y2="5">
-        <stop offset="0" stopColor="var(--snow)" />
-        <stop offset="1" stopColor="var(--snow-low)" />
-      </linearGradient>
-      <path d={snow.fill} fill={`url(#snow-${seed})`} />
-      <path d={snow.edge} className="drift-edge" />
-    </svg>
+    <>
+      <svg className="frost" viewBox={`0 0 ${FROST} ${FROST}`} fill="none" stroke={`url(#frost-${seed})`} aria-hidden="true">
+        {/* Strong in the corner, where no words are; faint from there on, where some can be; and nothing where it ends. */}
+        <radialGradient id={`frost-${seed}`} gradientUnits="userSpaceOnUse" cx={FROST} cy="0" r={FROST}>
+          <stop offset="0" stopColor="var(--frost)" />
+          <stop offset="0.3" stopColor="var(--frost)" className="frost-far" />
+          <stop offset="1" stopColor="var(--frost)" stopOpacity="0" />
+        </radialGradient>
+        <path d={`M0 0H${FROST}V${FROST}H0Z`} fill={`url(#frost-${seed})`} fillOpacity="0.2" stroke="none" />
+        <path d={frost.stems} />
+        <path d={frost.needles} strokeWidth="0.55" />
+      </svg>
+      <svg ref={ref} className="drift" aria-hidden="true">
+        <linearGradient id={`snow-${seed}`} gradientUnits="userSpaceOnUse" x2="0" y1={-deep} y2="5">
+          <stop offset="0" stopColor="var(--snow)" />
+          <stop offset="1" stopColor="var(--snow-low)" />
+        </linearGradient>
+        <path d={snow.fill} fill={`url(#snow-${seed})`} />
+        <path d={snow.edge} className="drift-edge" />
+      </svg>
+    </>
   );
 }
 
@@ -100,6 +116,7 @@ function snowed(): Snowed[] {
  */
 export function Snow() {
   const [cards, setCards] = useState<Snowed[]>([]);
+  const [frost] = useState(() => fern(FROST, 11));
   useLayoutEffect(() => {
     const look = () => {
       const next = snowed();
@@ -121,7 +138,7 @@ export function Snow() {
   return (
     <>
       <Fall />
-      {cards.map(([card, deep], i) => createPortal(<Drift deep={deep} seed={1 + 3 * i} />, card, String(i)))}
+      {cards.map(([card, deep], i) => createPortal(<Drift deep={deep} seed={1 + 3 * i} frost={frost} />, card, String(i)))}
     </>
   );
 }
