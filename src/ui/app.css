@@ -1,6 +1,6 @@
 /* Kiln is the design system: kiln/tokens.css holds its tokens and kiln/kiln.css its kn- components, both as
-   published. This file adds only what the app needs on top: page layout, and the screens Kiln has no component
-   for. It uses Kiln tokens for every color, radius and font. */
+   published. This file adds only what the app needs on top: page layout, the screens Kiln has no component for, and
+   dark mode's own warm charcoal. It uses Kiln tokens for every color, radius and font. */
 @import './kiln/tokens.css';
 @import './kiln/kiln.css';
 
@@ -49,8 +49,49 @@
     --size-segment: var(--tap);
   }
 }
+/* Dark mode is warm charcoal, the night side of light mode's cream paper. Kiln publishes it in plum: these are its
+   surfaces, lines and text on a warm hue, each as light as Kiln has it, so every contrast holds. What means something
+   (coral, right, wrong, hints, the lavender of a quiz) stays Kiln's own. theme.ts and public/boot.js give the browser's
+   bar the --surface here. */
 [data-theme='dark'] {
   color-scheme: dark;
+  --surface: #27211e;
+  --surface-alt: #201b19;
+  --surface-band: #2b2421;
+  --surface-raised: #2f2825;
+  --surface-sunken: #342e2b;
+  --surface-hover: #2f2825;
+  --surface-inverse: #2f2825;
+  --border: #4d433e;
+  --border-strong: #857771;
+  --border-choice: #857771;
+  --border-hover: #948179;
+  --track: #443a36;
+  --ink: #f5f0ea;
+  --ink-muted: #dad4cc;
+  --ink-disabled: #b9b2a8;
+  --ink-inverse: #faf7f3;
+  --ink-inverse-muted: #dad4cc;
+  --on-accent: #2a1a16;
+  --accent-border: #a8877e;
+  --on-coral: #2a1a16;
+  --inverse-border: #857771;
+  --inverse-hover-fill: #372f2c;
+  --inverse-hover-border: #948179;
+  --hover-fill: #372f2c;
+  --hover-fill-strong: #3a312d;
+  --accent-soft: #573c35;
+  --notice-soft: #3f2c27;
+  --notice-border: #6c4e46;
+  --scrim: #0a0706b8;
+  --game-paper: #2f2825;
+  --game-line: #4c423d;
+  --game-choice: #27211e;
+  --game-radio: #b2a7a2;
+  --game-memory: #302825;
+  --game-memory-border: #4c423d;
+  --game-memory-title: #dfd7ce;
+  --game-memory-cell: #3a312d;
 }
 
 /* ---------- Base ---------- */

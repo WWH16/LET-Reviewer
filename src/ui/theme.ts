@@ -8,7 +8,7 @@ import { useSyncExternalStore } from 'react';
 export type ThemePref = 'system' | 'light' | 'dark';
 
 const KEY = 'let-theme';
-const BAR = { light: '#fffdfa', dark: '#281e2b' };
+const BAR = { light: '#fffdfa', dark: '#27211e' };
 const canMatch = typeof window !== 'undefined' && typeof window.matchMedia === 'function';
 const systemDark = () => canMatch && window.matchMedia('(prefers-color-scheme: dark)').matches;
 
