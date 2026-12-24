@@ -4,6 +4,8 @@ import { Avatar } from '../ui/Avatar';
 import { Brand } from '../ui/Brand';
 import { Icon } from '../ui/Icon';
 import { ThemeToggle } from '../ui/ThemeToggle';
+import { useSnow } from '../ui/snow/season';
+import { Snow } from '../ui/snow/Snow';
 import { SyncStatus } from './SyncStatus';
 import { Home } from '../features/home/Home';
 import { db } from '../db/db';
@@ -76,6 +78,7 @@ export function App() {
   const unfinished = useUnfinishedCount();
   // A tab stays lit on the screens it leads to (Quizzes on a quiz session and a question's edit).
   const { pathname, search } = useLocation();
+  const snowing = useSnow() && !inExam(pathname);
 
   // Signed in: bring this device up to date when the app opens, when she comes back to it, and whenever the network
   // comes back. Also when she leaves it, so her answers are in her account before the phone sleeps.
@@ -156,6 +159,7 @@ export function App() {
           </div>
         </div>
       </header>
+      {snowing && <Snow />}
       <Suspense
         fallback={
           <main id="main">

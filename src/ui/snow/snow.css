@@ -1,0 +1,69 @@
+/* The app's Christmas snow. White alone would vanish on the cream page, so there the flakes are a soft blue grey. */
+:root {
+  --flake: #9fb3cb;
+}
+[data-theme='dark'] {
+  --flake: #f3f7fc;
+}
+
+/* From the header, where it comes in the page, to about the foot of the first cards. Behind words and cards: #root is a
+   layer of its own, and this is at the back of it. */
+.fall {
+  position: absolute;
+  inset-inline: 0;
+  z-index: -1;
+  height: 17rem;
+  overflow: clip;
+  container-type: size;
+  mask-image: linear-gradient(#000 55%, transparent);
+  pointer-events: none;
+}
+.fall > i {
+  position: absolute;
+  top: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--flake);
+  animation:
+    fall linear infinite,
+    sway ease-in-out infinite alternate;
+}
+@keyframes fall {
+  from {
+    translate: 0 -8px;
+  }
+  to {
+    translate: 0 calc(100cqh + 8px);
+  }
+}
+@keyframes sway {
+  from {
+    transform: translateX(-9px);
+  }
+  to {
+    transform: translateX(9px);
+  }
+}
+/* A phone has less room, so fewer flakes. */
+@media (max-width: 620px) {
+  .fall > i:nth-child(n + 20) {
+    display: none;
+  }
+}
+
+/* A running quiz is for reading: no snow until its results. App takes it away in a mock exam. */
+#root:has(.quiz) .fall {
+  display: none;
+}
+/* Nothing moves for those who asked for that. */
+@media (prefers-reduced-motion: reduce) {
+  .fall {
+    display: none;
+  }
+}
+/* High contrast keeps only what says something, and paper keeps only the exam. */
+@media (forced-colors: active), print {
+  .fall {
+    display: none;
+  }
+}
