@@ -14,7 +14,7 @@
 
 **Constraints:**
 - The rules in `task.md`: import directions, one primary button per view, buttons start with a verb, no emoji, no exclamation marks, text at 4.5:1.
-- The look of the approved mockup: white snow with a thin blue grey edge on cream, soft white on charcoal, 30 flakes at most behind a page, 13px of snow at the deepest.
+- The look of Antigravity's input box, which the owner sent a picture of after the mockup's thicker snow: "look at its surface". Pale blue snow with a thin blue line around it on cream, white on charcoal, 7px at the deepest. 30 flakes at most behind a page.
 - Moving content that starts by itself needs a button that stops it (WCAG 2.2.2).
 - The host's Content-Security-Policy: pictures only from the app itself, `data:` and `blob:`.
 
@@ -27,8 +27,8 @@
 - **When:** December 1 to January 6, every year, by the device's date. Nothing has to be switched on or off.
 - **Where:** every page with the header, every step of the sign-in screen (sign in, create account, the code, a new password), and the three Welcome steps. Not in a running quiz or mock exam, where she needs quiet. Not in print, and not on the two error pages.
 - **Flakes:** a band from the header to about the foot of the first cards, behind text and cards. A third fewer on a phone. The sign-in card is in the middle of the window, so there they fall all the way down: 90 of them, as close together as in the app. Each one's rounds end on whole seconds, so they end together: Chrome wakes the page, and restyles every flake, each time one ends. Most are dots with a soft edge. A few of the nearest are crystals that rock as they fall: on cream, dots alone looked like dust.
-- **Snow on cards:** on each card with no other card over it: a soft bank with uneven mounds, that hangs over the edge in drips and ends on the round corners. The drips stay short, because some cards have a ring close under them. On a phone's Home also on the Week streak card, thinner, as in the mockup.
-- **Frost:** arms of ice, like a snowflake's, in from both edges of the top right corner of each card with snow, behind its words. They start apart, or they make a knot in the corner. White on the dark countdown card and in dark mode; a faint blue grey on cream, where white does not show.
+- **Snow on cards:** on each card with no other card over it: a thin layer that lies flat on the top edge, with a fine uneven surface of small mounds, and thins out to nothing along the round corners. It never hangs over the edge. On a phone's Home also on the Week streak card.
+- **Frost:** on each card with snow, behind its words: fine needles of ice with twigs, in from both edges of the top right corner and closest together there, with grains, a little haze, and a line of ice on the edge itself. The same, smaller, in the bottom left corner. The needles stop 12px in, inside the card's padding, and the grains are faint, because words lie over them. Blue on cream; white on the dark countdown card and in dark mode.
 - **Snowman:** a ball, a head, a face, a carrot nose, arms, a scarf, and on the seventh day a graduation cap. He stands on the Week streak card, and inside it on a phone. The card says what tomorrow adds.
 - **Greeting:** Home says "Merry Christmas, Ana, LPT" through December, then "Welcome" again.
 - **Hide snow:** an icon button on every screen with snow: in the header and on the sign-in screen beside the theme, and on Welcome at the end of the title's line. It takes away flakes, snow, frost and snowman, and the choice is kept on the device, like the theme.
