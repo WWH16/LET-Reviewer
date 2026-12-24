@@ -52,6 +52,9 @@ begin
 end;
 $$;
 
+-- Only the trigger runs it. Postgres refuses any other call, but Supabase's Security Advisor warns while others may try.
+revoke execute on function public.docs_usage() from public, anon, authenticated;
+
 -- Counts the rows already there the same way. Pushes wait for it, a second or so.
 lock table public.docs in share row exclusive mode;
 update public.doc_usage u set bytes = (
