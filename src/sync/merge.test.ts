@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { applyPulled, fits, MAX_ROW_CHARS, toPush, type LocalIndex, type Records, type Row } from './merge';
-import { DEFAULT_SETTINGS, type Attempt, type MockExam, type Question } from '../domain/types';
+import { DEFAULT_SETTINGS } from '../domain/types';
+import { attempt, exam, question } from './testRecords';
 
 const T = (h: string) => `2026-11-17T${h}:00.000Z`;
-const question = (id: string, updatedAt: string, over: Partial<Question> = {}) => ({ id, updatedAt, deleted: false, stem: id, ...over }) as Question;
-const exam = (id: string, updatedAt: string) => ({ id, updatedAt, deleted: false }) as MockExam;
-const attempt = (id: string, at: string) => ({ id, at, questionId: 'q1', chosen: 'A', ms: null, mode: 'quick' }) as Attempt;
 const row = (collection: Row['collection'], data: { id: string; deleted?: boolean }, updated_at = T('12:00')): Row => ({
   collection,
   id: data.id,
@@ -51,12 +49,28 @@ describe('applyPulled', () => {
     const out = applyPulled([row('questions', question('q1', T('10:00'), { stem: 'old' })), row('questions', question('q1', T('11:00'), { stem: 'new' }))], index());
     expect(out.questions.map((q) => q.stem)).toEqual(['new']);
   });
-  it('ignores a row whose record has another id', () => {
-    expect(applyPulled([{ ...row('questions', question('q1', T('10:00'))), id: 'q2' }], index())).toEqual(records());
+  // Any of these would be stored and then break each screen that reads it.
+  it('leaves out what it cannot read, and takes the rest', () => {
+    const q = question('q1', T('10:00'));
+    const rows: Row[] = [
+      { ...row('questions', q), collection: 'cards' as Row['collection'] },
+      { ...row('questions', q), id: 'other' },
+      { ...row('questions', q), id: 'empty', data: null },
+      row('questions', { ...question('no-choices', T('10:00')), choices: undefined } as object as typeof q),
+      row('questions', question('no-date', 'yesterday')),
+      row('attempts', { ...attempt('e', T('10:00')), chosen: 'E' } as object as typeof q),
+      row('mockExams', { id: 'm1' }),
+      row('settings', { ...DEFAULT_SETTINGS, timer: 90 } as object as typeof q),
+      row('questions', q),
+    ];
+    const { skipped, ...taken } = applyPulled(rows, index());
+    expect(taken).toEqual(records({ questions: [q] }));
+    expect(skipped).toEqual(['cards/q1', 'questions/other', 'questions/empty', 'questions/no-choices', 'questions/no-date', 'attempts/e', 'mockExams/m1', 'settings/settings']);
   });
-  it('ignores a row from an unknown collection or with no data', () => {
-    const odd = [{ ...row('questions', question('q1', T('10:00'))), collection: 'cards' as Row['collection'] }, { ...row('questions', question('q2', T('10:00'))), data: null }];
-    expect(applyPulled(odd, index())).toEqual(records());
+  it('gives a question from an app that has not updated yet its quiz', () => {
+    const { quizId: _, ...old } = question('q1', T('10:00'));
+    const out = applyPulled([row('questions', { ...old, importBatchId: 'sample' } as object as typeof old)], index());
+    expect(out.questions[0].quizId).toBe('quiz-sample~english');
   });
 });
 

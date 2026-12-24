@@ -2,7 +2,7 @@
 // tested with no network and no IndexedDB. Every write is an upsert by id, so a run that stops halfway
 // is finished by the next one.
 
-import { applyPulled, fits, nameOf, toPush, versionOf, type LocalIndex, type PushRow, type Records, type Row } from './merge';
+import { fits, nameOf, toPush, versionOf, type Applied, type PushRow, type Records, type Row } from './merge';
 import { EPOCH, PULL_ALL, reasonOf, type SyncState } from './trigger';
 
 export interface Remote {
@@ -16,9 +16,8 @@ export interface Store {
   setState(patch: Partial<SyncState>): Promise<void>;
   /** When a backup was last restored on this device, if one was. */
   restoredAt(): Promise<string | undefined>;
-  /** What the device holds of these rows' records. */
-  index(rows: readonly Row[]): Promise<LocalIndex>;
-  write(records: Records): Promise<void>;
+  /** Merges pulled rows into the device, and tells what it took. */
+  apply(rows: readonly Row[]): Promise<Applied>;
   /** The records changed after `since`. */
   changed(since: string): Promise<Records>;
   /** Empties the four synced tables. Device-only values stay. */
@@ -62,10 +61,10 @@ export async function runSync(remote: Remote, store: Store, userId: string, now:
 
     // Restored records are old by date but may be new to the account, and what came after the backup is only there.
     const restoredAt = await store.restoredAt();
-    if (restoredAt && restoredAt !== state.restoredAt) {
-      await store.setState({ ...PULL_ALL, pushedAt: EPOCH, restoredAt, refused: [] });
-      state = await store.getState();
-    }
+    if (restoredAt && restoredAt !== state.restoredAt) await store.setState({ ...PULL_ALL, pushedAt: EPOCH, restoredAt, refused: [] });
+    // Another version of the app left rows it could not read. This one may, and they are behind the cursor.
+    if (state.skippedBy && state.skippedBy !== __APP_VERSION__) await store.setState({ ...PULL_ALL, skippedBy: undefined });
+    state = await store.getState();
 
     // What this run pulled is in the account already, so it is not sent back.
     // ponytail: known for this run only, so a first download cut off halfway sends what it had once.
@@ -74,9 +73,12 @@ export async function runSync(remote: Remote, store: Store, userId: string, now:
     for (;;) {
       const rows = await remote.pull(after, PAGE);
       if (!rows.length) break;
-      const records = applyPulled(rows, await store.index(rows));
-      await store.write(records);
-      for (const r of toPush(records, '')) pulled.add(versionOf(r));
+      const taken = await store.apply(rows);
+      for (const r of toPush(taken, '')) pulled.add(versionOf(r));
+      if (taken.skipped.length) {
+        console.warn(`Not read from the account: ${taken.skipped.join(', ')}`);
+        await store.setState({ skippedBy: __APP_VERSION__ });
+      }
       const last = rows[rows.length - 1];
       after = { at: last.updated_at, id: last.id };
       await store.setState({ pulledAt: after.at, pulledId: after.id });

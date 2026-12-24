@@ -20,6 +20,8 @@ export interface SyncState {
   pushedAt: string;
   /** The last backup restore a sync has started over for. */
   restoredAt?: string;
+  /** The version of the app that last left rows it could not read in the account. */
+  skippedBy?: string;
   lastSyncAt: string | null;
   lastError: string | null;
   /** The records her account does not take, as `collection/id`: too large, or with something in them it cannot store. They are only here. */

@@ -1,11 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BATCH, PAGE, refusal, Refused, runSync, type Remote, type Store } from './run';
 import { EMPTY_STATE, EPOCH, type SyncState } from './trigger';
-import { MAX_ROW_CHARS, type LocalIndex, type PushRow, type Records, type Row } from './merge';
-import type { Attempt, Question } from '../domain/types';
+import { applyPulled, MAX_ROW_CHARS, type PushRow, type Records, type Row } from './merge';
+import { attempt as att, question as q } from './testRecords';
 
-const q = (id: string, updatedAt: string) => ({ id, updatedAt, deleted: false, stem: id }) as Question;
-const att = (id: string, at: string) => ({ id, at, questionId: 'q', chosen: 'A', ms: 1, mode: 'quick' }) as Attempt;
 const stamp = (n: number) => new Date(Date.UTC(2026, 10, 17) + n * 1000).toISOString();
 
 /** A server in memory: stamps each pushed row with a rising time, as the trigger does. It takes no batch with a record named `bad`. */
@@ -35,28 +33,27 @@ function fakeRemote(seed: Row[] = []) {
 function fakeStore(initial: Partial<Records> = {}, state: Partial<SyncState> = {}, restoredAt?: string) {
   const data: Records = { questions: [], mockExams: [], settings: null, attempts: [], ...initial };
   let s: SyncState = { ...EMPTY_STATE, ...state };
-  const writes: Records[] = [];
   const store: Store = {
     getState: async () => s,
     setState: async (patch) => void (s = { ...s, ...patch }),
     restoredAt: async () => restoredAt,
-    index: async (rows): Promise<LocalIndex> => ({
-      questions: new Map(data.questions.filter((x) => rows.some((r) => r.id === x.id)).map((x) => [x.id, x.updatedAt])),
-      mockExams: new Map(data.mockExams.map((x) => [x.id, x.updatedAt])),
-      settingsUpdatedAt: data.settings?.updatedAt ?? null,
-      attemptIds: new Set(data.attempts.map((a) => a.id)),
-    }),
-    write: async (r) => {
-      writes.push(r);
+    apply: async (rows) => {
+      const r = applyPulled(rows, {
+        questions: new Map(data.questions.map((x) => [x.id, x.updatedAt])),
+        mockExams: new Map(data.mockExams.map((x) => [x.id, x.updatedAt])),
+        settingsUpdatedAt: data.settings?.updatedAt ?? null,
+        attemptIds: new Set(data.attempts.map((a) => a.id)),
+      });
       for (const x of r.questions) data.questions = [...data.questions.filter((y) => y.id !== x.id), x];
       for (const x of r.mockExams) data.mockExams = [...data.mockExams.filter((y) => y.id !== x.id), x];
       if (r.settings) data.settings = r.settings;
       data.attempts.push(...r.attempts);
+      return r;
     },
     changed: async () => data,
     clear: async () => void (data.questions = data.mockExams = data.attempts = []),
   };
-  return { store, data, writes, state: () => s };
+  return { store, data, state: () => s };
 }
 
 const remoteRow = (id: string, n: number): Row => ({ collection: 'questions', id, data: q(id, stamp(n)), deleted: false, updated_at: stamp(n) });
@@ -172,15 +169,33 @@ describe('runSync', () => {
   it('sends back nothing it just pulled, unless she changed it meanwhile', async () => {
     const r = fakeRemote([remoteRow('same', 1), remoteRow('edited', 2)]);
     const s = fakeStore({ questions: [q('mine', stamp(3))] });
-    const write = s.store.write;
-    s.store.write = async (records) => {
-      await write(records);
+    const apply = s.store.apply;
+    s.store.apply = async (rows) => {
+      const taken = await apply(rows);
       s.data.questions = s.data.questions.map((x) => (x.id === 'edited' ? q('edited', stamp(4)) : x));
+      return taken;
     };
     await runSync(r.remote, s.store, 'A', now);
     expect(r.calls.push).toEqual([2]);
     expect(r.rows.get('questions/same')!.updated_at).toBe(stamp(1));
     expect(r.rows.get('questions/edited')!.data).toMatchObject({ updatedAt: stamp(4) });
+  });
+
+  // A newer version of the app may write what this one cannot read. Its rows are behind the cursor when this one is updated.
+  it('starts the download over once after an update, if rows were left out before', async () => {
+    const r = fakeRemote([{ ...remoteRow('new', 1), data: { id: 'new', updatedAt: stamp(1) } }]);
+    const s = fakeStore({ questions: [q('mine', stamp(2))] });
+    expect(await runSync(r.remote, s.store, 'A', now)).toBe(true);
+    expect(s.data.questions.map((x) => x.id)).toEqual(['mine']);
+    expect(s.state()).toMatchObject({ pulledId: 'new', skippedBy: __APP_VERSION__ });
+
+    r.rows.set('questions/new', remoteRow('new', 1)); // what it reads after the update
+    await runSync(r.remote, s.store, 'A', now);
+    expect(s.data.questions.map((x) => x.id)).toEqual(['mine']);
+    await s.store.setState({ skippedBy: 'the version before' });
+    await runSync(r.remote, s.store, 'A', now);
+    expect(s.data.questions.map((x) => x.id)).toEqual(['mine', 'new']);
+    expect(s.state().skippedBy).toBeUndefined();
   });
 
   it('refuses to run for a different account', async () => {

@@ -3,7 +3,8 @@
 import { db } from './db';
 import { getSettings, nowIso, setMeta } from './repo';
 import { clearAllDrafts } from './draft';
-import { KEYS, SCHEMA_VERSION, settingsAfterErase, type Backup, type MockExam, type Question } from '../domain/types';
+import { SCHEMA_VERSION, settingsAfterErase, type Backup, type MockExam, type Question } from '../domain/types';
+import { isAttempt, isMockExam, isObj, isQuestion, isSettings, type Check } from '../domain/records';
 import { upgradeQuestion } from '../domain/quiz';
 import { dateAfter, isoDay } from '../domain/dates';
 
@@ -28,91 +29,7 @@ export async function exportBackup(): Promise<{ filename: string; text: string }
   return { filename: `let-prep-backup-${isoDay(new Date())}.json`, text: JSON.stringify(backup) };
 }
 
-// Every record is checked before anything is replaced. A damaged or hand-made file would otherwise be stored,
-// synced to her other devices, and break each screen that reads it.
-type Check = (v: unknown) => boolean;
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
-const str: Check = (v) => typeof v === 'string';
-const id: Check = (v) => typeof v === 'string' && v.length > 0;
-const num: Check = (v) => typeof v === 'number' && Number.isFinite(v);
-const bool: Check = (v) => typeof v === 'boolean';
-const oneOf = (...xs: unknown[]): Check => (v) => xs.includes(v);
-const opt = (c: Check): Check => (v) => v === undefined || c(v);
-const orNull = (c: Check): Check => (v) => v === null || c(v);
-const list = (c: Check): Check => (v) => Array.isArray(v) && v.every(c);
-const dict = (c: Check): Check => (v) => isObj(v) && Object.values(v).every(c);
-const shape = (fields: Record<string, Check>): Check => (v) => isObj(v) && Object.entries(fields).every(([k, c]) => c(v[k]));
-
-const area = oneOf('GenEd', 'ProfEd', 'Major');
-const key = oneOf(...KEYS);
-const isQuestion = shape({
-  id,
-  quizId: id,
-  area,
-  subarea: str,
-  lang: oneOf('en', 'fil'),
-  stem: str,
-  choices: list(shape({ key, text: str })),
-  answer: orNull(key),
-  explanation: str,
-  media: orNull(shape({ src: opt(str), alt: str })),
-  tags: list(str),
-  flagged: opt(bool),
-  updatedAt: str,
-  deleted: bool,
-});
-const isAttempt = shape({
-  id,
-  questionId: id,
-  chosen: orNull(key),
-  ms: orNull(num),
-  mode: oneOf('quiz', 'review', 'drill', 'quick', 'qotd', 'timed', 'mock-digital', 'mock-printed'),
-  at: str,
-  examId: opt(str),
-  takeId: opt(str),
-});
-const isMockExam = shape({
-  id,
-  label: str,
-  form: oneOf('digital', 'printed'),
-  part: area,
-  itemIds: list(str),
-  orders: opt(list(list(key))),
-  subjects: opt(list(str)),
-  timeLimitMin: orNull(num),
-  paper: orNull(shape({ size: oneOf('a4', 'letter', 'folio'), columns: oneOf(1, 2), large: bool, answerKey: bool })),
-  answers: dict(orNull(key)),
-  answeredAt: dict(num),
-  flags: list(num),
-  status: oneOf('in-progress', 'printed', 'graded'),
-  createdAt: str,
-  elapsedMs: num,
-  submittedAt: orNull(str),
-  totalMin: orNull(num),
-  updatedAt: str,
-  deleted: bool,
-});
-// Settings take what they lack from the defaults (getSettings), so a missing field is fine; a wrong one is not.
-const subjectList = list(shape({ id, name: str }));
-const isSettings = shape({
-  id: oneOf('settings'),
-  name: opt(str),
-  avatarBase: opt(oneOf('girl', 'boy')),
-  avatarParts: opt(dict(str)),
-  onboarded: opt(bool),
-  level: opt(oneOf('elementary', 'secondary')),
-  major: opt(str),
-  subjects: opt(shape({ GenEd: subjectList, ProfEd: subjectList, Major: subjectList })),
-  examDate: opt(orNull(str)),
-  timer: opt(oneOf('real', '1.5', '2', 'off')),
-  shortcuts: opt(bool),
-  strictSheet: opt(bool),
-  oneAtATime: opt(bool),
-  answersAtEnd: opt(bool),
-  updatedAt: opt(str),
-});
-
-/** The first damaged record, named the way the restore screen talks about it. */
+/** The first damaged record, named the way the restore screen talks about it. Every one is checked before anything is replaced. */
 function damaged(b: Backup): string | null {
   const lists: [unknown[], Check, string][] = [
     [b.questions, isQuestion, 'question'],

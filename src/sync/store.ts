@@ -3,9 +3,7 @@
 import { db } from '../db/db';
 import { clearAllDrafts } from '../db/draft';
 import { getMeta } from '../db/repo';
-import type { Settings } from '../domain/types';
-import { upgradeQuestion } from '../domain/quiz';
-import type { Collection } from './merge';
+import { applyPulled, type Collection } from './merge';
 import type { Store } from './run';
 import { getState, setState } from './trigger';
 
@@ -13,31 +11,28 @@ export const dexieStore: Store = {
   getState,
   setState,
   restoredAt: () => getMeta<string | undefined>('restoredAt', undefined),
-  index: async (rows) => {
-    const ids = (collection: Collection) => rows.filter((r) => r.collection === collection).map((r) => r.id);
-    const [questions, mockExams, settings, attempts] = await Promise.all([
-      db.questions.bulkGet(ids('questions')),
-      db.mockExams.bulkGet(ids('mockExams')),
-      db.settings.get('settings'),
-      db.attempts.bulkGet(ids('attempts')),
-    ]);
-    return {
-      questions: new Map(questions.flatMap((q) => (q ? [[q.id, q.updatedAt]] : []))),
-      mockExams: new Map(mockExams.flatMap((e) => (e ? [[e.id, e.updatedAt]] : []))),
-      settingsUpdatedAt: settings?.updatedAt ?? null,
-      attemptIds: new Set(attempts.flatMap((a) => a?.id ?? [])),
-    };
-  },
-  write: async (r) => {
-    if (!r.questions.length && !r.mockExams.length && !r.attempts.length && !r.settings) return;
-    await db.transaction('rw', [db.questions, db.mockExams, db.attempts, db.settings], async () => {
-      // A question from a device that has not updated yet arrives without its quiz.
-      await db.questions.bulkPut(r.questions.map(upgradeQuestion));
-      await db.mockExams.bulkPut(r.mockExams);
-      await db.attempts.bulkPut(r.attempts);
-      if (r.settings) await db.settings.put({ ...r.settings, id: 'settings' } as Settings);
-    });
-  },
+  // Read and written in one go, so an edit she makes meanwhile is neither missed nor written over.
+  apply: (rows) =>
+    db.transaction('rw', [db.questions, db.mockExams, db.attempts, db.settings], async () => {
+      const ids = (collection: Collection) => rows.filter((r) => r.collection === collection).map((r) => r.id);
+      const [questions, mockExams, settings, attempts] = await Promise.all([
+        db.questions.bulkGet(ids('questions')),
+        db.mockExams.bulkGet(ids('mockExams')),
+        db.settings.get('settings'),
+        db.attempts.bulkGet(ids('attempts')),
+      ]);
+      const taken = applyPulled(rows, {
+        questions: new Map(questions.flatMap((q) => (q ? [[q.id, q.updatedAt]] : []))),
+        mockExams: new Map(mockExams.flatMap((e) => (e ? [[e.id, e.updatedAt]] : []))),
+        settingsUpdatedAt: settings?.updatedAt ?? null,
+        attemptIds: new Set(attempts.flatMap((a) => a?.id ?? [])),
+      });
+      if (taken.questions.length) await db.questions.bulkPut(taken.questions);
+      if (taken.mockExams.length) await db.mockExams.bulkPut(taken.mockExams);
+      if (taken.attempts.length) await db.attempts.bulkPut(taken.attempts);
+      if (taken.settings) await db.settings.put({ ...taken.settings, id: 'settings' });
+      return taken;
+    }),
   changed: async (since) => {
     const [questions, mockExams, settings, attempts] = await Promise.all([
       db.questions.where('updatedAt').above(since).toArray(),

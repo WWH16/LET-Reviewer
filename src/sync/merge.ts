@@ -2,6 +2,8 @@
 // and which local records go up. The newest `updatedAt` wins; answers are only ever added.
 
 import { DEMO_PREFIX } from '../domain/demo';
+import { upgradeQuestion } from '../domain/quiz';
+import { isAttempt, isMockExam, isObj, isQuestion, isSettings } from '../domain/records';
 import type { Attempt, MockExam, Question, Settings } from '../domain/types';
 
 export type Collection = 'questions' | 'attempts' | 'mockExams' | 'settings';
@@ -32,38 +34,49 @@ export interface LocalIndex {
   attemptIds: Set<string>;
 }
 
-const usable = (row: Row): row is Row & { data: { id: string; updatedAt?: string } } =>
-  typeof row.data === 'object' && row.data !== null && (row.data as { id?: unknown }).id === row.id;
+/** What the device takes of the pulled rows. */
+export interface Applied extends Records {
+  /** The rows this version of the app cannot read: damaged, or written by a newer one. They stay in the account. */
+  skipped: string[];
+}
+
+const CHECKS = { questions: isQuestion, attempts: isAttempt, mockExams: isMockExam, settings: isSettings };
+/** The record in a row, or `null` for one this version cannot read. A question from a device that has not updated yet comes without its quiz. */
+function recordIn({ collection, id, data }: Row): unknown {
+  if (!isObj(data) || data.id !== id) return null;
+  const record = collection === 'questions' ? upgradeQuestion(data as unknown as Question) : data;
+  return CHECKS[collection]?.(record) ? record : null; // no check: a collection only a newer version knows
+}
 
 /** The pulled records the device should write. ISO timestamps compare correctly as strings. */
-export function applyPulled(rows: readonly Row[], local: LocalIndex): Records {
+export function applyPulled(rows: readonly Row[], local: LocalIndex): Applied {
   const questions = new Map<string, Question>();
   const mockExams = new Map<string, MockExam>();
   const attempts = new Map<string, Attempt>();
+  const skipped: string[] = [];
   let settings: Settings | null = null;
   // A later row for the same record in this batch is compared with the earlier one, not only with the device.
   const seen = { questions: new Map(local.questions), mockExams: new Map(local.mockExams), settings: local.settingsUpdatedAt };
   const newer = (mine: string | null | undefined, theirs: string | undefined) => !!theirs && (!mine || theirs > mine);
 
   for (const row of rows) {
-    if (!usable(row)) continue;
-    const data = row.data;
-    if (row.collection === 'attempts') {
-      if (!local.attemptIds.has(data.id)) attempts.set(data.id, data as Attempt);
+    const data = recordIn(row);
+    if (!data) {
+      skipped.push(nameOf(row));
+    } else if (row.collection === 'attempts') {
+      if (!local.attemptIds.has(row.id)) attempts.set(row.id, data as Attempt);
     } else if (row.collection === 'settings') {
-      if (newer(seen.settings, data.updatedAt)) {
+      if (newer(seen.settings, (data as Settings).updatedAt)) {
         settings = data as Settings;
-        seen.settings = data.updatedAt!;
+        seen.settings = settings.updatedAt;
       }
-    } else if (row.collection !== 'questions' && row.collection !== 'mockExams') {
-      continue; // a collection this version does not know: left on the server, never guessed at
-    } else if (newer(seen[row.collection].get(data.id), data.updatedAt)) {
-      seen[row.collection].set(data.id, data.updatedAt!);
-      if (row.collection === 'questions') questions.set(data.id, data as Question);
-      else mockExams.set(data.id, data as MockExam);
+    } else if (newer(seen[row.collection].get(row.id), (data as Question | MockExam).updatedAt)) {
+      seen[row.collection].set(row.id, (data as Question | MockExam).updatedAt);
+      if (row.collection === 'questions') questions.set(row.id, data as Question);
+      else mockExams.set(row.id, data as MockExam);
     }
   }
-  return { questions: [...questions.values()], mockExams: [...mockExams.values()], settings, attempts: [...attempts.values()] };
+  return { questions: [...questions.values()], mockExams: [...mockExams.values()], settings, attempts: [...attempts.values()], skipped };
 }
 
 /**
@@ -79,7 +92,7 @@ const UNSTORABLE = /[\0\p{Surrogate}]/gu;
 const storable = <T>(record: T): T => JSON.parse(JSON.stringify(record, (_key, v: unknown) => (typeof v === 'string' ? v.replace(UNSTORABLE, '') : v)));
 
 /** A record's name across the four tables. */
-export const nameOf = (r: PushRow) => `${r.collection}/${r.id}`;
+export const nameOf = (r: Pick<Row, 'collection' | 'id'>) => `${r.collection}/${r.id}`;
 /** One version of a record, told apart from an edited one. */
 export const versionOf = (r: PushRow) => {
   const { updatedAt, at } = r.data as { updatedAt?: string; at?: string };
